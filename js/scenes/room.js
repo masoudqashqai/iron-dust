@@ -201,7 +201,7 @@ export function room(app, picks) {
         }
         const muzzle = drawHero(ctx,art,actor.id,x,y,cel,frame,flash,actor.direction,footShift,actor.aim);
         if (actor.id === 'id-01' && actor.state === 'slide') slideSparks(ctx,x,y,actor);
-        if (fired) range.launch(actor,muzzle,hero.weapon);
+        if (fired) range.launch(actor,muzzle,actor.getWeapon(hero));
         const box = actor.hitbox(hero);
         if (app.prefs.guides) {
           ctx.strokeStyle='#78cbd0'; ctx.lineWidth=1;

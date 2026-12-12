@@ -1,5 +1,6 @@
 import { frameAt } from '../engine/art.js';
 import { dropThrough, moveFighter } from '../engine/platforms.js';
+import { weaponFor } from '../data/weapons.js';
 
 const motion = {
   'id-01': { speed:171, leap:504, gravity:1040, slideDuration:.45, slideFactor:1.6 },
@@ -10,7 +11,8 @@ const slideCooldown = .6;
 export class Fighter {
   constructor(id, player, x, world) {
     Object.assign(this, { id, player, x, world, y:world.ground.y, vy:0, state:'idle', time:0,
-      sinceShot:Infinity, cooldown:0, direction:'right', preview:null, firePressed:false,
+      category:'D', level:1, spreadStep:0, sinceShot:Infinity, cooldown:0,
+      direction:'right', preview:null, firePressed:false,
       jumpPressed:null, jumpBuffer:0, grace:0, support:world.ground, ignored:null, runDistance:0, duckDepth:0,
       slideRemaining:0, slideCooldown:0,
       aim:0, hits:0, damage:0, kills:0 });
@@ -18,6 +20,17 @@ export class Fighter {
   }
   get grounded() { return this.support !== null; }
   get onDeck() { return this.support?.kind === 'oneWay'; }
+  getWeapon(hero) { return weaponFor(hero,this.category,this.level); }
+  equip(category, level = 1) {
+    if (category === this.category && level === this.level) return;
+    this.category = category;
+    this.level = level;
+    this.spreadStep = 0;
+    // Cancel the old flash. On the next tick, use the new interval measured
+    // from the last shot, even across several changes in the same frame.
+    this.previousShotAge ??= this.sinceShot;
+    this.sinceShot = Infinity;
+  }
   hitbox(hero) {
     const { width, height, crouchHeight, aimDownHeight } = hero.collision;
     const h = this.onDeck && this.state === 'aimDown' ? aimDownHeight :
@@ -54,6 +67,7 @@ export class Fighter {
     this.transition = null;
     this.clearInput();
     this.vy = 0; this.y = this.world.ground.y; this.time = 0; this.sinceShot = Infinity; this.cooldown = 0;
+    this.previousShotAge = null;
     this.runDistance = 0; this.grace = 0; this.support = this.world.ground; this.ignored = null; this.aim = 0;
     this.slideRemaining = this.slideCooldown = 0;
     this.duckDepth = ['crouch', 'crouchFire', 'slide'].includes(action) ? 1 : 0;
@@ -118,11 +132,17 @@ export class Fighter {
     const vertical = down ? (!this.grounded || deckFire ? 1 : 0) : up ? -1 : 0;
     this.aim = this.duckDepth ? 0 : vertical * (dx ? 1 : 2);
     // Carry fractional frames into the next interval, without banking shots during idle time.
+    const interval = 1 / this.getWeapon(hero).roundsPerSecond;
+    if (this.previousShotAge != null) {
+      this.cooldown = Math.max(0, interval - this.previousShotAge);
+      this.previousShotAge += dt;
+    }
     if (this.cooldown > 0) this.cooldown -= dt;
     const fired = fire && this.cooldown <= 1e-9;
     this.firePressed = false;
     if (fired) {
-      this.cooldown += 1 / hero.weapon.roundsPerSecond;
+      this.cooldown += interval;
+      this.previousShotAge = null;
       this.sinceShot = 0;
     } else this.cooldown = Math.max(0, this.cooldown);
     let pose = 'idle';
@@ -146,6 +166,7 @@ export class Fighter {
     return fired;
   }
   sample(hero, effect) {
+    const weapon = this.getWeapon(hero);
     const clips = hero.facings[this.direction].animations;
     const clip = clips[this.state];
     // Keep recoil and flash on the same clock when a shot spans a stance change.
@@ -153,7 +174,7 @@ export class Fighter {
     const age = firing && this.preview ? this.time % (clip.count / clip.fps) : this.sinceShot;
     const loop = this.preview || !['jump','fall'].includes(this.state);
     // Complete the drawn recoil between rounds, even at the Gatling's cadence.
-    const recoil = this.preview ? 1 : Math.max(1, clip.count * hero.weapon.roundsPerSecond / clip.fps);
+    const recoil = this.preview ? 1 : Math.max(1, clip.count * weapon.roundsPerSecond / clip.fps);
     let frame = firing ? frameAt(clip,age * recoil,false) : frameAt(clip,this.time,loop);
     if (this.state === 'duck') frame = Math.floor(this.duckDepth * clip.count);
     if (this.state === 'slide' && !this.preview) {
@@ -170,8 +191,8 @@ export class Fighter {
         footShift = Math.round(this.x + footShift) - Math.round(this.x);
       }
     }
-    effect = hero.weapon.flash || effect;
-    const index = Math.floor(age * (hero.weapon.flashFps ?? effect.fps));
+    effect = weapon.flash || effect;
+    const index = Math.floor(age * (weapon.flashFps ?? effect.fps));
     const flash = index < effect.count ? index : -1;
     if (this.transition && this.time < 1 / clips[this.transition].fps) {
       return { action:this.transition, frame:0, footShift:0, flash:this.transition === 'aimReturn' ? -1 : flash };

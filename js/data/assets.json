@@ -1,5 +1,5 @@
 {
-  "revision": 4,
+  "revision": 5,
   "resolution": [
     640,
     360
@@ -31,6 +31,7 @@
   },
   "heroes": {
     "id-01": {
+      "id": "id-01",
       "name": "ID-01",
       "deckSeam": { "waist": 62, "armX": 76, "depth": 24 },
       "height": 96,
@@ -519,6 +520,7 @@
       }
     },
     "black-lotus": {
+      "id": "black-lotus",
       "name": "BLACK LOTUS",
       "deckSeam": { "waist": 59, "armX": 65, "depth": 11 },
       "height": 80,
@@ -546,7 +548,7 @@
         ],
         "damage": 2,
         "roundsPerSecond": 6,
-        "projectileSpeed": 480,
+        "projectileSpeed": 528,
         "flash": {
           "path": "assets/effects/lotus-flash.png",
           "frameSize": [26,18],
