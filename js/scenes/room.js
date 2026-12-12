@@ -5,6 +5,13 @@ import { buttonList, menuButton } from '../engine/ui.js';
 import { hangar, paintTarget, paintCombat, playerColors, slideSparks } from './range-art.js';
 import { keyName } from '../input/keyboard.js';
 import { createArmory } from './armory.js';
+import { Training } from '../entities/training.js';
+import { paintTraining } from './training-art.js';
+import { chooseSpawn, survival } from '../engine/survival.js';
+import { testPanel, gameOver } from './survival-controls.js';
+import { drawDefeat } from '../engine/defeat.js';
+import { flinch } from '../engine/hurt.js';
+import { liveEffects, collapseEffects, reward } from './survival-fx.js';
 
 const actions = [null, 'idle', 'run', 'jump', 'fall', 'fire', 'crouch', 'crouchFire', 'slide'];
 const other = id => id === 'id-01' ? 'black-lotus' : 'id-01';
@@ -72,31 +79,52 @@ export function room(app, picks) {
     <header class="room-head"><h1 class="section-title">Combat Sandbox</h1>
       <div><button class="control keys-help">Controls</button><button class="control pause">Ⅱ  Pause</button></div></header>
     <div class="key-check" hidden></div><div class="range-stats"></div>
-    <div class="room-tools"><button class="control compare"></button><button class="control cycle"></button>
+    <aside class="survival-dev" aria-label="Survival tests" hidden></aside>
+    <div class="room-tools"><button class="control survival-toggle">Survival</button>
+      <button class="control compare"></button><button class="control cycle"></button>
       <button class="control guides">Guides</button><button class="control reset">Reset</button></div></section>`;
   const stage = screen.querySelector('.room'), canvas = screen.querySelector('canvas'), ctx = canvas.getContext('2d');
   const environment = hangar();
   const compareButton = screen.querySelector('.compare'), cycleButton = screen.querySelector('.cycle');
   const guidesButton = screen.querySelector('.guides');
   let compared = picks.length === 2, action = 0, actors = [], range, armory, pauseList = null;
+  let players,training,dev,over=false;
+  const tools=stage.querySelectorAll('.room-tools,.room-head,.survival-dev');
+  const anchors=[
+    {x:448,support:arena.ground},{x:581,support:arena.ground},
+    {x:480,support:arena.platforms[0]},{x:572,support:arena.platforms[0]},
+    {x:436,support:arena.platforms[1]},{x:650,support:arena.platforms[1]},
+  ];
   const diagnostic = stage.querySelector('.key-check');
   const labels = () => {
     compareButton.textContent = picks.length === 2 ? 'Line up' : 'Compare both';
     if (picks.length === 1) compareButton.setAttribute('aria-pressed',String(compared));
     const label = actions[action] === 'crouchFire' ? 'crouch fire' : actions[action] || 'Live';
     cycleButton.textContent = `Animation · ${label} ›`;
+    stage.querySelector('.survival-toggle').disabled=!!action;
     guidesButton.setAttribute('aria-pressed',String(app.prefs.guides));
   };
   const arrange = () => {
     const roster = compared && picks.length === 1 ? [...picks, other(picks[0])] : picks;
     actors = roster.map((id,i) => new Fighter(id,i < picks.length ? i : null,roster.length === 1 ? 451 : [448,581][i],arena));
     actors.forEach(actor => actor.setPreview(actions[action]));
+    players = actors.filter(a=>a.player!==null);
     range = new Range();
+    training = new Training();
+    for (const actor of players) {
+      actor.findSpawn=()=>chooseSpawn(actor,manifest.heroes[actor.id],anchors,{
+        hazards:training.hazards, hostiles:training.hostiles,
+        near:players.find(a=>a!==actor && a.vitals.active),
+      });
+    }
     armory = createArmory(stage,art,actors,arena);
+    dev = testPanel(stage,players,training,range,armory.field);
     labels();
   };
   const compare = () => { if (picks.length === 1) compared = !compared; arrange(); };
   const cycle = (step = 1) => {
+    if(players.some(a=>!a.vitals.active))return;
+    dev.close();
     action = (action + step + actions.length) % actions.length;
     actors.forEach(actor => actor.setPreview(actions[action]));
     range.shots = []; range.hits = []; range.blasts = []; range.discharges = [];
@@ -121,13 +149,13 @@ export function room(app, picks) {
   };
   const resume = () => {
     screen.querySelector('.overlay')?.remove(); pauseList = null; app.input.clear(); roomHints();
-    stage.querySelectorAll('.room-tools,.room-head').forEach(el => { el.inert = false; });
+    tools.forEach(el => { el.inert = false; });
   };
   const pause = (controls = false) => {
     if (pauseList) return;
     app.input.clear();
     actors.forEach(actor => actor.clearInput());
-    stage.querySelectorAll('.room-tools,.room-head').forEach(el => { el.inert = true; });
+    tools.forEach(el => { el.inert = true; });
     if (controls) {
       pauseList = controlsPanel(app,stage,resume);
       return;
@@ -142,6 +170,14 @@ export function room(app, picks) {
     overlay.querySelector('button').focus({preventScroll:true});
     app.hints([[['↑','↓'],'Select'],[['Enter'],'Confirm'],[['Esc'],'Resume']]);
   };
+  const finish = () => {
+    over=true;
+    app.input.clear();
+    dev.close();
+    tools.forEach(el=>{el.inert=true});
+    pauseList=gameOver(stage,players,()=>app.go('room',picks),()=>app.go('menu'));
+    app.hints([[['↑','↓'],'Select'],[['Enter'],'Confirm']]);
+  };
   screen.querySelector('.pause').onclick = () => pause();
   screen.querySelector('.keys-help').onclick = () => pause(true);
   arrange(); roomHints();
@@ -150,13 +186,14 @@ export function room(app, picks) {
     get capturing() { return pauseList?.capturing; },
     key(e) {
       if (e.code === 'F8') { if (!e.repeat) diagnostic.hidden = !diagnostic.hidden; return true; }
+      if (over) return pauseList.key(e);
       if (pauseList?.capturing) return pauseList.key(e);
       if (e.code === 'Escape') { if (!e.repeat) { if (pauseList) resume(); else pause(); } return true; }
       if (pauseList) return pauseList.key(e);
       const commands = { KeyC:compare, KeyG:guides, BracketRight:() => cycle(1), BracketLeft:() => cycle(-1), KeyR:reset };
       if (commands[e.code]) { if (!e.repeat) commands[e.code](); return true; }
       for (const actor of actors) {
-        if (actor.player === null) continue;
+        if (actor.player === null || !actor.vitals.active) continue;
         const map = app.input.maps[actor.player];
         if (e.code === map.jump || e.code === map.alternate) {
           if (!e.repeat && !actor.preview) {
@@ -182,25 +219,43 @@ export function room(app, picks) {
       if (!action) range.update(dt);
       for (const target of range.targets) paintTarget(ctx,target);
       armory.update(ctx,dt,!action);
-      for (const actor of actors) {
+      const launches=actors.map(actor=>actor.update(dt,app.input,manifest.heroes[actor.id]));
+      if (!action) {
+        training.update(dt,actors,manifest.heroes);
+        paintTraining(ctx,training);
+      }
+      for (const [index,actor] of actors.entries()) {
         const hero = manifest.heroes[actor.id];
-        const fired = actor.update(dt,app.input,hero);
-        const { frame, flash, footShift, action:cel = actor.state } = actor.sample(hero,effects);
+        const v=actor.vitals;
+        if(v.phase==='eliminated')continue;
         const x = Math.round(actor.x), y = Math.round(actor.y);
         if (actor.grounded) {
           ctx.fillStyle='#0c101a7d'; ctx.fillRect(x-19,y-1,39,2);
         }
         const weapon = actor.getWeapon(hero);
-        const muzzle = drawHero(ctx,art,actor.id,x,y,cel,frame,flash,actor.direction,footShift,actor.aim,weapon);
+        if(!v.active) {
+          const age=(v.phase==='waiting'?1:v.elapsed/survival.deathDuration)*1.15;
+          drawDefeat(ctx,art,actor.id,x,y,actor.direction,weapon,age);
+          collapseEffects(ctx,actor,age);
+          continue;
+        }
+        const { frame, flash, footShift, action:cel = actor.state } = actor.sample(hero,effects);
+        const reboot=v.reboot && !action && actor.state==='idle';
+        const reaction=v.hurt && !action ? flinch(actor.id,1-v.hurt/survival.hurtDuration,actor.direction)
+          : reboot ? flinch(actor.id,1-.6*v.reboot/survival.rebootDuration,actor.direction) : null;
+        if (v.immunity && !action)ctx.globalAlpha=.91+.06*Math.cos(v.immunity*10);
+        const muzzle = drawHero(ctx,art,actor.id,x,y,cel,frame,flash,actor.direction,footShift,actor.aim,weapon,reaction);
+        ctx.globalAlpha=1;
         if (actor.id === 'id-01' && actor.state === 'slide') slideSparks(ctx,x,y,actor);
-        if (fired) range.launch(actor,muzzle,weapon);
+        if (launches[index]) range.launch(actor,muzzle,weapon);
         const box = actor.hitbox(hero);
+        if (!action) liveEffects(ctx,actor,box,range.time);
         if (app.prefs.guides) {
           ctx.strokeStyle='#78cbd0'; ctx.lineWidth=1;
           ctx.strokeRect(Math.round(box.x)+.5,Math.round(box.y)+.5,box.width,box.height);
           ctx.fillStyle='#f7b467';ctx.fillRect(x-3,y,7,1);ctx.fillRect(x,y-3,1,7);
         }
-        if (actor.player !== null) {
+        if (actor.player !== null && (!v.crown || action)) {
           const labelY = Math.max(75,Math.round(box.y)-27);
           const labelX = actor.aim === -2 || labelY === 75 ? x + (actor.direction === 'right' ? -32 : 32) : x;
           ctx.fillStyle='#111924';ctx.fillRect(labelX-12,labelY-14,24,16);
@@ -210,7 +265,12 @@ export function room(app, picks) {
         }
       }
       paintCombat(ctx,range,art);
+      if (!action) for (const actor of players) {
+        if (actor.vitals.crown) reward(ctx,art,actor,players[1-actor.player]);
+      }
       armory.draw(ctx);
+      dev.refresh();
+      if(players.every(a=>a.vitals.phase==='eliminated'))finish();
     },
   };
 }
