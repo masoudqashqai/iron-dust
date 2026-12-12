@@ -54,6 +54,8 @@ function build(hero, category, level) {
         flash:{ path:'assets/effects/' + id + '-flash.png', frameSize:[40,30], count:3, anchor:[3,15] } };
   const stats = {
     character:hero.id, category, level, pellets:1, spread:0, range:0, lifetime:2.5,
+    airDown:hero.id==='id-01' && category!=='D' ? 'airHeavy' : 'airDown',
+    fingers:hero.id==='black-lotus' && category!=='D' ? 'assets/characters/black-lotus/grip.png' : null,
     gravity:0, penetration:0, radius:0, splash:0, kick:0, flashScale:1,
     ...art, ...base, ...(level === 2 ? upgrade : {}),
   };

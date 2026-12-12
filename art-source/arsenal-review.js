@@ -45,12 +45,68 @@ export async function master(scale) {
       const x=232+(level-1)*w;
       tile(p,x,y,w-4,h-4,true);
       for(const path of [weapon.path,weapon.trim]) if(path) {
-        let img=art.images.get(path);
-        if (!img) { img=new Image(); img.src=path; await img.decode(); }
+        const img=art.images.get(path);
         p.drawImage(img,x+Math.floor((w-4-sw*scale)/2),y+Math.floor((h-4-sh*scale)/2),sw*scale,sh*scale);
       }
     }
     y+=h;
+  }
+  return p.canvas;
+}
+
+const poses = [
+  ['HORIZONTAL','fire',2,0],['UP','fire',2,-2],['UP 45°','run',1,-1],
+  ['AIR ↓','fall',1,2],['AIR 45°','jump',1,1],
+  ['DECK ↓','aimDown',2,2],['DECK 45°','aimDiagonal',2,1],
+  ['CROUCH','crouchFire',2,0],['SLIDE','slide',2,0],
+];
+
+function sample(p,art,weapon,pose,facing,x,y,w,h,scale,flash=-1) {
+  const [,action,frame,aim]=pose;
+  const c=document.createElement('canvas');
+  c.width=w; c.height=h;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#414e60';ctx.fillRect(0,0,w,h);
+  const air=action==='jump'||action==='fall';
+  const base=h-(air?26:9);
+  if (!air) {
+    ctx.fillStyle='#a5b3b7';ctx.fillRect(0,base,w,2);
+    ctx.fillStyle='#293341';ctx.fillRect(0,base+2,w,7);
+    ctx.fillStyle='#161c29';
+    for(let i=0;i<w;i+=10)ctx.fillRect(i,base+4,7,3);
+  }
+  drawHero(ctx,art,weapon.character,Math.floor(w/2)+(facing==='right'?-9:9),
+    base,action,frame,flash,facing,0,aim,weapon);
+  p.drawImage(c,x,y,w*scale,h*scale);
+}
+
+export async function handling(scale=3) {
+  const art=await loadArt(), w=136, h=112, step=w*scale+4, row=h*scale+35;
+  const p=sheet(28+4*step,70+4*row,'GRIP STUDY',scale+'×   /   2.5');
+  for(const [i,hero] of Object.values(art.manifest.heroes).entries()) for(const level of [1,2]){
+    const y=58+(i*2+level-1)*row;
+    for(const [j,key] of categories.entries()) {
+      const x=16+j*step, weapon=weaponFor(hero,key,level);
+      tile(p,x,y,w*scale,29);
+      label(p,x+7,y+20,(i?'BL':'ID')+'   /   '+key+'   /   L'+level,i?ice:gold);
+      label(p,x+128,y+21,weapon.name.toUpperCase(),paper,19);
+      sample(p,art,weapon,['','idle',0,0],'right',x,y+30,w,h,scale);
+    }
+  }
+  return p.canvas;
+}
+
+export async function angles(id,facing,level=1,scale=2,flash=-1) {
+  const art=await loadArt(), hero=art.manifest.heroes[id];
+  const w=124,h=132,step=w*scale+4,row=h*scale+32;
+  const p=sheet(28+step*poses.length,92+4*row,'AIM   /   '+hero.name+'   /   LEVEL '+level,
+    facing.toUpperCase()+'   /   '+scale+'×');
+  for(const [j,pose] of poses.entries()) label(p,21+j*step,73,pose[0],ice);
+  for(const [i,key] of categories.entries()) {
+    const y=82+i*row, weapon=weaponFor(hero,key,level);
+    tile(p,16,y,step*poses.length-4,26);
+    label(p,23,y+19,key+'    /    '+weapon.name.toUpperCase(),gold,18);
+    for(const [j,pose] of poses.entries()) sample(p,art,weapon,pose,facing,16+j*step,y+28,w,h,scale,flash);
   }
   return p.canvas;
 }

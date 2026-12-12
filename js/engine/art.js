@@ -14,6 +14,7 @@ export async function loadArt() {
   for (const hero of Object.values(manifest.heroes)) {
     for (const category of categories) for (const level of [1,2]) {
       const weapon = weaponFor(hero,category,level);
+      if (weapon.fingers) paths.add(weapon.fingers);
       for (const path of [weapon.path,weapon.trim]) if (path) {
         paths.add(path);
         sheets.set(path,weapon.size);
@@ -73,12 +74,13 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   const { manifest, images } = art;
   const { facings } = manifest.heroes[id];
   const dir = facings[facing];
-  const anim = dir.animations[action];
+  const clip = weapon.category!=='D' && (action==='aimDown' || action==='aimRise') ? action+'Wide' : action;
+  const anim = dir.animations[clip];
   const [fw, fh] = manifest.frameSize;
   const [ax, ay] = dir.footAnchor || manifest.footAnchor;
   const sign = facing === 'left' ? -1 : 1;
   const left = Math.round(x) - ax, top = Math.round(y) - ay;
-  const posed = aim && !anim.aim ? aimLayers(art,id,action,frame,facing,aim,flash) : null;
+  const posed = aim && !anim.aim ? aimLayers(art,id,action,frame,facing,aim,flash,weapon) : null;
   const [hx, hy] = posed?.grip || anim.grips[frame];
   const sx = posed ? 0 : frame * fw, sy = posed ? 0 : anim.row * fh;
   const body = posed?.body || images.get(anim.sheet || dir.body);
@@ -95,7 +97,7 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
     strip(boot,fh-boot,Math.round(footShift));
   }
   // Authored aiming cells already contain the articulated arms at their final grips.
-  const pose = anim.aim || posed?.grip ? { x:0, y:0, angle:(anim.aim || aim)*Math.PI/4 } : weaponPose(id,aim);
+  const pose = anim.aim || posed?.grip ? { x:0, y:0, angle:(anim.aim || aim)*Math.PI/4 } : weaponPose(id,aim,!!weapon.fingers);
   const gx = left + hx + sign*pose.x + (sign < 0 ? 1 : 0), gy = top + hy + pose.y;
   // The receiver travels a few pixels within the braced hands. Use this same
   // local displacement for the shot origin and the flash in every direction.
@@ -121,6 +123,14 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   }
   ctx.restore();
   ctx.drawImage(hands,sx,anim.sheet && !posed ? sy+fh : sy,fw,fh,left,top,fw,fh);
+  if (weapon.fingers) {
+    ctx.save();
+    ctx.translate(gx,gy);
+    ctx.scale(sign,1);
+    ctx.rotate(pose.angle);
+    ctx.drawImage(images.get(weapon.fingers),sign>0 ? 0 : 7,0,7,6,-4,-3,7,6);
+    ctx.restore();
+  }
   const c = Math.cos(pose.angle), s = Math.sin(pose.angle);
   const muzzle = { x:gx+sign*(bx*c-by*across*s), y:gy+bx*s+by*across*c, dx:sign*c, dy:s };
   if (flash >= 0) {

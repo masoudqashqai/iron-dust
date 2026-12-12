@@ -78,6 +78,16 @@
           "body": "assets/characters/id-01/right-body.png",
           "hands": "assets/characters/id-01/right-hands.png",
           "animations": {
+            "aimDownWide": {
+              "sheet": "assets/characters/id-01/wide-aim.png",
+              "row": 0, "count": 3, "fps": 13, "aim": 2, "inboard": true,
+              "grips": [[71,43],[71,45],[71,46]]
+            },
+            "aimRiseWide": {
+              "sheet": "assets/characters/id-01/wide-aim.png",
+              "row": 2, "count": 1, "fps": 30, "aim": 2, "inboard": true,
+              "grips": [[71,43]]
+            },
             "aimDown": {
               "sheet": "assets/characters/id-01/ground-aim.png",
               "row": 0, "count": 3, "fps": 13, "aim": 2,
@@ -103,6 +113,11 @@
               "sheet": "assets/characters/id-01/deck.png",
               "row": 0, "count": 3, "fps": 13, "aim": 2,
               "grips": [[95,42],[95,44],[95,45]]
+            },
+            "airHeavy": {
+              "sheet": "assets/characters/id-01/air-heavy.png",
+              "row": 0, "count": 3, "fps": 13, "aim": 2,
+              "grips": [[97,50],[97,52],[97,53]]
             },
             "airDiagonal": {
               "sheet": "assets/characters/id-01/deck.png",
@@ -293,6 +308,16 @@
           "body": "assets/characters/id-01/left-body.png",
           "hands": "assets/characters/id-01/left-hands.png",
           "animations": {
+            "aimDownWide": {
+              "sheet": "assets/characters/id-01/wide-aim.png",
+              "row": 4, "count": 3, "fps": 13, "aim": 2, "inboard": true,
+              "grips": [[76,43],[76,45],[76,46]]
+            },
+            "aimRiseWide": {
+              "sheet": "assets/characters/id-01/wide-aim.png",
+              "row": 6, "count": 1, "fps": 30, "aim": 2, "inboard": true,
+              "grips": [[76,43]]
+            },
             "aimDown": {
               "sheet": "assets/characters/id-01/ground-aim.png",
               "row": 4, "count": 3, "fps": 13, "aim": 2,
@@ -318,6 +343,11 @@
               "sheet": "assets/characters/id-01/deck.png",
               "row": 4, "count": 3, "fps": 13, "aim": 2,
               "grips": [[52,42],[52,44],[52,45]]
+            },
+            "airHeavy": {
+              "sheet": "assets/characters/id-01/air-heavy.png",
+              "row": 2, "count": 3, "fps": 13, "aim": 2,
+              "grips": [[50,50],[50,52],[50,53]]
             },
             "airDiagonal": {
               "sheet": "assets/characters/id-01/deck.png",
@@ -574,6 +604,16 @@
           "body": "assets/characters/black-lotus/right-body.png",
           "hands": "assets/characters/black-lotus/right-hands.png",
           "animations": {
+            "aimDownWide": {
+              "sheet": "assets/characters/black-lotus/wide-aim.png",
+              "row": 0, "count": 3, "fps": 12, "aim": 2,
+              "grips": [[79,68],[79,70],[79,71]]
+            },
+            "aimRiseWide": {
+              "sheet": "assets/characters/black-lotus/wide-aim.png",
+              "row": 2, "count": 1, "fps": 30, "aim": 2,
+              "grips": [[79,74]]
+            },
             "aimDown": {
               "sheet": "assets/characters/black-lotus/ground-aim.png",
               "row": 0, "count": 3, "fps": 12, "aim": 2,
@@ -757,6 +797,16 @@
           "body": "assets/characters/black-lotus/left-body.png",
           "hands": "assets/characters/black-lotus/left-hands.png",
           "animations": {
+            "aimDownWide": {
+              "sheet": "assets/characters/black-lotus/wide-aim.png",
+              "row": 4, "count": 3, "fps": 12, "aim": 2,
+              "grips": [[68,68],[68,70],[68,71]]
+            },
+            "aimRiseWide": {
+              "sheet": "assets/characters/black-lotus/wide-aim.png",
+              "row": 6, "count": 1, "fps": 30, "aim": 2,
+              "grips": [[68,74]]
+            },
             "aimDown": {
               "sheet": "assets/characters/black-lotus/ground-aim.png",
               "row": 4, "count": 3, "fps": 12, "aim": 2,

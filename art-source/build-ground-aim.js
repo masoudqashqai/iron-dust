@@ -233,6 +233,7 @@ function lotus(body,hands,{idle,duck,bent,mask,diagonal},x,y,down,frame,left,act
   const palm=[x,y], support=[x-2,y-2];
   const elbow=down?(left?[68,60+lift+sink]:[59,63+lift+sink]):(left?[70,y-9]:[65,y-10]);
   const brace=down?(left?[56,65+lift+sink]:[68,60+lift+sink]):[63,y-3];
+  if (down && x>73) { elbow[0]+=2; brace[0]+=2; }
   if (!left) glove(body,far,brace,support);
   cyber(body,left?far:near,elbow,palm);
   if (left) glove(body,near,brace,support);
@@ -244,11 +245,12 @@ function lotus(body,hands,{idle,duck,bent,mask,diagonal},x,y,down,frame,left,act
   fingers(hands,mask,left?[80,41,6,6]:[75,43,6,6],left?[83,43]:[78,45],palm,down?Math.PI/2:Math.PI/4);
 }
 
-export async function buildGroundAim(save=true) {
+// buildGroundAim(true,true) exports just the wider Phase 2.5 vertical grips.
+export async function buildGroundAim(save=true,wide=false) {
   const {heroes}=await (await fetch('./js/data/assets.json')).json();
   const results={};
   for(const [key,hero] of Object.entries(heroes)) {
-    const sheet=cell(W*3,H*16);
+    const sheet=cell(W*3,H*(wide?8:16));
     for(const [side,dir] of Object.entries(hero.facings)) {
       const left=side==='left', clips=dir.animations;
       const [base,hand,deck]=await Promise.all([dir.body,dir.hands,clips.airDiagonal.sheet].map(async path=>{
@@ -256,8 +258,8 @@ export async function buildGroundAim(save=true) {
       }));
       const parts={idle:source(base,clips.idle,left), duck:source(base,clips.duck,left),
         bent:source(base,clips.duck,left,1),mask:source(hand,clips.idle,left)};
-      for (const action of ['aimDown','aimDiagonal','aimRise','aimReturn']) {
-        const clip=clips[action];
+      for (const action of wide ? ['aimDown','aimRise'] : ['aimDown','aimDiagonal','aimRise','aimReturn']) {
+        const clip=clips[wide?action+'Wide':action];
         clip.grips.forEach(([gx,y],frame)=>{
           const x=left?W-1-gx:gx, body=cell(), hands=cell();
           const pose=key==='id-01'?id:lotus;
@@ -279,7 +281,7 @@ export async function buildGroundAim(save=true) {
     }
     sheet.putImageData(pixels,0,0);
     const link=document.createElement('a');
-    link.download=key+'-ground-aim.png';
+    link.download=key+(wide?'-wide-aim.png':'-ground-aim.png');
     link.href=sheet.canvas.toDataURL();
     results[key]=link.href.split(',')[1];
     if(save) link.click();

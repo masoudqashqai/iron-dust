@@ -5,9 +5,10 @@ const offsets = {
   'black-lotus': [[-11,-19],[-5,-16],[0,0],[-5,16],[-10,21]],
 };
 
-export function weaponPose(id, aim) {
+export function weaponPose(id, aim, compact = false) {
   const [x,y] = offsets[id][aim+2];
-  return {x,y,angle:aim*Math.PI/4};
+  // Give the wider sidearms a clear line past BL's face on upward shots.
+  return {x:x+(compact && aim===-2 ? 3 : 0),y,angle:aim*Math.PI/4};
 }
 
 function surface(width,height) {
@@ -83,10 +84,10 @@ function mech(body, src, pose) {
 }
 
 // Air attacks use the Phase 2.4 upper body, independent of the grounded stance.
-function airborne(art,id,dir,frame,clip,aim,recoil,left) {
+function airborne(art,id,dir,frame,clip,aim,recoil,left,airDown) {
   const [w,h]=art.manifest.frameSize;
   const body=surface(w,h), hands=surface(w,h);
-  const arms=dir.animations[aim===2?'airDown':'airDiagonal'];
+  const arms=dir.animations[aim===2?airDown:'airDiagonal'];
   const sheet=art.images.get(arms.sheet);
   const [gx,gy]=arms.grips[recoil];
   const lift=clip.grips[frame][1]-dir.animations.idle.grips[0][1];
@@ -103,16 +104,16 @@ function airborne(art,id,dir,frame,clip,aim,recoil,left) {
 }
 
 const cache = new Map();
-export function aimLayers(art,id,action,frame,facing,aim,flash) {
+export function aimLayers(art,id,action,frame,facing,aim,flash,weapon) {
   const recoil=aim>0 && flash>=0?Math.min(flash,2):2;
-  const key = [id,action,frame,facing,aim,recoil].join('/');
+  const key = [id,action,frame,facing,aim,recoil,weapon.airDown,!!weapon.fingers].join('/');
   if (cache.has(key)) return cache.get(key);
   const hero = art.manifest.heroes[id], dir = hero.facings[facing];
   const [w,h] = art.manifest.frameSize;
   const clip = dir.animations[action], [gx,gy] = clip.grips[frame];
-  const pose = weaponPose(id,aim), left = facing==='left';
+  const pose = weaponPose(id,aim,!!weapon.fingers), left = facing==='left';
   if (aim>0 && (action==='fall' || action==='jump')) {
-    const result=airborne(art,id,dir,frame,clip,aim,recoil,left);
+    const result=airborne(art,id,dir,frame,clip,aim,recoil,left,weapon.airDown);
     cache.set(key,result);
     return result;
   }

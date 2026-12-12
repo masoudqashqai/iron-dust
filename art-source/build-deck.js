@@ -73,11 +73,11 @@ function bracer(ctx,a,b) {
   stroke(ctx,point(.52),point(.54),0,0,'#fbad43',-1);
 }
 
-function mech(body,hands,src,mask,x,y,vertical,kick) {
+function mech(body,hands,src,mask,x,y,vertical,kick,left,heavy) {
   const lean=vertical?11:6, lift=kick===0?-1:0;
   const angle=vertical?Math.PI/2:Math.PI/4;
   const far=[x+Math.round(31*Math.cos(angle)),y+Math.round(31*Math.sin(angle))];
-  const elbow=vertical?[103,59+lift]:[89,51+lift];
+  const elbow=heavy?[105,66+lift]:vertical?[103,59+lift]:[89,51+lift];
   piston(body,[68+lean,43],elbow);
   bracer(body,elbow,far);
   // Keep the entire stance below the belt, then shift the cuirass over the leading leg.
@@ -102,7 +102,7 @@ function mech(body,hands,src,mask,x,y,vertical,kick) {
   pivot(body,src,[35,62,18,8],[44,66],[48,59],.31);
   pivot(body,src,[32,6,39,26],[51,30],[51+lean,32+lift],vertical?.25:.17);
   // The near arm crosses the chest, with the forearm on top of the receiver.
-  const joint=vertical?[68,54+lift]:[55,55+lift];
+  const joint=heavy?[68,58+lift]:vertical?[68,54+lift]:[55,55+lift];
   bracer(body,[40+lean,40+lift],joint);
   pivot(body,src,[27,30,22,15],[38,37],[38+lean,38+lift],-.1);
   bracer(hands,joint,[x,y]);
@@ -156,22 +156,24 @@ function lotus(body,hands,src,mask,x,y,vertical,kick,left) {
   pivot(hands,mask,left?[80,41,6,6]:[75,43,6,6],left?[83,43]:[78,45],[x,y],angle);
 }
 
-export async function buildDeck(save=true) {
+// buildDeck(true,true) exports only the Phase 2.5 high-clearance arm layers.
+export async function buildDeck(save=true,heavy=false) {
   const {heroes}=await (await fetch('./js/data/assets.json')).json();
   const results={};
   for(const [id,hero] of Object.entries(heroes)) {
-    const sheet=cell(W*3,H*8);
+    if (heavy && id!=='id-01') continue;
+    const sheet=cell(W*3,H*(heavy?4:8));
     for(const [side,dir] of Object.entries(hero.facings)) {
       const left=side==='left';
       const [src,mask]=await Promise.all([dir.body,dir.hands].map(async path=>{
         const img=new Image(); img.src=path; await img.decode(); return source(img,left);
       }));
-      for (const name of ['airDown','airDiagonal']) {
+      for (const name of heavy ? ['airHeavy'] : ['airDown','airDiagonal']) {
         const clip=dir.animations[name];
         clip.grips.forEach(([gx,y],frame)=>{
           const x=left?W-1-gx:gx, body=cell(), hands=cell();
           const pose=id==='id-01'?mech:lotus;
-          pose(body,hands,src,mask,x,y,clip.aim===2,frame,left);
+          pose(body,hands,src,mask,x,y,clip.aim===2,frame,left,heavy);
           sheet.save();
           sheet.translate(W*(frame+Number(left)),H*clip.row);
           if (left) sheet.scale(-1,1);
@@ -182,7 +184,7 @@ export async function buildDeck(save=true) {
       }
     }
     const link=document.createElement('a');
-    link.download=id+'-deck.png';
+    link.download=heavy?'air-heavy.png':id+'-deck.png';
     link.href=sheet.canvas.toDataURL();
     results[id]=link.href.split(',')[1];
     if(save) link.click();
