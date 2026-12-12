@@ -2,6 +2,7 @@ import { frameAt } from '../engine/art.js';
 import { dropThrough, moveFighter } from '../engine/platforms.js';
 import { weaponFor } from '../data/weapons.js';
 import { deckFrame } from '../data/lotus-poses.js';
+import { Vitals, chooseSpawn } from '../engine/survival.js';
 
 const motion = {
   'id-01': { speed:171, leap:504, gravity:1040, slideDuration:.45, slideFactor:1.6 },
@@ -18,6 +19,8 @@ export class Fighter {
       slideRemaining:0, slideCooldown:0,
       aim:0, hits:0, damage:0, kills:0 });
     this.motion = motion[id];
+    this.vitals = new Vitals(id,player);
+    this.findSpawn = hero => chooseSpawn(this,hero,[{x,support:world.ground}]);
   }
   get grounded() { return this.support !== null; }
   get onDeck() { return this.support?.kind === 'oneWay'; }
@@ -39,7 +42,7 @@ export class Fighter {
     return { x:this.x - width/2, y:this.y - h, width, height:h };
   }
   jump(duck = false) {
-    if (this.preview || this.slideRemaining) return 'busy';
+    if (!this.vitals.active || this.preview || this.slideRemaining) return 'busy';
     if (!duck) {
       this.jumpBuffer = .12;
       return 'jump';
@@ -65,16 +68,40 @@ export class Fighter {
   }
   setPreview(action) {
     this.preview = action;
+    this.resetPose(this.world.ground,action);
+  }
+  resetPose(support, action = null) {
     this.transition = null;
+    this.blockHeldFire = false;
     this.clearInput();
-    this.vy = 0; this.y = this.world.ground.y; this.time = 0; this.sinceShot = Infinity; this.cooldown = 0;
+    this.vy = 0; this.y = support.y; this.time = 0; this.sinceShot = Infinity; this.cooldown = 0;
     this.previousShotAge = null;
-    this.runDistance = 0; this.grace = 0; this.support = this.world.ground; this.ignored = null; this.aim = 0;
+    this.runDistance = 0; this.grace = 0; this.support = support; this.ignored = null; this.aim = 0;
     this.slideRemaining = this.slideCooldown = 0;
     this.duckDepth = ['crouch', 'crouchFire', 'slide'].includes(action) ? 1 : 0;
     this.pose(action || 'idle');
   }
+  updateDeath(dt, input, hero) {
+    this.clearInput();
+    if (this.vitals.phase==='dying' && !this.grounded) {
+      // Settle on the next real surface, respecting a drop already in progress.
+      this.vy = Math.max(0,this.vy);
+      moveFighter(this,0,dt,this.hitbox(hero));
+    }
+    this.vitals.advance(dt);
+    if (!this.vitals.ready) return;
+    const point = this.findSpawn(hero);
+    if (!point) return;
+    this.resetPose(point.support);
+    this.x = point.x;
+    this.blockHeldFire = input.down(this.player,'fire');
+    this.vitals.respawn();
+  }
   update(dt, input, hero) {
+    if (!this.preview && !this.vitals.active) {
+      this.updateDeath(dt,input,hero);
+      return false;
+    }
     this.time += dt;
     this.sinceShot += dt;
     const active = this.player !== null;
@@ -83,10 +110,13 @@ export class Fighter {
     if (dx && (this.preview || this.state !== 'slide')) this.direction = dx < 0 ? 'left' : 'right';
     if (this.direction !== facing) this.runDistance = 0;
     if (this.preview) return false;
+    const push = this.vitals.advance(dt);
     const clips = hero.facings[this.direction].animations;
     const down = active && input.down(this.player,'down');
     const up = active && input.down(this.player,'up');
-    const fire = active && (this.firePressed || input.down(this.player,'fire'));
+    const heldFire = active && input.down(this.player,'fire');
+    if (!heldFire || this.firePressed) this.blockHeldFire = false;
+    const fire = active && !this.blockHeldFire && (this.firePressed || heldFire);
     if (this.jumpPressed !== null) {
       // Include Down arriving later in the same frame, or released after the press.
       const surface = this.support?.kind || 'air';
@@ -109,7 +139,7 @@ export class Fighter {
     const move = this.grounded && (down || slideDt) ? 0 : dx;
     const travel = sign * this.motion.slideFactor * slideDt + move * freeDt;
     if (slideDt) this.duckDepth = 1;
-    moveFighter(this, travel*this.motion.speed, dt, this.hitbox(hero));
+    moveFighter(this, travel*this.motion.speed + push, dt, this.hitbox(hero));
     const distance = Math.abs(this.x - previousX);
     if (slideDt) {
       this.slideRemaining -= slideDt;
@@ -153,7 +183,7 @@ export class Fighter {
     else if (this.duckDepth === 1) {
       pose = this.sinceShot < clips.crouchFire.count / clips.crouchFire.fps ? 'crouchFire' : 'crouch';
     } else if (this.duckDepth > 0) pose = 'duck';
-    else if (distance > 0) pose = 'run';
+    else if (distance > 0 && travel) pose = 'run';
     else if (this.sinceShot < clips.fire.count / clips.fire.fps) pose = 'fire';
     // Only the drawing changes. Start a vertical shot on the input frame, even
     // from a full crouch. A new action immediately interrupts the return pose.

@@ -7,7 +7,7 @@ const upper = oneWay(400,288,576);
 export const arena = {
   width: 1152, height: 648, ground: ground(526),
   get floor() { return this.ground.y; },
-  dummyHP: 10, respawnTime: 1.8, damageDuration: .5,
+  dummyHP: 10, respawnTime: 1.8, damageDuration: .5, recoveryTime: 6,
   platforms: [lower, upper],
 };
 
@@ -23,6 +23,7 @@ function targets() {
 
 export class Range {
   constructor() {
+    this.countStreak = true;
     this.time = this.sequence = 0;
     this.targets = targets();
     this.shots = [];
@@ -31,11 +32,14 @@ export class Range {
     this.discharges = [];
   }
   launch(actor, muzzle, weapon) {
+    if (actor.vitals && !actor.vitals.active) return;
     if (weapon.pellets>1) {
       const {x,y,dx,dy}=muzzle;
       this.discharges.push({x,y,angle:Math.atan2(dy,dx),age:0,weapon});
     }
-    this.shots.push(...volley(actor,muzzle,weapon,this.time,++this.sequence));
+    const shots = volley(actor,muzzle,weapon,this.time,++this.sequence);
+    for (const shot of shots) shot.life = actor.vitals?.life;
+    this.shots.push(...shots);
   }
   damage(shot,target,point,amount,penetrated,splash) {
     const damage = Math.min(target.hp,amount);
@@ -43,7 +47,13 @@ export class Range {
     target.flash = target.hp ? .05 : 0;
     shot.owner.hits++;
     shot.owner.damage += damage;
-    if (!target.hp) { target.respawn = arena.respawnTime; shot.owner.kills++; }
+    if (!target.hp) {
+      target.respawn = arena.respawnTime;
+      shot.owner.kills++;
+      // A late projectile can still destroy a dummy, but a new life starts clean.
+      const { vitals } = shot.owner;
+      if (this.countStreak && vitals && shot.life===vitals.life) vitals.takedown();
+    }
     this.hits.push({ ...point, target, center:target.x, top:target.y-110, age:0, damage,
       weapon:shot.weapon, projectile:shot.projectile, volley:shot.volley, penetrated, splash,
       index:shot.owner.hits, player:shot.owner.player, destroyed:!target.hp });
