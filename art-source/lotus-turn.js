@@ -44,14 +44,14 @@ function head(p,idle,sway){
   stamp(p,dx-4,32,
     '...kjh0aa10hj',
     '...kh0bdca0hj',
-    '..jh0dfeec0kj',
-    '..j0abdddb0kh',
-    '.k0m0nded00kj',
-    'lblnd00nb00jk',
-    '0xnddecdca0jl',
-    '00sadcedcn0jk',
-    '.hlaadrra0hh',
-    '..h0aand0hh',
+    '..jkh0cdeb0kj',
+    '..jh0cdeec0kh',
+    '.k0baddeda0kj',
+    'lblnd0aab00jk',
+    '0xndde00da0jl',
+    '00sadecdcn0jk',
+    '.hlaadnra0hh',
+    '..h0aadc0hh',
     '...hh0000h');
 }
 function torso(p,idle){
