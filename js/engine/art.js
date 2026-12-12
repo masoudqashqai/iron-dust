@@ -15,7 +15,7 @@ export async function loadArt() {
   const sheets = new Map([['assets/effects/ordnance.png',[48,16*13]],
     ['assets/effects/blasts.png',[112*15,112]]]);
   paths.add(centered.path);
-  sheets.set(centered.path,[manifest.frameSize[0]*4,manifest.frameSize[1]*8]);
+  sheets.set(centered.path,[manifest.frameSize[0]*4,manifest.frameSize[1]*16]);
   paths.add(centered.weapons);
   sheets.set(centered.weapons,[centered.cell[0]*2,centered.cell[1]*4]);
   paths.add(armAtlas.path);
@@ -84,11 +84,17 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   const { manifest, images } = art;
   const { facings } = manifest.heroes[id];
   const dir = facings[facing];
+  // BL's non-firing, interruptible 40 ms release follows the upright 45°
+  // pose on its way back to level aim. Keep her standing feet throughout.
+  if (id==='black-lotus' && action==='aimReturn') {
+    action='aimDiagonal';
+    frame=dir.animations[action].count-1;
+  }
   const clip = id==='id-01' && weapon.category!=='D' && (action==='aimDown' || action==='aimRise') ? action+'Wide' : action;
   const anim = dir.animations[clip];
   ctx.imageSmoothingEnabled = false;
   if (anim.front) {
-    const muzzle=drawFrontDeck(ctx,art,Math.round(x),Math.round(y),action==='aimRise'?3:frame,weapon);
+    const muzzle=drawFrontDeck(ctx,art,Math.round(x),Math.round(y),action==='aimRise'?3:frame,weapon,facing);
     if (flash>=0) drawFlash(ctx,art,weapon,flash,muzzle,1,Math.PI/2);
     return muzzle;
   }

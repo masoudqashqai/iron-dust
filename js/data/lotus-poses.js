@@ -44,7 +44,7 @@ export function armCell(id,left,pose,kick) {
   return [pose*cell,(row*phases+kick)*2*cell];
 }
 
-// One front view for both travel directions. Body and glove rows are paired.
+// Right turn, then left turn. Each weapon has paired body and glove rows.
 // Columns are recoil, recovery, settled aim and the first shot from crouch.
 export const centered = {
   path:'assets/characters/black-lotus/center-down.png',

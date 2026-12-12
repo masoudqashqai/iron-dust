@@ -10,6 +10,7 @@ async function compare(){
     return c.getContext('2d',{willReadFrequently:true});
   });
   const errors=[],results={};
+  let releases=0;
   for(const [id,hero] of Object.entries(art.manifest.heroes)){
     let matches=0;
     for(const [side,dir] of Object.entries(hero.facings)){
@@ -20,7 +21,12 @@ async function compare(){
         for(let f=0;f<clip.count;f++)for(const aim of aims)for(const flash of [-1,0,1,2]){
           for(const key of 'DMSE')for(const level of [1,2]){
             const params=[id,136,166,action,f,flash,side,action==='run'?2:0,aim,weaponFor(hero,key,level)];
-            const left=prior.drawHero(a,prior.art,...params),right=drawHero(b,art,...params);
+            // The one non-firing release cel now uses the approved upright
+            // diagonal body. Compare it to that exact saved frame separately.
+            const returning=id==='black-lotus' && action==='aimReturn';
+            const reference=returning?[...params]:params;
+            if(returning){reference[3]='aimDiagonal';reference[4]=2}
+            const left=prior.drawHero(a,prior.art,...reference),right=drawHero(b,art,...params);
             const [p,q]=[a,b].map(ctx=>{
               const data=new Uint32Array(ctx.getImageData(0,0,272,224).data.buffer);
               ctx.clearRect(0,0,272,224);return data;
@@ -30,14 +36,15 @@ async function compare(){
             if(i!==p.length||JSON.stringify(left)!==JSON.stringify(right)){
               errors.push([id,side,action,f,aim,flash,key,level]);
               if(errors.length>=8)return {results,errors};
-            }else matches++;
+            }else if(returning)releases++;
+            else matches++;
           }
         }
       }
     }
     results[id]=matches;
   }
-  return {results,errors};
+  return {results,releases,errors};
 }
 await boot();
 try{
@@ -45,5 +52,6 @@ try{
   const proof=await ev('('+compare.toString()+')()');
   console.log(proof);
   assert.deepEqual(proof.errors,[]);
-  assert.ok(Object.values(proof.results).every(count=>count>4000));
+  assert.deepEqual(proof.results,{'id-01':5696,'black-lotus':6912});
+  assert.equal(proof.releases,64);
 }finally{await stop()}

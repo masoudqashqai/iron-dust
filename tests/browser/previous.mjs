@@ -1,7 +1,7 @@
 // Restore the renderer and changed atlases in memory. Keep the worktree and
 // the game served on the review port untouched while comparing two revisions.
 import {execFileSync} from 'node:child_process';
-const fromGit=path=>execFileSync('git',['show','4fe1110:'+path],{maxBuffer:10e6});
+const fromGit=path=>execFileSync('git',['show','ea5d440:'+path],{maxBuffer:10e6});
 const moduleURL=src=>'data:text/javascript;base64,'+Buffer.from(src).toString('base64');
 const poses=moduleURL(fromGit('js/data/lotus-poses.js'));
 const lotus=moduleURL(fromGit('js/engine/lotus.js').toString().replace('../data/lotus-poses.js',poses));

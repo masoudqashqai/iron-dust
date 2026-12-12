@@ -20,7 +20,7 @@ const approved=await import('${base}'), live=await import('./js/engine/art.js');
 const oldfx=await import('${fx}'), newfx=await import('./js/scenes/range-art.js')
 const {weaponFor}=await import('./js/data/weapons.js')
 const art=await live.loadArt(), baseline={...art,manifest:${old('js/data/assets.json')}};
-let count=0,effects=0,centered=0,issues=[]
+let count=0,effects=0,centered=0,releases=0,issues=[]
 const [p,q]=[1,2].map(()=>{const c=document.createElement('canvas');c.width=226;c.height=190;const p=c.getContext('2d',{willReadFrequently:true});p.imageSmoothingEnabled=false;return p})
 function same(...description){
  const [before,after]=[p,q].map(c=>{const pixels=new Uint32Array(c.getImageData(0,0,226,190).data.buffer);c.clearRect(0,0,226,190);return pixels})
@@ -34,7 +34,10 @@ for (const [id,hero] of Object.entries(baseline.manifest.heroes)){
     const aims=['fall','jump'].includes(action)?[-2,-1,0,1,2]:['run','fire','idle'].includes(action)?[0,-2,-1]:[clip.aim||0]
     for(const aim of aims){
       const params=[id,113,144,action,frame,flash,facing,action==='run'?2:0,aim]
-      const a=approved.drawHero(p,baseline,...params),b=live.drawHero(q,art,...params)
+      const release=id==='black-lotus'&&action==='aimReturn';
+      const source=release?[...params]:params;
+      if(release){source[3]='aimDiagonal';source[4]=2}
+      const a=approved.drawHero(p,baseline,...source),b=live.drawHero(q,art,...params)
       // The requested centered stance intentionally changes only these BL frames.
       if(id==='black-lotus' && ['aimDown','aimRise'].includes(action)){
         if(b.x!==113 || Math.abs(b.dx)>1e-8 || b.dy!==1 || a.x===b.x)issues.push(['centerline',...params]);
@@ -43,7 +46,7 @@ for (const [id,hero] of Object.entries(baseline.manifest.heroes)){
         continue;
       }
       if(JSON.stringify(a)!==JSON.stringify(b))issues.push(['muzzle',...params]);
-      same(...params);count++
+      same(...params);if(release)releases++;else count++
     }
    }
   }
@@ -58,7 +61,7 @@ for (const [id,hero] of Object.entries(baseline.manifest.heroes)){
    oldfx.paintCombat(p,sample(hero.weapon));newfx.paintCombat(q,sample(weaponFor(art.manifest.heroes[id])),art);same('effect',id,age,angle);effects++
  }
 }
-return {count,effects,centered,issues:issues.slice(0,10),fail:issues.length}
+return {count,effects,centered,releases,issues:issues.slice(0,10),fail:issues.length}
 })()`)
-console.log(checks);assert.equal(checks.fail,0);assert.equal(checks.centered,32);assert.equal(checks.count,1584)
+console.log(checks);assert.equal(checks.fail,0);assert.equal(checks.centered,32);assert.equal(checks.count,1576);assert.equal(checks.releases,8)
 }finally {await stop()}
