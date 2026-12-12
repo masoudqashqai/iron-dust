@@ -1,12 +1,12 @@
 # IRON DUST · Local arsenal review
 
-Phase 2.5.4 is ready for manual review of Black Lotus’s face. The three-quarter stance, legs, hair and weapon handling were approved at `9f74206`. Publication and Phase 2.6 remain on hold.
+Phase 2.5.5 is ready for manual review of Black Lotus’s vertical firing recoil. The three-quarter stance, planted legs and 2.5.4 face are preserved. Publication and Phase 2.6 remain on hold.
 
 ## Manual review
 
-Open the [Combat Sandbox](http://127.0.0.1:8073/) and the [review viewer](http://127.0.0.1:8073/previews/arsenal.html#face) in separate tabs. Reload an existing tab to pick up manifest revision 10.
+Open the [Combat Sandbox](http://127.0.0.1:8073/) and the [review viewer](http://127.0.0.1:8073/previews/arsenal.html#reaction) in separate tabs. Reload an existing tab to pick up manifest revision 11.
 
-Select **1×** for the [Magnum face comparison](../previews/arsenal-face.png). Each row shows horizontal fire, the 2.5.3 face and the 2.5.4 face. Look at the full sprites first, then the 8× details. Compare the [Magnum sequence](../previews/arsenal-continuity.png) and the [game-scale comparison](../previews/arsenal-sandbox.png). The IDLE figure is a reference drawn on the exported canvas copy. Only P1 is playing.
+Select **1×** for the [native comparison](../previews/arsenal-reaction.png). The rows show horizontal fire, the previous vertical pose and the new recoil. The first burst faces right at L1. The second faces left at L2. Use the [3× detail at half speed](../previews/arsenal-reaction-detail.png) to follow the shoulders, chin and loose hair. The [Magnum sequence](../previews/arsenal-continuity.png) includes entry and exit. The IDLE figure in the [game-scale comparison](../previews/arsenal-sandbox.png) appears only on the exported copy.
 
 1. Select Black Lotus in solo. Jump twice with **E**, landing between jumps. Move above the target on the middle deck. Try **↓ + W** on the upper deck, first facing right, then facing left. Test from standing and after holding Down long enough to crouch. **G** shows the foot anchor and full standing box. Compare the [live capture](../previews/arsenal-live.png) and the [four-weapon study](../previews/arsenal-front.png).
 2. Choose D, M, S and E with the DEV buttons and try both levels. Keep an eye on the grip and the first shot after a crouch. Compare the [old and new stances](../previews/arsenal-revision.png), [synchronized volleys](../previews/arsenal-recoil.png) and [entry and exit](../previews/arsenal-transition.png). The torso follows each approach. The mechanical arm stays on the viewer’s left.
@@ -14,6 +14,14 @@ Select **1×** for the [Magnum face comparison](../previews/arsenal-face.png). E
 4. Run toward the three targets on the upper deck with [Crimson Rail](../previews/arsenal-rail-run.png). Compare the [two levels](../previews/arsenal-rail.png). L2 can strike two different targets. Try both [shotgun effects](../previews/arsenal-shotguns.png) and compare [range endpoints](../previews/arsenal-range.png). In co-op, select E for both players to see the rocket and pulse together.
 
 See [controls and all sixteen configurations](../README.md#weapon-statistics) and the [grip conventions](ART_DIRECTION.md#phase-253--three-quarter-deck-aim). The approved Phase 2.4.1 files recorded 480 px/s for the Magnum. The recovered Phase 2.5 build already used the requested 528 px/s, which remains in effect.
+
+## Phase 2.5.5 verification
+
+The renderer was advancing frames on each shot. In the previous Magnum and SMG frames the chest, shoulders and head stayed still. The other two weapons moved mostly at the arms. The revised atlas adds articulated upper-body poses with separate recovery times. The approved horizontal animation guided the amount of movement. Three experimental changes to the brow, lid and cheek gave no consistent improvement at native scale, so the [2.5.4 face](../previews/arsenal-face.png) stays intact.
+
+- Recorded sustained sandbox fire at 60 Hz. All 86 shot times matched across the horizontal reference, saved vertical version and current vertical version. The SMG has the smallest motion, with the head steady. At lower refresh rates a short intermediate pose can fall between displayed frames.
+- Compared all 48 body frames with the saved stance and grip positions. The face matched in all 96 level-specific renders. All 384 deck checks passed, including muzzle alignment, hand contact, flashes and planted boots.
+- Passed 67 Node tests, 16 keyboard sequences, 240 targeted solo scenarios and 60 co-op checks in local Chrome. All 12,608 unaffected render comparisons, 64 release checks and 112 isolated effects matched. All 31 gallery entries loaded and the 14 animations played at 1× and 2×.
 
 ## Phase 2.5.4 verification
 
@@ -55,6 +63,8 @@ node tests/browser/coop.mjs
 node tests/browser/viewer.mjs
 ```
 
+Run `node tests/browser/recoil.mjs` to recreate both motion comparisons. The first Chrome session loads the five changed game resources from `29bc443` in an isolated tab. The second uses the current build. Both use the same keyboard sequence. The local server continues to serve the current game throughout.
+
 Run `node tests/browser/face.mjs --sheet` to recreate the facial comparison using the stored `9f74206` atlas. Omit `centered` for the full solo sweep. Earlier comparisons read local Git objects from `389f03f`, `9718882` and `ea5d440`. After editing the turn master, `node tests/browser/deck.mjs` writes only the BL body and foreground atlas. The weapon artwork stays in place. `node tests/browser/sandbox-view.mjs` captures the browser and the native idle comparison. Run `node tests/browser/sheets.mjs` and `node tests/browser/movies.mjs` only to replace review files. Both accept individual viewer keys as arguments.
 
 ## Local recovery
@@ -73,13 +83,14 @@ Run `node tests/browser/face.mjs --sheet` to recreate the facial comparison usin
 | `80ee69f` | Final lowered gaze and continuous keyboard checks |
 | `61505f1` | Updated comparison sheets and captures |
 | `9f74206` | Approved 2.5.3 stance and previous face on `checkpoint/phase-2.5.3-review` and `checkpoint/phase-2.5.4-before` |
-| `checkpoint/phase-2.5.4-review` | Revised face and comparison materials |
+| `29bc443` | Revised face and previous motion on `checkpoint/phase-2.5.4-review` and `checkpoint/phase-2.5.5-before` |
+| `checkpoint/phase-2.5.5-review` | Body recoil, captured comparisons and verification |
 
 To inspect the previous build from a clean working tree, create a separate branch. The current review commits stay on `experiment/phase-2.5-arsenal`.
 
 ```powershell
 git status --short
-git switch -c review/restore-2.5.3 9f74206
+git switch -c review/restore-2.5.4 29bc443
 ```
 
 For the approved baseline use a different branch name and `389f03f`. To return, run `git switch experiment/phase-2.5-arsenal` and reload the browser. No reset or force operation is needed.

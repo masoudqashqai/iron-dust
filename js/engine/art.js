@@ -15,7 +15,7 @@ export async function loadArt() {
   const sheets = new Map([['assets/effects/ordnance.png',[48,16*13]],
     ['assets/effects/blasts.png',[112*15,112]]]);
   paths.add(centered.path);
-  sheets.set(centered.path,[manifest.frameSize[0]*4,manifest.frameSize[1]*16]);
+  sheets.set(centered.path,[manifest.frameSize[0]*centered.columns,manifest.frameSize[1]*16]);
   paths.add(centered.weapons);
   sheets.set(centered.weapons,[centered.cell[0]*2,centered.cell[1]*4]);
   paths.add(armAtlas.path);
@@ -94,7 +94,7 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   const anim = dir.animations[clip];
   ctx.imageSmoothingEnabled = false;
   if (anim.front) {
-    const muzzle=drawFrontDeck(ctx,art,Math.round(x),Math.round(y),action==='aimRise'?3:frame,weapon,facing);
+    const muzzle=drawFrontDeck(ctx,art,Math.round(x),Math.round(y),action==='aimRise'?centered.rise:frame,weapon,facing);
     if (flash>=0) drawFlash(ctx,art,weapon,flash,muzzle,1,Math.PI/2);
     return muzzle;
   }

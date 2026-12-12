@@ -37,6 +37,42 @@ test('one player can drop and land while the other holds diagonal aim',()=>{
   assert.equal(first.state,'aimDown');
 });
 
+test('BL deck motion starts on shots, settles before the next and never replays on a turn',()=>{
+  const hero=heroes['black-lotus'];
+  for(const key of 'DMSE')for(const level of [1,2])for(const side of ['left','right']){
+    const p=new Fighter(hero.id,0,660,arena);
+    p.support=upper;p.y=upper.y;p.direction=side;
+    p.equip(key,level);
+    const sample=()=>p.sample(hero,{count:3,fps:30});
+    const frames=new Set();
+    let cycles=0;
+    for(let i=0;i<240;i++){
+      const fired=step(p,['down','fire'],1/240);
+      const {frame,flash}=sample();
+      if(fired){
+        if(i){
+          assert.deepEqual([...frames],[0,1,2,3,4]);
+          cycles++;
+        }
+        assert.deepEqual([frame,flash],[0,0]);
+        frames.clear();
+      }
+      if(frames.size)assert.ok(frame>=[...frames].at(-1));
+      frames.add(frame);
+    }
+    assert.ok(cycles>=1);
+    let fired=false;
+    for(let i=0;i<240&&!fired;i++)fired=step(p,['down','fire',side],1/240);
+    assert.ok(fired);
+    assert.equal(p.state,'aimDiagonal');
+    assert.equal(step(p,['down','fire'],1/240),false);
+    assert.equal(sample().frame,4);
+    p.equip(key,level===1?2:1);
+    assert.equal(sample().frame,4);
+    assert.equal(sample().flash,-1);
+  }
+});
+
 test('BL stands at full height on the first deck shot and remembers the entry direction',()=>{
   const hero=heroes['black-lotus'];
   for(const key of 'DMSE')for(const level of [1,2])for(const side of ['left','right']){

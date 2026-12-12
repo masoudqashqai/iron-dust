@@ -23,13 +23,19 @@ The gameplay body and hand atlases have matching 148 × 112 cells. Read rows fro
 
 ID-01’s upper body settles into his hips on contact. Black Lotus has a faster heel recovery and trailing hair. Each run combines four drawn running poses with two adjusted contact frames. Jump and fall share the tucked airborne pose across their transition.
 
+## Phase 2.5.5 · Vertical recoil
+
+The [motion comparison](../previews/arsenal-reaction.png) uses the horizontal firing animation as a reference. Keep the 2.5.4 face and the planted base intact. The torso turns at the waist, the shoulders rise independently, and the hands keep their grip as the elbows flex. Draw the loose hair a beat behind the crown. Compare the [slow detail](../previews/arsenal-reaction-detail.png) with the native view.
+
+The Magnum snaps up and back. The SMG pulses at the shoulders with a steady head. The sawed-off has the largest lift and longest return. Crimson Rail rises more vertically and briefly holds its height. The [timing table](../js/data/lotus-poses.js) measures the end of each pose in milliseconds after a shot. The input and flash clocks stay independent of these drawing choices.
+
 ## Phase 2.5.3 · Three-quarter deck aim
 
 Use the approved game sprites as the primary model. The [standing and running comparison](../previews/arsenal-identity.png) puts them beside the two most recent deck poses on the same foot line. Phase 2.5.2 drew a new face, compressed the loose locks and reflected one boot to create the other. The 33 px stance and its heavier calf highlights changed her outline when she switched aim. Phase 2.5.3 restores the standing pose’s 47 px footprint and keeps the original 80 px height.
 
 The [turn master](../art-source/lotus-turn.js) samples the approved idle cel directly. It preserves the swept crown, loose curls, hip chain, boot straps and asymmetrical foot contacts. Repaint the eye line and chin for the lowered gaze. Fill the suit where the raised arm used to cross the chest. The slight torso turn follows the previous travel direction. Keep the arms mostly extended and show their forward reach through the hands’ overlap with the housing. The [menu art](../assets/ui/menu-keyart.png) guides materials and expression. The earlier concept guides the posture.
 
-- [center-down.png](../assets/characters/black-lotus/center-down.png) has four columns for recoil, recovery, settled aim and entry from crouch. Rows 0–7 cover right entry and 8–15 left entry. Each group pairs a body row and foreground fingers for D, M, S and E. Every 148 × 112 cell uses the same foot anchor at (55, 106).
+- [center-down.png](../assets/characters/black-lotus/center-down.png) now has six columns for impact, peak, return, follow-through, settled aim and entry from crouch. Rows 0–7 cover right entry and 8–15 left entry. Each group pairs a body row and foreground fingers for D, M, S and E. Every 148 × 112 cell uses the same foot anchor at (55, 106).
 - Reflect only the directional base. Draw the mechanical right arm on the viewer’s left for both turns. Place the original circular shoulder cap separately and adjust the near and far elbows. Preserve the opposing hand’s glove and finger silhouettes. Keep the boots fixed in every frame.
 - [lotus-down.png](../assets/weapons/lotus-down.png) retains the Phase 2.5.2 vertical weapon views. Each 16 × 48 cell uses the pivot at (8, 12). The two columns select L1 and L2. The [pose table](../js/data/lotus-poses.js) keeps the weapon, grip, flash and shot origin moving together. Keep both hands close together for the Magnum, allow room for the SMG magazine, support the shotgun farther out, and place the rail glove lower down its housing.
 - The [renderer](../js/engine/art.js) selects the turn only for BL’s vertical deck fire and rise from crouch. During the existing 40 ms release it uses the settled upright diagonal cel. This removes the old knee dip. An input interrupts the release immediately. Diagonal play, the 16-frame run and airborne aim keep their existing artwork and timing.

@@ -49,12 +49,14 @@ export function paintFace(p,idle){
   copy(p,idle,56,40,3,1,-1,1);
 }
 
-function head(p,idle,sway){
+function head(p,idle,trail){
   const dx=-1;
-  // Keep the entire swept crown, negative spaces between the locks and the
-  // tapered curls below her pauldron. Only the temple, eye line and chin turn.
-  copy(p,idle,29,25,36,12,dx);
-  copy(p,idle,29,37,12-sway,18,dx+sway);
+  // The tips lag the upward stroke, then follow the head back down. Keep
+  // the roots, the forehead and the spaces between the locks intact.
+  const curl=Math.sign(trail);
+  copy(p,idle,29,25,7,30,dx,trail);
+  copy(p,idle,36,25,5,30,dx,curl);
+  copy(p,idle,41,25,24,12,dx);
   copy(p,idle,41,37,24,4,dx);
   copy(p,idle,41,41,5,14,dx);
   stamp(p,dx-11,41,'jjhhhhh','jhhhhhh','hjjhhhh','hjhhhhh','hhhhhh','hhhhh','hhhh','hjh','jh');
@@ -72,12 +74,18 @@ function head(p,idle,sway){
     '...hh0000h');
   paintFace(p,idle);
 }
-function torso(p,idle){
+function torso(p,idle,back,rise){
   // Keep the waist reflection, zipper and chain. Fill the space originally
   // hidden beneath the outstretched gun arm with the suit's plum highlights.
   stamp(p,-5,68,'43211111124','32110.01123','2110...0112','210.....012',
     '10.......01','0.........0','0.........0','0.........0');
   copy(p,idle,46,53,16,11);
+  // The seam opens by at most two rows above the fixed belt as the rib
+  // cage turns back. Draw the new waist folds instead of scaling the suit.
+  if(rise===2)stamp(p,-6,51,'021310501110');
+  if(rise)stamp(p,-6,52,'012310601120');
+  p.save();
+  p.translate(-back,-rise);
   stamp(p,-8,41,
     '.....00000000....',
     '....075h0aa030...',
@@ -92,6 +100,7 @@ function torso(p,idle){
     '...0124211501210.',
     '....02131160120..',
     '....0213105010...');
+  p.restore();
 }
 
 function segment(p,a,b,material){
@@ -132,28 +141,29 @@ function fingers(f,key,[x,y],[u,v]){
     stamp(f,u-2,v-3,'...010.','..04530','.026541','0156320','0412310','012110.','.000...');
   }
 }
-function arms(p,f,idle,key,left,lift){
+function arms(p,f,idle,key,left,lift,poseFrame){
   const pose=holds[key];
   const y=centered.grips[key].y+lift;
   const [mx,my]=pose.hand,[gx,gy]=pose.support;
   const hand=[mx,y+my],support=[gx,y+gy];
-  const flex=Number(lift<=-2);
-  const shoulder=pose.metal+Number(left),far=pose.glove+Number(left);
-  const elbow=pose.elbow[0]-flex+Number(left),ey=pose.elbow[1]-flex;
-  const brace=pose.brace[0]+flex,by=pose.brace[1]-flex;
+  const {back,near,far,flex,bend}=poseFrame;
+  const turn=left?back:-back;
+  const shoulder=pose.metal+Number(left)+turn,glove=pose.glove+Number(left)+turn;
+  const elbow=pose.elbow[0]-flex+Number(left),ey=pose.elbow[1]-bend;
+  const brace=pose.brace[0]+flex,by=pose.brace[1]-bend;
   const joint=[elbow,ey],other=[brace,by];
   // For a leftward turn the mechanical arm recedes slightly. It stays on
   // the viewer's left, with the original alloy cap and recessed red joint.
-  segment(p,[far,45],other,'glove');
+  segment(p,[glove,45-far],other,'glove');
   segment(p,other,support,'glove');
-  stamp(p,far-3,42-Number(left),'..000..','.047520','0167520','0135410','0112310','0113420','0012310');
-  stamp(p,far-3,46,'.121530','.114650','.012341');
+  stamp(p,glove-3,42-Number(left)-far,'..000..','.047520','0167520','0135410','0112310','0113420','0012310');
+  stamp(p,glove-3,46-far,'.121530','.114650','.012341');
   stamp(p,brace-3,by-2,'0121610','0124310','0112510','0113510');
-  segment(p,[shoulder,44],joint,'upper');
+  segment(p,[shoulder,44-near],joint,'upper');
   segment(p,joint,hand,'lower');
   // Mask out the original neck and raised arm from the circular shoulder rim.
   for(const [j,pad] of [3,2,1,0,0,0,0,1,2,3].entries()){
-    copy(p,idle,45+pad,40+j,9-2*pad,1,shoulder+6,Number(left)-flex);
+    copy(p,idle,45+pad,40+j,9-2*pad,1,shoulder+6,Number(left)-near);
   }
   stamp(p,elbow-3,ey-3,'.07s60.','0x1v170','061sr60','04wrv30','.02420.');
   stamp(p,elbow-3,ey-5,'.x6sr6.','.46sr6.');
@@ -161,15 +171,41 @@ function arms(p,f,idle,key,left,lift){
   fingers(f,key,hand,support);
 }
 
+// Offsets in native pixels. The two shoulders lead the head on impact,
+// while the elbows fold toward the moving palms. The SMG keeps the head
+// steady during its short cycle. The rail holds the crest an extra beat.
+// In order, the pairs control torso, shoulders, elbows and head. The last
+// number is the vertical lag of the outer curls relative to the head.
+function pose(back,chest,near,far,flex,bend,headBack,headUp,trail){
+  return {back,chest,near,far,flex,bend,headBack,headUp,trail};
+}
+const still=pose(0,0,0,0,0,0,0,0,0);
+const reactions={
+  D:[pose(1,1, 2,1, 1,1, 1,1, 1), pose(1,1, 1,1, 1,1, 1,2, 1),
+     pose(0,1, 1,0, 0,0, 0,1, 0), pose(0,0, 0,0, 0,0, 0,0,-1),
+     still,pose(1,1, 1,1, 0,0, 1,1, 1)],
+  M:[pose(0,1, 1,1, 0,1, 0,0, 0), pose(0,1, 1,0, 0,1, 0,0, 0),
+     pose(0,0, 1,0, 0,0, 0,0, 0), still,
+     still,pose(0,1, 1,1, 0,0, 0,0, 0)],
+  S:[pose(1,2, 3,2, 1,2, 1,1, 1), pose(1,2, 3,3, 1,3, 1,3, 2),
+     pose(1,1, 2,1, 1,1, 1,2, 0), pose(0,0, 1,0, 0,0, 0,1,-1),
+     still,pose(1,1, 2,2, 0,1, 1,1, 1)],
+  E:[pose(0,1, 2,2, 1,2, 0,1, 1), pose(0,2, 2,2, 1,2, 0,2, 1),
+     pose(0,1, 1,1, 1,1, 0,2,-1), pose(0,1, 1,0, 0,1, 0,1,-1),
+     still,pose(0,1, 2,1, 0,1, 0,1, 1)],
+};
+
 export function paintTurn(p,f,idle,key,left,frame){
   const lift=centered.grips[key].lift[frame];
+  const reaction=reactions[key][frame];
   p.save();
   // Only the directional base follows the facing. Re-articulate the
   // asymmetrical arms above it in screen coordinates for each direction.
   if(left){p.translate(1,0);p.scale(-1,1)}
   stance(p,idle);
-  torso(p,idle);
-  head(p,idle,frame===3||lift<=-2?-1:0);
+  torso(p,idle,reaction.back,reaction.chest);
+  p.translate(-reaction.headBack,-reaction.headUp);
+  head(p,idle,reaction.trail);
   p.restore();
-  arms(p,f,idle,key,left,lift);
+  arms(p,f,idle,key,left,lift,reaction);
 }

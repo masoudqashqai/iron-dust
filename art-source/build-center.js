@@ -19,9 +19,9 @@ export async function buildCenter(){
   const idle=new Image();
   idle.src=manifest.heroes['black-lotus'].facings.right.body;
   await idle.decode();
-  const body=canvas(w*4,h*16);
+  const body=canvas(w*centered.columns,h*16);
   for(const [key,{index}] of Object.entries(centered.grips)){
-    for(const left of [false,true])for(let frame=0;frame<4;frame++){
+    for(const left of [false,true])for(let frame=0;frame<centered.columns;frame++){
       const rear=canvas(w,h),hands=canvas(w,h);
       for(const p of [rear,hands])p.translate(ax,0);
       paintTurn(rear,hands,idle,key,left,frame);

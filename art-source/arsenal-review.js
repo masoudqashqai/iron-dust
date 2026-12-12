@@ -62,7 +62,8 @@ const poses = [
 ];
 
 function sample(p,art,weapon,pose,facing,x,y,w,h,scale,flash=-1,render=drawHero) {
-  const [,action,frame,aim]=pose;
+  const [,action,index,aim]=pose;
+  const frame=action==='aimDown'?art.manifest.heroes[weapon.character].facings[facing].animations.aimDown.count-1:index;
   const c=document.createElement('canvas');
   c.width=w; c.height=h;
   const ctx=c.getContext('2d');
@@ -151,7 +152,7 @@ export async function identity(prior){
   const cells=[
     ['STANDING','idle',0,current],['HORIZONTAL','fire',1,current],
     ['RUN','run',0,current],['2.5.2   /   PREVIOUS','aimDown',2,prior],
-    ['2.5.4   /   PROPOSED','aimDown',2,current],
+    ['2.5.4   /   PROPOSED','aimDown',4,current],
   ];
   for(const [i,face] of ['right','left'].entries()){
     const top=55+i*450;
@@ -187,7 +188,7 @@ export function faces(art,previous) {
   const views=[
     ['HORIZONTAL   /   REFERENCE',art,'fire',1,gold],
     ['DOWN   /   2.5.3',previous,'aimDown',2,paper],
-    ['DOWN   /   2.5.4',art,'aimDown',2,ice],
+    ['DOWN   /   2.5.4',art,'aimDown',4,ice],
   ];
   for(const [i,side] of ['right','left'].entries()){
     const y=54+i*315;

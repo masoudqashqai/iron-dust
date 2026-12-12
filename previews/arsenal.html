@@ -25,10 +25,12 @@ img.fit { max-width:100%; max-height:max(40vh,100vh - 230px); image-rendering:au
 #caption { color:#bad1df; line-height:1.5; max-width:75ch }
 </style>
 <main>
-<header><h1>Iron Dust &nbsp; <span>Arsenal</span> &nbsp; / &nbsp; 2.5.4</h1><a href="../">Play locally ↗</a></header>
+<header><h1>Iron Dust &nbsp; <span>Arsenal</span> &nbsp; / &nbsp; 2.5.5</h1><a href="../">Play locally ↗</a></header>
 <nav aria-label="Review material">
 <select id="material" aria-label="Choose a sheet or animation">
-  <optgroup label="Black Lotus · Phase 2.5.4">
+  <optgroup label="Black Lotus · Phase 2.5.5">
+    <option value="reaction">Recoil · Before and after at game speed</option>
+    <option value="reaction-detail">Recoil · Detail at half speed</option>
     <option value="face">Face · Reference, before and after</option>
     <option value="identity">01 · Character continuity</option>
     <option value="revision">02 · Front and three-quarter poses</option>
@@ -77,6 +79,8 @@ img.fit { max-width:100%; max-height:max(40vh,100vh - 230px); image-rendering:au
 </main>
 <script>
 const captions={
+  reaction:'Select 1× for native pixels. Compare horizontal fire at the top with the previous deck pose in the middle and the revised recoil below. The second pass faces left at level 2.',
+  'reaction-detail':'The same sandbox bursts enlarged 3× at half speed. Watch the shoulders under rapid fire, then compare the shotgun’s lift and the rail’s sustained reaction.',
   face:'The horizontal firing reference, the 2.5.3 face and the 2.5.4 revision. Select 1× to see each full sprite at native scale beside its 8× detail.',
   identity:'Compare the same Magnum loadout across standing, firing, running and the two deck poses. Select 1× for native pixels above each 3× detail.',
   revision:'The Phase 2.5.2 front view and the approved three-quarter pose with the 2.5.4 face. Each pair starts from the same travel direction.',
@@ -135,7 +139,7 @@ function render(){
 frame.onload=resize;
 function fromLink(){
   const key=location.hash.slice(1);
-  choice.value=[...choice.options].some(o=>o.value===key)?key:'face';
+  choice.value=[...choice.options].some(o=>o.value===key)?key:'reaction';
   settings.zoom='fit';
   render();
 }

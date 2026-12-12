@@ -8,7 +8,7 @@ await wait(400)
 await ev("document.fonts.ready.then(()=>true)")
 assert.equal(await ev("document.querySelector('select').value"),'rail')
 const options=await ev("[...document.querySelectorAll('option')].map(o=>[o.value,o.parentNode.label])")
-assert.equal(options.length,29)
+assert.equal(options.length,31)
 for(const [name,section] of options){
  const go=async()=>await ev(`(async()=>{const c=document.querySelector('select');c.value='${name}';c.onchange();const f=document.querySelector('img');await f.decode();return [f.naturalWidth,f.naturalHeight]})()`)
  const [w,h]=await go()
@@ -16,7 +16,7 @@ for(const [name,section] of options){
  assert.equal(await ev("location.hash"),'#'+name)
  assert.ok(await ev("document.querySelector('img').alt.length>20"))
  console.log(name,w,h)
- if(['face','identity','front','continuity','transition','recoil','sandbox'].includes(name))await capture('viewer-'+name)
+ if(['reaction','reaction-detail','face','identity','front','continuity','transition','recoil','sandbox'].includes(name))await capture('viewer-'+name)
  const mat=async z=>await ev(`(async()=>{document.querySelector('[data-zoom="${z}"]').click();const f=document.querySelector('img');await f.decode();return f.width})()`)
  assert.equal(await mat(1),w)
  if(['bl','id'].includes(name)){
@@ -25,7 +25,7 @@ for(const [name,section] of options){
     assert(valid)
   }
  }
- if(section==='Combat footage'||['continuity','recoil','transition'].includes(name)){
+ if(section==='Combat footage'||['reaction','reaction-detail','continuity','recoil','transition'].includes(name)){
   for(const z of [1,2]){
     assert.equal(await mat(z),w*z)
     const panel=await ev("(()=>{const v=document.querySelector('#viewer');v.scrollLeft=(v.scrollWidth-v.clientWidth)/2; v.scrollTop=v.scrollHeight;const f=document.querySelector('img'),r=f.getBoundingClientRect();return {x:Math.max(28,r.x),y:Math.max(140,r.y),width:Math.min(r.width,1200),height:Math.min(r.height,550),scale:1}})()")

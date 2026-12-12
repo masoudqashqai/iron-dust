@@ -37,7 +37,8 @@ async function centeredDeck() {
     const still=layer();
     drawHero(still,art,hero.id,axis,106,'idle',0,-1,side);
     const original=read(still);
-    for(const [action,frame] of [['aimDown',0],['aimDown',1],['aimDown',2],['aimRise',0]]){
+    for(const [action,frame,oldFrame] of [['aimDown',0,0],['aimDown',1,0],['aimDown',2,1],
+        ['aimDown',3,2],['aimDown',4,2],['aimRise',0,0]]){
       // In projection the hands overlap the waist. Check both inseams
       // independently from the straps down, including the weapon outline.
       const legs=layer();
@@ -48,7 +49,7 @@ async function centeredDeck() {
       for(const flash of [-1,0,1,2]){
         for(const p of [ctx,body,weapon,hands])p.clearRect(0,0,w,h);
         const m=drawHero(ctx,art,hero.id,axis,106,action,frame,flash,side,0,2,gun);
-        const saved=prior.drawHero(priorView,prior.art,hero.id,axis,106,action,frame,flash,side,0,2,gun);
+        const saved=prior.drawHero(priorView,prior.art,hero.id,axis,106,action,oldFrame,flash,side,0,2,gun);
         const test=(ok,what)=>{if(!ok)errors.push([side,key,level,action,frame,flash,what])};
         test(JSON.stringify(m)===JSON.stringify(saved),'muzzle changed from Phase 2.5.2');
         test(m.x===axis&&Math.abs(m.dx)<1e-10&&m.dy===1,'vertical axis');
@@ -57,7 +58,7 @@ async function centeredDeck() {
         test(shots.every(s=>s.x===axis&&s.y===m.y&&s.vy>0),'launch origin');
         test(Math.abs(shots.reduce((t,s)=>t+s.vx,0))<1e-7,'center of fan');
         const b=read(body),g=read(weapon),f=read(hands);
-        const readFace=read(ctx).slice(26*w,41*w);
+        const readFace=read(ctx).slice(23*w,41*w);
         const contact=[0,0],clipping=[];
         for(let i=0;i<g.length;i++)if(g[i]){
           const x=i%w,y=Math.floor(i/w);
@@ -71,12 +72,15 @@ async function centeredDeck() {
         // Our near-frontal turn shifts the crown one pixel toward the axis.
         test(b.slice(78*w,106*w).every((v,i)=>v===original[78*w+i]),'calves and boots match idle');
         const sign=side==='right'?1:-1;
-        test(b.slice(26*w,32*w).every((v,i)=>v===original[26*w+i+sign]),'crown differs from idle');
+        const top=Math.floor(b.findIndex(Boolean)/w);
+        const crown=b.slice(top*w,(top+6)*w);
+        test([1,2].some(dx=>crown.every((v,i)=>Math.abs(i%w-axis)>12 ||
+          v===original[26*w+i+dx*sign])),'crown differs from idle');
         const diamond=b.slice(41*w,48*w);
         const red=(v)=>((v&255)===202 && ((v>>>8)&255)===45);
         test(diamond.some((v,i)=>i%w<axis-2 && red(v)),'mechanical shoulder on viewer left');
-        test(b.slice(26*w,41*w).every((v,i)=>v===readFace[i]),'flash crossed face');
-        test(!b.slice(0,26*w).some(Boolean) && b.slice(26*w,28*w).some(Boolean),'standing height');
+        test(b.slice(23*w,41*w).every((v,i)=>v===readFace[i]),'flash crossed face');
+        test(top>=23 && top<=26,'head travel');
         test(g[m.y*w+axis] || (g[m.y*w+axis-3] && g[m.y*w+axis+3]),'emitter at launch point');
         samples++;
       }
@@ -90,5 +94,5 @@ try{
   const result=await ev('('+centeredDeck.toString()+')()');
   console.log(result);
   assert.equal(result.count,0);
-  assert.equal(result.samples,256);
+  assert.equal(result.samples,384);
 }finally{await stop()}

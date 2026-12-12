@@ -45,15 +45,23 @@ export function armCell(id,left,pose,kick) {
 }
 
 // Right turn, then left turn. Each weapon has paired body and glove rows.
-// Columns are recoil, recovery, settled aim and the first shot from crouch.
+// The first five columns are impulse, crest, return, follow-through and rest.
+// The last column keeps the distinct hand position on a shot from crouch.
+// Times are the ends of the moving poses in ms from a real shot.
 export const centered = {
   path:'assets/characters/black-lotus/center-down.png',
   weapons:'assets/weapons/lotus-down.png',
+  columns:6, rest:4, rise:5,
   cell:[16,48], pivot:[8,12],
   grips:{
-    D:{index:0,y:59,lift:[-1, 0,0,1]},
-    M:{index:1,y:58,lift:[-1, 0,0,1]},
-    S:{index:2,y:57,lift:[-3,-1,0,0]},
-    E:{index:3,y:56,lift:[-2,-1,0,0]},
+    D:{index:0,y:59,lift:[-1,-1, 0,0,0,1], ends:[32, 57, 91,118]},
+    M:{index:1,y:58,lift:[-1,-1, 0,0,0,1], ends:[14, 24, 32, 40]},
+    S:{index:2,y:57,lift:[-3,-3,-1,0,0,0], ends:[35, 83,149,218]},
+    E:{index:3,y:56,lift:[-2,-2,-1,0,0,0], ends:[42, 94,126,168]},
   },
 };
+
+export function deckFrame(category,age){
+  const index=centered.grips[category].ends.findIndex(end=>age*1000<end);
+  return index<0?centered.rest:index;
+}

@@ -1,5 +1,5 @@
-// Compare the entire deck atlas against the approved 2.5.3 pose, including
-// the transparent space and every foreground finger layer.
+// Check the face at its actual position throughout recoil. The new atlas
+// must preserve every resting pixel and all four existing grip offsets.
 import {execFileSync} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ async function check(png,sheet){
   const old=new Image(),live=art.images.get(centered.path);
   old.src='data:image/png;base64,'+png;
   await old.decode();
-  if(old.width!==live.width||old.height!==live.height)throw Error('Atlas size changed');
+  if(live.width!==w*centered.columns||old.height!==live.height)throw Error('Atlas dimensions');
   const c=document.createElement('canvas');
   c.width=w;c.height=h;
   const p=c.getContext('2d',{willReadFrequently:true});
@@ -40,43 +40,57 @@ async function check(png,sheet){
       if(Boolean(master[i])!==Boolean(range&&x>=range[0]&&x<=range[1]))throw Error('Face bounds '+i);
       if(master[i])mask.push(i);
     }
-    for(const [key,{index}] of Object.entries(centered.grips))for(let col=0;col<4;col++){
+    for(const [key,{index}] of Object.entries(centered.grips))for(let col=0;col<centered.columns;col++){
       const row=index*2+(left?8:0);
-      for(const r of [row,row+1]){
-        const before=cell(old,col,r),after=cell(live,col,r);
-        let changed=0;
-        for(let i=0;i<before.length;i++){
-          const expected=r===row&&master[i]?master[i]:before[i];
-          if(after[i]!==expected || (after[i]>>>24)!==(before[i]>>>24))
-            throw Error('Unexpected change at '+[col,r,i%w,Math.floor(i/w)]);
-          if(after[i]!==before[i])changed++;
-        }
-        if(changed!==(r===row?35:0))throw Error('Unexpected pixel count '+changed);
+      const base=cell(old,2,row),body=cell(live,col,row);
+      const oldCol=[0,0,1,2,2,3][col];
+      const hands=cell(old,oldCol,row+1),grip=cell(live,col,row+1);
+      // The supporting wrist reaches below the belt. Compare it at the
+      // matching grip height, and compare the legs directly with rest.
+      const aligned=cell(old,oldCol,row);
+      if(col===centered.rest&&body.some((v,i)=>v!==base[i]))throw Error('Rest changed '+[key,side]);
+      if(body.some((v,i)=>i>=64*w&&v!==(i>=68*w?base[i]:aligned[i])))
+        throw Error('Lower body changed '+[key,col]);
+      if(hands.some((v,i)=>v!==grip[i]))throw Error('Grip changed '+[key,col]);
+      if(col===0){
+        const changes=(x,y,n,m)=>body.reduce((sum,v,i)=>sum+Number(i%w>=x&&i%w<x+n&&
+          i>=w*y&&i<w*(y+m)&&base[i]!==v),0);
+        if(changes(52,44,7,7)<15||changes(44,40,9,10)<20)throw Error('Static chest or shoulder '+key);
       }
+      const offsets=[];
+      for(let up=0;up<=3;up++)for(let back=0;back<=1;back++)
+        offsets.push((left?back:-back)-up*w);
+      const shift=offsets.find(d=>mask.every(i=>body[i+d]===master[i]));
+      if(shift===undefined)throw Error('Facial pixels changed '+[side,key,col]);
       bodies++;
       for(const level of [1,2]){
         p.clearRect(0,0,w,h);
-        drawHero(p,art,hero.id,ax,ay,col===3?'aimRise':'aimDown',col%3,-1,side,0,2,weaponFor(hero,key,level));
+        const rise=col===centered.rise;
+        drawHero(p,art,hero.id,ax,ay,rise?'aimRise':'aimDown',rise?0:col,-1,side,0,2,weaponFor(hero,key,level));
         const image=read();
-        if(mask.some(i=>image[i]!==master[i]))throw Error('Face mismatch '+[side,key,col,level]);
+        if(mask.some(i=>image[i+shift]!==master[i]))throw Error('Face mismatch '+[side,key,col,level]);
         renders++;
       }
     }
   }
   if(sheet){
-    const previous={...art,images:new Map(art.images).set(centered.path,old)};
+    const original=new Image();
+    original.src='data:image/png;base64,'+sheet;
+    await original.decode();
+    const previous={...art,images:new Map(art.images).set(centered.path,original)};
     const {faces}=await import('./art-source/arsenal-review.js');
     sheet=faces(art,previous).toDataURL().split(',')[1];
   }
   return {bodies,renders,sheet};
 }
 
-const png=execFileSync('git',['show','9f74206:assets/characters/black-lotus/center-down.png']).toString('base64');
+const atlas=rev=>execFileSync('git',['show',rev+':assets/characters/black-lotus/center-down.png']).toString('base64');
+const images=[atlas('29bc443'),process.argv.includes('--sheet')&&atlas('9f74206')];
 await boot();
 try{
-  const {bodies,renders,sheet}=await ev('('+check+')("'+png+'",'+process.argv.includes('--sheet')+')');
-  assert.equal(bodies,32);
-  assert.equal(renders,64);
-  console.log(bodies,'body frames with 35 changed face pixels each, intact hand layers,',renders,'matching renders');
+  const {bodies,renders,sheet}=await ev('('+check+')(...'+JSON.stringify(images)+')');
+  assert.equal(bodies,48);
+  assert.equal(renders,96);
+  console.log(bodies,'body frames with unchanged faces, legs and grips,',renders,'matching renders');
   if(sheet)writeFileSync('previews/arsenal-face.png',Buffer.from(sheet,'base64'));
 }finally{await stop()}

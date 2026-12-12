@@ -21,7 +21,7 @@ export async function ev(expression) {
   if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
   return r.result.value;
 }
-export async function boot(live=false,sourceOnly=false) {
+export async function boot(live=false,sourceOnly=false,overrides=null) {
   const profile=profilePath=tmp+'chrome';
   const chrome=chromeProcess=spawn(binary,['--headless=new','--remote-debugging-port=0','--user-data-dir='+profile,'--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-extensions','--disable-accelerated-2d-canvas','--disable-sync','--disable-component-update','--disable-default-apps','--window-size=1280,800','about:blank'],{windowsHide:true,stdio:'ignore'});
   chrome.on('error',error=>{throw error});
@@ -33,11 +33,21 @@ export async function boot(live=false,sourceOnly=false) {
   await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=no});
   ws.onmessage=e=>{
     const j=JSON.parse(e.data);
+    if(j.method==='Fetch.requestPaused'){
+      const {requestId,request}=j.params,path=new URL(request.url).pathname.slice(1);
+      const mime=path.endsWith('.png')?'image/png':path.endsWith('.json')?'application/json':'text/javascript';
+      call('Fetch.fulfillRequest',{requestId,responseCode:200,body:overrides[path],
+        responseHeaders:[{name:'Content-Type',value:mime}]}).catch(err=>errors.push(err.message));
+    }
     if(j.id){const [ok,no]=pending.get(j.id);pending.delete(j.id); j.error?no(Error(JSON.stringify(j.error))):ok(j.result)}
     if(j.method==='Runtime.exceptionThrown'||(j.method==='Network.responseReceived'&&j.params.response.status>=400)||j.method==='Network.loadingFailed')errors.push(j.params.exceptionDetails?.exception?.description||j.params.response?.url||j.params.errorText);
   };
   for(const d of ['Runtime','Page','Network'])await call(d+'.enable');
   await call('Network.setCacheDisabled',{cacheDisabled:true});
+  // Only the isolated capture tab receives the historical files.
+  if(overrides)await call('Fetch.enable',{patterns:Object.keys(overrides).map(path=>({
+    urlPattern:'http://127.0.0.1:8073/'+path+'*'
+  }))});
   await call('Emulation.setDeviceMetricsOverride',{width:1280,height:764,deviceScaleFactor:1,mobile:false});
   if(!live) await call('Page.addScriptToEvaluateOnNewDocument',{source:"window.raf=[];window.requestAnimationFrame=cb=>raf.push(cb);window.step=(n=1,ms=1000/60)=>{for(let i=0;i<n;i++){window.now=(window.now??performance.now())+ms;for(const cb of raf.splice(0))cb(now)}};"});
   if(sourceOnly){

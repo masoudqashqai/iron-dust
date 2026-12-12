@@ -1,6 +1,7 @@
 import { frameAt } from '../engine/art.js';
 import { dropThrough, moveFighter } from '../engine/platforms.js';
 import { weaponFor } from '../data/weapons.js';
+import { deckFrame } from '../data/lotus-poses.js';
 
 const motion = {
   'id-01': { speed:171, leap:504, gravity:1040, slideDuration:.45, slideFactor:1.6 },
@@ -171,11 +172,17 @@ export class Fighter {
     const clip = clips[this.state];
     // Keep recoil and flash on the same clock when a shot spans a stance change.
     const firing = this.state === 'fire' || this.state === 'crouchFire' || !!clip.aim;
-    const age = firing && this.preview ? this.time % (clip.count / clip.fps) : this.sinceShot;
+    const deck = this.state==='aimDown' && clip.front;
+    const period = deck ? 1/weapon.roundsPerSecond : clip.count / clip.fps;
+    const age = firing && this.preview ? this.time % period : this.sinceShot;
     const loop = this.preview || !['jump','fall'].includes(this.state);
     // Complete the drawn recoil between rounds, even at the Gatling's cadence.
     const recoil = this.preview ? 1 : Math.max(1, clip.count * weapon.roundsPerSecond / clip.fps);
     let frame = firing ? frameAt(clip,age * recoil,false) : frameAt(clip,this.time,loop);
+    // Pivoting into deck aim during another shot's cooldown must not start
+    // a new body impulse. Flash timing and gameplay still use the shot clock.
+    const carried = deck && !this.preview && age>this.time;
+    if (deck) frame=deckFrame(weapon.category,carried?Infinity:age);
     if (this.state === 'duck') frame = Math.floor(this.duckDepth * clip.count);
     if (this.state === 'slide' && !this.preview) {
       frame = Math.floor(clip.count * (1 - this.slideRemaining / this.motion.slideDuration));
@@ -194,7 +201,7 @@ export class Fighter {
     effect = weapon.flash || effect;
     const index = Math.floor(age * (weapon.flashFps ?? effect.fps));
     const flash = index < effect.count ? index : -1;
-    if (this.transition && this.time < 1 / clips[this.transition].fps) {
+    if (this.transition && !carried && this.time < 1 / clips[this.transition].fps) {
       return { action:this.transition, frame:0, footShift:0, flash:this.transition === 'aimReturn' ? -1 : flash };
     }
     return { frame, footShift, flash };

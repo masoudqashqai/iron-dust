@@ -1,6 +1,6 @@
 # IRON DUST
 
-**Phase 2.5.4 · Black Lotus facial refinement ready for manual review**
+**Phase 2.5.5 · Black Lotus vertical firing recoil ready for manual review**
 
 The public development preview remains on Phase 2.3. The last manually approved local build is Phase 2.4.1.
 
@@ -85,9 +85,10 @@ Tune the starting weapons in [assets.json](js/data/assets.json) and the other we
 
 ## Review files
 
-Open the [local review viewer](http://127.0.0.1:8073/previews/arsenal.html) for 12 animations and the comparison sheets. Choose **1×** to see a file at its stored pixel size. The [verification and recovery notes](docs/ARSENAL_REVIEW.md) include test commands, checkpoints and rollback instructions.
+Open the [local review viewer](http://127.0.0.1:8073/previews/arsenal.html) for 14 animations and the comparison sheets. Choose **1×** to see a file at its stored pixel size. The [verification and recovery notes](docs/ARSENAL_REVIEW.md) include test commands, checkpoints and rollback instructions.
 
-- [Horizontal reference, previous and revised faces at 1× and 8×](previews/arsenal-face.png). The approved Phase 2.5.3 stance stays fixed.
+- [Recoil at game speed](previews/arsenal-reaction.png) and [3× detail at half speed](previews/arsenal-reaction-detail.png). Each column compares horizontal fire with vertical fire before and after the change.
+- [Horizontal reference, previous and revised faces at 1× and 8×](previews/arsenal-face.png). Phase 2.5.5 keeps the 2.5.4 face.
 - [Character continuity at 1× and 3×](previews/arsenal-identity.png), [front and three-quarter views](previews/arsenal-revision.png) and [four weapons at both levels](previews/arsenal-front.png)
 - [Magnum entries, release and drop](previews/arsenal-continuity.png), [native canvas with an idle reference](previews/arsenal-sandbox.png) and [unaltered browser capture](previews/arsenal-live.png)
 - [Synchronized L1 and L2 recoil](previews/arsenal-recoil.png), [entry and release](previews/arsenal-transition.png), [all four weapons on a deck](previews/arsenal-center.png) and [platform drop](previews/arsenal-rail-drop.png)
