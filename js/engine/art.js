@@ -2,6 +2,7 @@ import {twoHanded,drawFrontDeck} from './lotus.js';
 import {armAtlas,holds,centered} from '../data/lotus-poses.js';
 import { aimLayers, weaponPose } from './aim.js';
 import { categories, weaponFor } from '../data/weapons.js';
+import { hurtBody } from './hurt.js';
 
 const projectRoot = new URL('../../', import.meta.url);
 export const url = path => new URL(path, projectRoot).href;
@@ -11,9 +12,11 @@ export async function loadArt() {
   if (!response.ok) throw new Error('Could not load the asset manifest.');
   const manifest = await response.json();
   const paths = new Set([manifest.effects.muzzle.path, 'assets/effects/ordnance.png',
-    'assets/effects/blasts.png','assets/pickups/tokens.png']);
+    'assets/effects/blasts.png','assets/pickups/tokens.png','assets/pickups/recovery.png']);
   const sheets = new Map([['assets/effects/ordnance.png',[48,16*13]],
-    ['assets/effects/blasts.png',[112*15,112]]]);
+    ['assets/effects/blasts.png',[112*15,112]],['assets/pickups/recovery.png',[72,252]]]);
+  paths.add('assets/effects/crowns.png');
+  sheets.set('assets/effects/crowns.png',[96*12,40*3]);
   paths.add(centered.path);
   sheets.set(centered.path,[manifest.frameSize[0]*centered.columns,manifest.frameSize[1]*16]);
   paths.add(centered.weapons);
@@ -80,7 +83,7 @@ export function frameAt(clip, seconds, loop = true) {
 }
 
 export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing = 'right',
-  footShift = 0, aim = 0, weapon = weaponFor(art.manifest.heroes[id])) {
+  footShift = 0, aim = 0, weapon = weaponFor(art.manifest.heroes[id]), reaction = null) {
   const { manifest, images } = art;
   const { facings } = manifest.heroes[id];
   const dir = facings[facing];
@@ -94,14 +97,14 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   const anim = dir.animations[clip];
   ctx.imageSmoothingEnabled = false;
   if (anim.front) {
-    const muzzle=drawFrontDeck(ctx,art,Math.round(x),Math.round(y),action==='aimRise'?centered.rise:frame,weapon,facing);
+    const muzzle=drawFrontDeck(ctx,art,Math.round(x),Math.round(y),action==='aimRise'?centered.rise:frame,weapon,facing,reaction);
     if (flash>=0) drawFlash(ctx,art,weapon,flash,muzzle,1,Math.PI/2);
     return muzzle;
   }
   const [fw, fh] = manifest.frameSize;
   const [ax, ay] = dir.footAnchor || manifest.footAnchor;
   const sign = facing === 'left' ? -1 : 1;
-  const left = Math.round(x) - ax, top = Math.round(y) - ay;
+  let left = Math.round(x) - ax, top = Math.round(y) - ay;
   const kick = flash === 0 ? weapon.kick : flash === 1 ? Math.floor(weapon.kick/2) : 0;
   const posed = holds[weapon.id] ? twoHanded(art,dir,action,frame,facing,anim.aim||aim,weapon,kick)
     : aim && !anim.aim ? aimLayers(art,id,action,frame,facing,aim,flash,weapon) : null;
@@ -109,7 +112,11 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   const sx = posed ? 0 : frame * fw, sy = posed ? 0 : anim.row * fh;
   const body = posed?.body || images.get(anim.sheet || dir.body);
   const hands = posed?.hands || images.get(anim.sheet || dir.hands);
-  if (Math.abs(footShift) < .5) ctx.drawImage(body,sx,sy,fw,fh,left,top,fw,fh);
+  if (reaction) {
+    hurtBody(ctx,body,sx,sy,left,top,id,action,anim.grips[frame],sign,reaction,footShift,ay-(anim.planted?14:21));
+    left += reaction.dx;
+    top += reaction.dy;
+  } else if (Math.abs(footShift) < .5) ctx.drawImage(body,sx,sy,fw,fh,left,top,fw,fh);
   else {
     // Let the ankle follow the planted sole, fading the correction up the shin.
     const shin = ay - (anim.planted ? 14 : 21), boot = ay - 7;

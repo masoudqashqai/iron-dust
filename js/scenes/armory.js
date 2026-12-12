@@ -1,13 +1,15 @@
-import { PickupField } from '../entities/pickups.js';
+import { PickupField, recovery } from '../entities/pickups.js';
 import { categories, weaponFor } from '../data/weapons.js';
 import { playerColors } from './range-art.js';
 
-const colors = { D:'#d3e2ef', M:'#62c8ff', S:'#5ce7a4', E:'#ff787d' };
+const colors = { D:'#d3e2ef', M:'#62c8ff', S:'#5ce7a4', E:'#ff787d', H:'#63ffd0', '1UP':'#ffce56' };
 
-function drawToken(ctx, sheet, item, time) {
+function drawToken(ctx, art, item, time) {
   const { x, category, wait } = item;
   const color = colors[category], floor = Math.round(item.y);
-  const col = categories.indexOf(category), phase = time + col*.29;
+  const isRecovery = recovery.includes(category);
+  const sheet = art.images.get(isRecovery ? 'assets/pickups/recovery.png' : 'assets/pickups/tokens.png');
+  const col = (isRecovery ? recovery : categories).indexOf(category), phase = time + col*.29;
   ctx.fillStyle = '#0a101d';
   ctx.fillRect(x-13,floor-3,26,3);
   ctx.fillStyle = color;
@@ -24,6 +26,12 @@ function drawToken(ctx, sheet, item, time) {
   ctx.restore();
   const frame = Math.floor((phase%2)*18);
   ctx.drawImage(sheet,col*36,(frame<=8 ? frame : 0)*28,36,28,x-18,y,36,28);
+  if (isRecovery && frame>4 && frame<12) {
+    const r = 4-Math.abs(8-frame);
+    ctx.fillStyle = '#fffde1';
+    ctx.fillRect(x+12-r,y+4,2*r+1,1);
+    ctx.fillRect(x+12,y+4-r,1,2*r+1);
+  }
 }
 
 // The two lit end caps burst outward behind the fighter.
@@ -50,6 +58,53 @@ function collectFlash(ctx, { type, x, y, age, category }) {
     ctx.fillRect(u-1,-r,2,r*2);
     ctx.fillRect(u-3,-3,6,6);
   }
+  ctx.restore();
+}
+
+function recoveryFlash(ctx, { actor, category, age }) {
+  if (age >= .65) return;
+  ctx.save();
+  ctx.globalAlpha=Math.min(1,(.65-age)*5);
+  ctx.translate(Math.round(actor.x),Math.round(actor.y));
+  // Pairs of repair crosses or gold chevrons rise along the silhouette.
+  for (let i=0;i<6;i++) {
+    const t=age-.071*Math.floor(i/2);
+    if (t<0) continue;
+    const x=(i%2 ? 1 : -1)*Math.round(15+14*Math.sin(t*5+i*.4));
+    const y=-Math.round(9+t*(i%2 ? 140 : 120));
+    ctx.fillStyle=colors[category];
+    if (category==='H') {
+      ctx.fillRect(x-3,y-1,7,3); ctx.fillRect(x-1,y-3,3,7);
+    } else {
+      for (let j=-4;j<=4;j++) ctx.fillRect(x+j,y+Math.floor(Math.abs(j)*.7),1,3);
+    }
+    ctx.fillStyle='#fffbea';
+    ctx.fillRect(x-1,y-1,3,2);
+  }
+  ctx.restore();
+}
+
+function recoveryText(ctx, { x, y, age, category, actor, amount }, lift, plates) {
+  ctx.save();
+  const offset = Math.min(1,age*4)*12 + lift;
+  const px = Math.round(Math.max(49,Math.min(ctx.canvas.width-49,x)));
+  let py = Math.max(80,Math.round(y-170-offset));
+  // Stack simultaneous drops without pushing the top plate under the toolbar.
+  const step = py<160 ? 25 : -25;
+  while (plates.some(p=>Math.abs(p.x-px)<94 && Math.abs(p.y-py)<24)) py+=step;
+  plates.push({x:px,y:py});
+  ctx.translate(px,py);
+  ctx.globalAlpha = Math.min(1,(1.25-age)*5);
+  ctx.fillStyle='#0c1521';
+  ctx.fillRect(-45,-11,90,22);
+  ctx.fillStyle=colors[category];
+  ctx.fillRect(-43,-9,24,18);
+  ctx.fillRect(40,-9,3,18);
+  ctx.font='italic 800 17px "Barlow Arcade", sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText(category==='H' ? '+'+amount+' HP' : '1UP',10,6);
+  ctx.fillStyle='#10141f';
+  ctx.fillText('P'+(actor.player+1),-32,6);
   ctx.restore();
 }
 
@@ -92,15 +147,32 @@ function playerPanel(parent, controls, art, actor, index) {
   const panel = document.createElement('div'), kit = document.createElement('div');
   panel.style.setProperty('--player',playerColors[index]);
   kit.style.setProperty('--player',playerColors[index]);
-  panel.innerHTML = `<canvas width="36" height="36"></canvas><div class="readout">
-    <div><strong>${tag} <span>${actor.id==='id-01' ? 'ID' : 'BL'}</span></strong>
-      <div><b>0</b> Hits &nbsp; <b>0</b> DMG &nbsp; <b>0</b> KOs</div></div>
-    <div class="equipped"><canvas width="52" height="21"></canvas>
-      <em></em><span></span><strong></strong></div></div>`;
+  const id = actor.id==='id-01' ? 'ID' : 'BL';
+  panel.dataset.fighter=id;
+  panel.setAttribute('role','group');
+  panel.setAttribute('aria-label',tag+' · '+hero.name);
+  panel.innerHTML = `<div class="fighter-hud">
+    <div class="hud-portrait"><canvas width="72" height="72"></canvas><strong>${tag} <span>${id}</span></strong></div>
+    <div class="readout">
+      <div class="vital-signs">
+        <div class="health">HP <strong></strong></div><span class="condition"></span>
+        <div class="lives" title="Total lives, including the current life">Total lives <strong></strong></div>
+        <div class="streak">Streak <strong></strong></div>
+      </div>
+      <div class="segments" aria-hidden="true"></div>
+      <div class="equipped"><canvas width="52" height="21"></canvas>
+        <em></em><span></span><strong></strong></div>
+    </div></div>
+    <div class="range-metrics"><span>DEV</span>
+      <span>Hits <b>0</b></span><span>Damage <b>0</b></span><span>Takedowns <b>0</b></span>
+    </div>`;
   const portrait = panel.querySelector('canvas').getContext('2d');
-  const crop = actor.id==='id-01' ? [39,9,34,34] : [32,25,32,32];
+  const crop = id==='ID' ? [68,12,88,88] : [76,50,68,68];
   portrait.imageSmoothingEnabled=false;
-  portrait.drawImage(art.images.get(hero.facings.right.body),...crop,0,0,36,36);
+  portrait.drawImage(art.images.get(hero.selection.path),...crop,0,0,72,72);
+  const hp = panel.querySelector('.health strong'), lives = panel.querySelector('.lives strong');
+  const streak = panel.querySelector('.streak strong'), condition = panel.querySelector('.condition');
+  const meter = panel.querySelector('.segments');
   const counters = panel.querySelectorAll('b'), row = panel.querySelector('.equipped');
   const icon = row.querySelector('canvas').getContext('2d');
   icon.imageSmoothingEnabled = false;
@@ -122,7 +194,27 @@ function playerPanel(parent, controls, art, actor, index) {
     kit.append(button);
   }
   controls.append(kit);
+  let health, lifeCount, streakCount, previousStatus;
+  const buttons = kit.querySelectorAll('button');
   return () => {
+    const v = actor.vitals;
+    const status = !v.active ? (v.phase==='eliminated' ? 'Eliminated' : v.lives ? 'Respawning' : 'Down')
+      : v.hp===1 ? 'Critical' : v.immunity>0 ? 'Guard' : '';
+    if (previousStatus!==status) {
+      previousStatus=condition.textContent=panel.dataset.status=status;
+      for (const button of buttons) button.disabled=!v.active;
+    }
+    if (meter.childElementCount!==v.maxHP) {
+      meter.innerHTML='<i></i>'.repeat(v.maxHP);
+      health=undefined;
+    }
+    if (health!==v.hp) {
+      health=v.hp;
+      hp.textContent=health+'/'+v.maxHP;
+      for (let i=0;i<v.maxHP;i++) meter.children[i].classList.toggle('filled',i<health);
+    }
+    if (lifeCount!==v.lives) lives.textContent=lifeCount=v.lives;
+    if (streakCount!==v.streak) streak.textContent=streakCount=v.streak;
     if (panel.dataset.hits !== String(actor.hits)) {
       panel.dataset.hits=actor.hits;
       counters[0].textContent=actor.hits;
@@ -144,7 +236,7 @@ function playerPanel(parent, controls, art, actor, index) {
     for (const path of [weapon.path,weapon.trim]) {
       if (path) icon.drawImage(art.images.get(path),Math.floor((52-iw)/2),Math.floor((21-ih)/2),iw,ih);
     }
-    for (const button of kit.querySelectorAll('button')) {
+    for (const button of buttons) {
       const active = button.dataset.category===category || Number(button.dataset.level)===level;
       button.setAttribute('aria-pressed',String(active));
     }
@@ -158,6 +250,8 @@ export function createArmory(stage,art,actors,arena) {
     ['S',260,arena.platforms[0].y],['E',365,arena.platforms[0].y]]) {
     field.spawn(category,x,y,{ respawn:2 });
   }
+  field.spawn('H',393,arena.floor,{ respawn:arena.recoveryTime });
+  field.spawn('1UP',522,arena.platforms[1].y,{ respawn:arena.recoveryTime });
   const stats = stage.querySelector('.range-stats');
   stats.replaceChildren();
   stage.querySelector('.test-kit')?.remove();
@@ -165,30 +259,41 @@ export function createArmory(stage,art,actors,arena) {
     '<div class="test-kit"><span title="Developer weapon selector">DEV</span></div>');
   const controls = stage.querySelector('.test-kit');
   const panels = actors.map((a,i) => playerPanel(stats,controls,art,a,i));
-  const sheet = art.images.get('assets/pickups/tokens.png');
   const notices = new Map();
   let time = 0;
   return {
+    field,
     update(ctx,dt,live) {
       if (!live) { notices.clear(); return; }
       time += dt;
-      for (const [actor,event] of notices) {
+      for (const [key,event] of notices) {
+        const { actor } = event;
         event.age += dt;
-        if (event.age>=1.25 || actor.category!==event.category || actor.level!==event.level) {
-          notices.delete(actor);
-        }
+        if (event.age>=1.25 || !actor.vitals.active || (event.level &&
+          (actor.category!==event.category || actor.level!==event.level))) notices.delete(key);
       }
       for (const event of field.update(dt,actors,art.manifest.heroes)) {
         const { actor } = event;
-        const weapon = actor.getWeapon(art.manifest.heroes[actor.id]);
-        notices.set(actor,{ ...event, age:0, name:weapon.name });
+        const name = event.level && actor.getWeapon(art.manifest.heroes[actor.id]).name;
+        notices.set(actor.player+':'+(event.level ? 'weapon' : event.category),{ ...event, age:0, name });
       }
-      for (const item of field.items) drawToken(ctx,sheet,item,time);
-      for (const notice of notices.values()) collectFlash(ctx,notice);
+      for (const item of field.items) drawToken(ctx,art,item,time);
+      for (const notice of notices.values()) {
+        if (notice.level) collectFlash(ctx,notice);
+        else recoveryFlash(ctx,notice);
+      }
     },
     draw(ctx) {
       for (const refresh of panels) refresh();
-      for (const notice of notices.values()) confirmation(ctx,notice);
+      const plates=[];
+      for (const notice of notices.values()) {
+        if (notice.level) confirmation(ctx,notice);
+        else {
+          const lift = (notice.actor.vitals.crown ? 48 : 0) +
+            (notices.has(notice.actor.player+':weapon') ? 36 : 0);
+          recoveryText(ctx,notice,lift,plates);
+        }
+      }
     },
   };
 }

@@ -98,9 +98,16 @@ kbd { display:inline-flex; align-items:center; justify-content:center; min-width
 .room-head>div,.room-tools { display:flex; align-items:center; gap:.58cqw }
 .room .control { background:#171d25; border-color:#58616a; color:#e7e5df; padding:.75cqw 1cqw; font-size:.94cqw }
 .room .control:hover { border-color:var(--amber); color:var(--amber) }
-.room-tools { position:absolute; bottom:2.55cqw; right:2.2cqw }
+.room-tools { position:absolute; bottom:.98cqw; right:1.35cqw; display:grid; grid-template-columns:8.6cqw 15cqw 7.5cqw; grid-auto-flow:column; grid-template-rows:repeat(2,2.7cqw); gap:.48cqw }
+.room-tools .control { height:100%; padding:0 .4cqw; white-space:nowrap }
+.room-tools .survival-toggle { grid-row:1/3; color:#87f1d0; background:linear-gradient(140deg,#1d3e40,#12282b); border-color:#479880 }
+.room-tools .survival-toggle::before { content:""; display:block; margin:0 auto .56cqw; width:1.76cqw; aspect-ratio:1; background:currentColor; clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%) }
+.room-tools .survival-toggle:is(:hover,[aria-expanded=true]) { color:#fff9dd; border-color:#87f1d0 }
+.room-tools .survival-toggle:disabled { filter:grayscale(1); opacity:.5; cursor:default }
+.room-tools .compare,.room-tools .cycle { grid-column:2 }
+.room-tools .guides,.room-tools .reset { grid-column:3 }
 .room-tools .control[aria-pressed=true] { border-color:var(--amber); color:var(--amber) }
-.room-tools .cycle { min-width:13cqw }
+.room-tools .cycle { font-size:.86cqw; letter-spacing:.02em }
 .test-kit { color:var(--amber); text-transform:uppercase; font:700 .88cqw/1 var(--mono) }
 .test-kit>span { letter-spacing:.1em; margin-right:.15cqw }
 .test-kit>div { display:flex; align-items:center; gap:.18cqw; margin-right:.45cqw }
@@ -110,22 +117,75 @@ kbd { display:inline-flex; align-items:center; justify-content:center; min-width
 .test-kit button[data-level="1"] { margin-left:.3cqw }
 .test-kit button[aria-pressed=true] { border-color:var(--ink); background:var(--ink); color:#101822 }
 .test-kit button:hover { border-color:#fff; filter:brightness(1.3) }
-.range-stats { position:absolute; left:2.2cqw; bottom:1.43cqw; display:flex; gap:1.7cqw }
-.range-stats>div { display:flex; gap:.7cqw; align-items:center; color:#b5bcc1; font:600 .92cqw/1 var(--mono); text-transform:uppercase; white-space:nowrap }
-.range-stats canvas { image-rendering:pixelated; background:#263240 }
-.range-stats>div>canvas { width:4.5cqw; border-left:.24cqw solid var(--player) }
-.range-stats strong { color:var(--player); font-size:1.06cqw }
-.range-stats span { color:var(--paper); font:italic 800 1.45cqw/1 var(--display) }
-.range-stats b { color:#fff }
-.readout { width:21.5cqw; display:grid; gap:.32cqw }
-.readout>div { display:flex; align-items:center; justify-content:space-between; gap:.46cqw }
-.equipped canvas { width:4.45cqw }
-.equipped em { background:var(--ink); padding:.18cqw .38cqw; color:#101822; font:italic 800 1.2cqw/1 var(--display) }
-.range-stats [data-weapon^=E] .readout { width:24.6cqw }
-.range-stats [data-weapon^=E] .equipped em { font-size:1cqw }
-.equipped span { margin-right:auto; font-size:1.36cqw }
-.equipped strong { padding:.28cqw .38cqw; font-size:.97cqw; color:#d5dde2; background:#2b3846 }
+.test-kit button:disabled { filter:grayscale(1); opacity:.5; cursor:default }
+/* The fighter plates and range counters share the recessed strip below the floor. */
+.range-stats { position:absolute; left:1.25cqw; bottom:.35cqw; display:flex; gap:1.15cqw; text-transform:uppercase; white-space:nowrap }
+.range-stats [data-fighter=ID] { --glow:#78d5ff; --core:#2597f0; --housing:#2c537a }
+.range-stats [data-fighter=BL] { --glow:#ff8693; --core:#ea315e; --housing:#69263f }
+.range-stats canvas { image-rendering:pixelated }
+.fighter-hud {
+  --cut:polygon(.6cqw 0,100% 0,100% calc(100% - .74cqw),calc(100% - .74cqw) 100%,0 100%,0 .6cqw);
+  width:31cqw; height:5.95cqw; position:relative; isolation:isolate; display:flex;
+  padding:.28cqw .9cqw .28cqw .28cqw; gap:.7cqw; align-items:center; clip-path:var(--cut);
+  background:linear-gradient(125deg,var(--glow) 0%,var(--core) 29%,#8c979e 29%,#535f70 72%,#2d3746);
+  font:italic 800 1.2cqw/1 var(--display); color:#d8e3ed;
+}
+.fighter-hud::before { content:""; position:absolute; z-index:-1; inset:max(1px,.12cqw); clip-path:var(--cut); background:linear-gradient(108deg,var(--housing) 0 17%,transparent 17%),linear-gradient(#293644,#171f29 59%,#0b111c 60%) }
+.fighter-hud::after { content:""; position:absolute; right:.27cqw; top:.35cqw; height:2.4cqw; width:.28cqw; background:repeating-linear-gradient(-30deg,var(--glow) 0 .36cqw,transparent .36cqw .56cqw) }
+.hud-portrait { position:relative; flex:none; width:5.54cqw; height:100%; clip-path:var(--cut); background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 3px),linear-gradient(130deg,var(--housing),#11151c 95%) }
+.hud-portrait canvas { display:block; width:100% }
+.hud-portrait strong { position:absolute; bottom:0; left:0; display:flex; align-items:center; gap:.42cqw; padding:.04cqw .82cqw .1cqw .38cqw; clip-path:polygon(0 0,100% 0,calc(100% - .62cqw) 100%,0 100%); background:#080f1c; font-size:1.14cqw; color:var(--player) }
+.hud-portrait span { font-size:1.43cqw; color:#fff6e2 }
+.readout { flex:1; min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:.28cqw }
+.vital-signs,.vital-signs>div,.equipped { display:flex; align-items:center }
+.vital-signs { gap:.7cqw; font-size:1.13cqw }
+.vital-signs>div { gap:.36cqw }
+.vital-signs strong { color:#fff5e0; font-size:1.53cqw }
+.vital-signs .health { color:var(--glow); font-size:1.36cqw }
+.health strong { font-size:1.73cqw }
+.lives { margin-left:auto }
+.lives strong { color:#ffcb78 }
+.condition { font-size:1.02cqw; color:#92fce2; letter-spacing:.03em }
+.segments { display:flex; gap:.16cqw; padding:.18cqw; height:1.33cqw; background:#070a11; transform:skewX(-11deg); box-shadow:0 .07cqw #6a778988 }
+.segments i { flex:1; background:#343d4a }
+.segments .filled { background:linear-gradient(#fffadb 0 12%,var(--glow) 12% 39%,var(--core) 40% 82%,var(--housing) 82%); box-shadow:0 0 .28cqw color-mix(in srgb,var(--core) 45%,transparent) }
+[data-status=Critical] :is(.health,.health strong,.condition) { color:#ffd681 }
+[data-status=Critical] .segments { --glow:#fff7a4; --core:#ff6b15; --housing:#cb3416 }
+[data-status=Critical] .condition { background:#812329; padding:.18cqw .3cqw }
+[data-status=Eliminated] .condition,[data-status=Down] .condition { color:#ff888f }
+[data-status=Eliminated] :is(.hud-portrait canvas,.equipped),[data-status=Respawning] .hud-portrait canvas { filter:grayscale(1); opacity:.6 }
+.equipped { gap:.43cqw; height:1.8cqw }
+.equipped canvas { width:4.28cqw }
+.equipped em,.equipped strong { padding:.12cqw .38cqw .2cqw; font-size:1.18cqw; color:#101822; background:var(--ink) }
+.range-stats [data-weapon^=E] .equipped em { font-size:.96cqw; padding-inline:.25cqw }
+.range-stats [data-weapon^=E] .equipped span { font-size:1.24cqw }
+.equipped span { margin-right:auto; color:var(--paper); font-size:1.36cqw }
+.equipped strong { color:#e4edf5; background:#2b3846 }
 .equipped.upgraded strong { background:#ffbc71; color:#171d24 }
+.range-metrics { display:flex; justify-content:space-between; padding:.34cqw .82cqw 0 .45cqw; color:#99a7b3; font:600 .89cqw/1 var(--mono); letter-spacing:.03em }
+.range-metrics span:first-child { color:#dda86d }
+.range-metrics b { color:#d8e2eb }
+@container (max-width:850px) {
+  .fighter-hud { width:35.8cqw; height:6.14cqw; font-size:1.36cqw }
+  .room-tools { grid-template-columns:15.5cqw 7.5cqw; grid-template-rows:repeat(3,2cqw); gap:.33cqw; bottom:.63cqw }
+  .room-tools .survival-toggle { grid-row:1; grid-column:1/3 }
+  .room-tools .survival-toggle::before { display:inline-block; width:1cqw; margin:0 .6cqw -.08cqw 0 }
+  .room-tools .compare,.room-tools .cycle { grid-column:1 }
+  .room-tools .guides,.room-tools .reset { grid-column:2 }
+  .health strong { font-size:1.92cqw }
+  .vital-signs { font-size:1.33cqw }
+  .condition,.equipped strong,.hud-portrait strong { font-size:1.26cqw }
+  .equipped span,.hud-portrait span { font-size:1.56cqw }
+  .range-stats [data-weapon^=E] .equipped em { font-size:1.13cqw }
+  .range-stats [data-weapon^=E] .equipped span { font-size:1.53cqw }
+  .range-metrics { font-size:1.04cqw }
+}
+/* Keep long pairs of co-op bindings from widening the game beyond the window. */
+#cabinet:has(.room) { grid-template-columns:minmax(0,1fr) }
+#screen:has(.room)+#console #hints { flex-wrap:wrap; row-gap:2px }
+@media(max-width:600px) {
+  #screen:has(.room)+#console #full-label { display:none }
+}
 .key-check { position:absolute; z-index:4; left:26cqw; top:.8cqw; width:55cqw; padding:.5cqw .8cqw; background:#10171ef5; border-left:.25cqw solid #7fe4f1; font:600 1.05cqw/1.5 var(--mono); color:#7fe4f1; white-space:pre-wrap; overflow-wrap:anywhere; pointer-events:none }
 .range-help .mapping { width:54cqw; margin:1.2cqw auto .8cqw; font-size:1.1cqw }
 .range-help td { border-top:1px solid #51575b; padding:.32cqw .45cqw }
