@@ -19,8 +19,9 @@ export class Fighter {
   get grounded() { return this.support !== null; }
   get onDeck() { return this.support?.kind === 'oneWay'; }
   hitbox(hero) {
-    const { width, height, crouchHeight } = hero.collision;
-    const h = Math.round(height + (crouchHeight - height) * this.duckDepth);
+    const { width, height, crouchHeight, aimDownHeight } = hero.collision;
+    const h = this.onDeck && this.state === 'aimDown' ? aimDownHeight :
+      Math.round(height + (crouchHeight - height) * this.duckDepth);
     return { x:this.x - width/2, y:this.y - h, width, height:h };
   }
   jump(duck = false) {
@@ -50,6 +51,7 @@ export class Fighter {
   }
   setPreview(action) {
     this.preview = action;
+    this.transition = null;
     this.clearInput();
     this.vy = 0; this.y = this.world.ground.y; this.time = 0; this.sinceShot = Infinity; this.cooldown = 0;
     this.runDistance = 0; this.grace = 0; this.support = this.world.ground; this.ignored = null; this.aim = 0;
@@ -106,6 +108,7 @@ export class Fighter {
     if (this.slideCooldown < 1e-9) this.slideCooldown = 0;
     // Resolve aim after contacts so a shot on the landing frame uses the new surface.
     const deckFire = this.onDeck && down && fire && !this.slideRemaining;
+    const rising = deckFire && !dx && this.duckDepth >= .6;
     const delta = freeDt * clips.duck.fps / clips.duck.count;
     if (!this.grounded || deckFire) this.duckDepth = 0;
     else if (this.slideRemaining) this.duckDepth = 1;
@@ -131,12 +134,20 @@ export class Fighter {
     } else if (this.duckDepth > 0) pose = 'duck';
     else if (distance > 0) pose = 'run';
     else if (this.sinceShot < clips.fire.count / clips.fire.fps) pose = 'fire';
+    // Only the drawing changes. Start a vertical shot on the input frame, even
+    // from a full crouch. A new action immediately interrupts the return pose.
+    if (pose !== this.state) {
+      this.transition = rising ? 'aimRise' :
+        this.state === 'aimDown' && this.onDeck && !fire && !dx && !up ? 'aimReturn' : null;
+    }
+    if (this.transition === 'aimReturn' && (fire || dx || up)) this.transition = null;
     this.pose(pose);
     this.runDistance = pose === 'run' ? this.runDistance + distance : 0;
     return fired;
   }
   sample(hero, effect) {
-    const clip = hero.facings[this.direction].animations[this.state];
+    const clips = hero.facings[this.direction].animations;
+    const clip = clips[this.state];
     // Keep recoil and flash on the same clock when a shot spans a stance change.
     const firing = this.state === 'fire' || this.state === 'crouchFire' || !!clip.aim;
     const age = firing && this.preview ? this.time % (clip.count / clip.fps) : this.sinceShot;
@@ -160,7 +171,11 @@ export class Fighter {
       }
     }
     effect = hero.weapon.flash || effect;
-    const flash = Math.floor(age * (hero.weapon.flashFps ?? effect.fps));
-    return { frame, footShift, flash:flash < effect.count ? flash : -1 };
+    const index = Math.floor(age * (hero.weapon.flashFps ?? effect.fps));
+    const flash = index < effect.count ? index : -1;
+    if (this.transition && this.time < 1 / clips[this.transition].fps) {
+      return { action:this.transition, frame:0, footShift:0, flash:this.transition === 'aimReturn' ? -1 : flash };
+    }
+    return { frame, footShift, flash };
   }
 }

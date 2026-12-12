@@ -1,4 +1,4 @@
-// Offline sprite assembly. With the local game open, run
+// Phase 2.4 upper bodies used in airborne poses. With the local game open, run
 // await (await import('./art-source/build-deck.js')).buildDeck()
 // Save the two downloads as deck.png in the corresponding hero directories.
 const W = 148, H = 112;
@@ -166,7 +166,7 @@ export async function buildDeck(save=true) {
       const [src,mask]=await Promise.all([dir.body,dir.hands].map(async path=>{
         const img=new Image(); img.src=path; await img.decode(); return source(img,left);
       }));
-      for (const name of ['aimDown','aimDiagonal']) {
+      for (const name of ['airDown','airDiagonal']) {
         const clip=dir.animations[name];
         clip.grips.forEach(([gx,y],frame)=>{
           const x=left?W-1-gx:gx, body=cell(), hands=cell();

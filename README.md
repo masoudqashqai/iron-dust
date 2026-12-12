@@ -1,6 +1,6 @@
 # IRON DUST
 
-**Phase 2.4 · Local gameplay review**
+**Phase 2.4.1 · Local review of grounded downward aim**
 
 The public development preview remains on the approved Phase 2.3 build.
 
@@ -72,7 +72,8 @@ Tune each fighter’s `weapon` entry in [assets.json](js/data/assets.json) for d
 ## Review files
 
 - [Official main menu artwork](assets/ui/menu-keyart.png) and [portrait and dialogue art direction](docs/ART_DIRECTION.md#official-visual-reference)
-- [Phase 2.4 poses at native scale](previews/deck-poses.png), [vertical hits](previews/deck-vertical.png), [diagonal hits](previews/deck-diagonal.png) and [co-op drop](previews/deck-drop.png)
+- Compare the Phase 2.4 and 2.4.1 poses facing [right](previews/aim-compare-right.png) and [left](previews/aim-compare-left.png).
+- Open the animated PNGs in a browser to review [ID-01](previews/aim-id.png), [Black Lotus](previews/aim-bl.png) and [co-op drop-throughs](previews/aim-drop.png). The solo clips show sustained fire, changes of aim, crouch transitions and the return to standing and running.
 - [Character scale comparison](previews/character-lineup.png)
 - [ID-01 animation sheet](previews/id-01-animations.png) and [Black Lotus animation sheet](previews/black-lotus-animations.png)
 - [Crouch and fire in local co-op](previews/crouch-showcase.gif)

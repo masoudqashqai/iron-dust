@@ -23,13 +23,15 @@ The gameplay body and hand atlases have matching 148 × 112 cells. Read rows fro
 
 ID-01’s upper body settles into his hips on contact. Black Lotus has a faster heel recovery and trailing hair. Each run combines four drawn running poses with two adjusted contact frames. Jump and fall share the tucked airborne pose across their transition.
 
-## Phase 2.4 · Downward aim
+## Phase 2.4.1 · Grounded downward aim
 
-The [ID](../assets/characters/id-01/deck.png) and [BL](../assets/characters/black-lotus/deck.png) sheets each use three 148 × 112 cells per row for recoil, recovery and settled aim. Right-facing vertical and diagonal poses start at rows 0 and 2. Left-facing poses start at rows 4 and 6. The matching foreground hand masks sit immediately below each body row.
+Keep diagonal aim upright, with the feet planted and both hands supporting the weapon. ID holds the Gatling close to his chest. Black Lotus keeps her standing silhouette and her cybernetic right arm in both directions. For vertical fire, both fighters bend their knees slightly. The collision box stays anchored at the feet and loses five pixels of height only during vertical aim on a deck.
 
-The [assembly script](../art-source/build-deck.js) uses each facing’s approved idle art and hand masks. ID braces the second handle with his far arm. BL’s cybernetic right arm stays on the correct side as her gloved hand supports the grip. The source atlases and BL’s 16-frame run are unchanged.
+The [grounded pose builder](../art-source/build-ground-aim.js) produces separate [ID](../assets/characters/id-01/ground-aim.png) and [BL](../assets/characters/black-lotus/ground-aim.png) sheets. Each 148 × 112 body cell has a matching hand mask directly below it. The three columns show recoil, recovery and settled aim. Vertical and diagonal poses start on rows 0 and 2 facing right, 4 and 6 facing left. The first column holds the rise and release transitions on rows 8 and 10 facing right, 12 and 14 facing left. These brief poses never delay a shot or movement.
 
-In the [manifest](../js/data/assets.json), the `aimDown` and `aimDiagonal` clips store final per-frame grips. Their `aim` values of 2 and 1 mean 90° and 45° down in facing-local coordinates. Draw the body, rotate the original weapon about the grip, then draw the matching hand mask. The transformed muzzle supplies the flash and projectile origin. During downward aerial aim, `deckSeam` defines the waist row, forward arm boundary and depth for layering these poses over the original jump and fall legs.
+In the [manifest](../js/data/assets.json), `aimDown` and `aimDiagonal` store the grips for 90° and 45° downward fire. Draw the body, rotate the original weapon about the grip, then draw the foreground hand mask. ID’s vertical grip faces inward. Apply the same transform to the muzzle for both the flash and the projectile.
+
+Airborne fire still uses the Phase 2.4 [ID](../assets/characters/id-01/deck.png) and [BL](../assets/characters/black-lotus/deck.png) sheets. The [original builder](../art-source/build-deck.js) uses `airDown` and `airDiagonal`. The `deckSeam` values align those upper bodies with the original jump and fall legs.
 
 ## Extending the sheets
 

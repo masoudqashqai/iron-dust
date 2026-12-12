@@ -194,12 +194,12 @@ export function room(app, picks) {
       for (const actor of actors) {
         const hero = manifest.heroes[actor.id];
         const fired = actor.update(dt,app.input,hero);
-        const { frame, flash, footShift } = actor.sample(hero,effects);
+        const { frame, flash, footShift, action:cel = actor.state } = actor.sample(hero,effects);
         const x = Math.round(actor.x), y = Math.round(actor.y);
         if (actor.grounded) {
           ctx.fillStyle='#0c101a7d'; ctx.fillRect(x-19,y-1,39,2);
         }
-        const muzzle = drawHero(ctx,art,actor.id,x,y,actor.state,frame,flash,actor.direction,footShift,actor.aim);
+        const muzzle = drawHero(ctx,art,actor.id,x,y,cel,frame,flash,actor.direction,footShift,actor.aim);
         if (actor.id === 'id-01' && actor.state === 'slide') slideSparks(ctx,x,y,actor);
         if (fired) range.launch(actor,muzzle,hero.weapon);
         const box = actor.hitbox(hero);

@@ -82,12 +82,11 @@ function mech(body, src, pose) {
   limb(body,src,[26,28,28,16],[32,33],[50,39],near,[x,y]);
 }
 
-// Carry the deck grip through a downward attack in the air. Keep the approved
-// jump/fall legs and their timing, including the vertical travel of the torso.
+// Air attacks use the Phase 2.4 upper body, independent of the grounded stance.
 function airborne(art,id,dir,frame,clip,aim,recoil,left) {
   const [w,h]=art.manifest.frameSize;
   const body=surface(w,h), hands=surface(w,h);
-  const arms=dir.animations[aim===2?'aimDown':'aimDiagonal'];
+  const arms=dir.animations[aim===2?'airDown':'airDiagonal'];
   const sheet=art.images.get(arms.sheet);
   const [gx,gy]=arms.grips[recoil];
   const lift=clip.grips[frame][1]-dir.animations.idle.grips[0][1];

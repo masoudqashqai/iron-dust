@@ -1,16 +1,19 @@
 # Development roadmap
 
 1. **Through Phase 2.3 · Approved baseline.** Both heroes have directional artwork, distinct movement and firing, and local co-op controls. Preserve foot contact, grips during recoil and Black Lotus’s mechanical right arm in each direction.
-2. **Phase 2.4 · Local review.** Check the new platform controls, downward poses and co-op interactions in the Combat Sandbox.
+2. **Phase 2.4.1 · Local visual review.** The platform mechanics passed manual testing. Review the four grounded firing poses in the Combat Sandbox.
 3. **Stage production · Planned.** Develop Dust Outpost first, once the movement, combat and level design decisions below are settled. Follow it with Iron Convoy and Black Furnace, reviewing each stage and its boss together.
 
-## Phase 2.4 · Implemented locally, awaiting manual review
+## Phase 2.4 · Platform mechanics verified
 
 - The Combat Sandbox has two overlapping one-way decks, a solid floor and targets on all three levels. Each fighter tracks support independently.
 - **Down + Jump** drops through one deck or slides on solid ground. A drop takes priority over firing. Holding Jump cannot chain drops.
 - **Down + Fire** aims straight down on a deck. Add Left or Right to aim diagonally without moving. On solid ground these combinations fire horizontally from a crouch.
 - ID and BL have dedicated downward aiming and recoil poses in both directions. The original airborne leg animation continues during a drop.
-- Review the [control table and captures](../README.md#platform-controls) in solo and local co-op. The approved public preview remains at Phase 2.3 pending review.
+
+## Phase 2.4.1 · Awaiting visual approval
+
+Compare upright diagonal fire and semi-crouched vertical fire in both directions using the [comparison sheets and animations](../README.md#review-files). Check recoil, hand placement and the transition through a platform using the [sandbox controls](../README.md#platform-controls). The public preview remains at Phase 2.3.
 
 ## Before Stage 1
 

@@ -85,15 +85,19 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   const pose = anim.aim || posed?.grip ? { x:0, y:0, angle:(anim.aim || aim)*Math.PI/4 } : weaponPose(id,aim);
   const gx = left + hx + sign*pose.x + (sign < 0 ? 1 : 0), gy = top + hy + pose.y;
   const bx = weapon.muzzle[0]-weapon.grip[0], by = weapon.muzzle[1]-weapon.grip[1];
+  // ID braces the vertical grip against his chest. Mirror across the barrel
+  // in local space, including its lateral muzzle offset, without changing aim.
+  const across = anim.inboard ? -1 : 1;
   ctx.save();
   ctx.translate(gx,gy);
   ctx.scale(sign,1);
   ctx.rotate(pose.angle);
+  if (anim.inboard) ctx.scale(1,across);
   ctx.drawImage(images.get(weapon.path), -weapon.grip[0], -weapon.grip[1]);
   ctx.restore();
   ctx.drawImage(hands,sx,anim.sheet && !posed ? sy+fh : sy,fw,fh,left,top,fw,fh);
   const c = Math.cos(pose.angle), s = Math.sin(pose.angle);
-  const muzzle = { x:gx+sign*(bx*c-by*s), y:gy+bx*s+by*c, dx:sign*c, dy:s };
+  const muzzle = { x:gx+sign*(bx*c-by*across*s), y:gy+bx*s+by*across*c, dx:sign*c, dy:s };
   if (flash >= 0) {
     const effect = weapon.flash || manifest.effects.muzzle;
     const [w, h] = effect.frameSize;

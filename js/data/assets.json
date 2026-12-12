@@ -1,5 +1,5 @@
 {
-  "revision": 3,
+  "revision": 4,
   "resolution": [
     640,
     360
@@ -38,7 +38,8 @@
       "collision": {
         "width": 41,
         "height": 83,
-        "crouchHeight": 58
+          "crouchHeight": 58,
+          "aimDownHeight": 78
       },
       "weapon": {
         "name": "Industrial Gatling",
@@ -77,11 +78,32 @@
           "hands": "assets/characters/id-01/right-hands.png",
           "animations": {
             "aimDown": {
+              "sheet": "assets/characters/id-01/ground-aim.png",
+              "row": 0, "count": 3, "fps": 13, "aim": 2,
+              "inboard": true,
+              "grips": [[68,43],[68,45],[68,46]]
+            },
+            "aimDiagonal": {
+              "sheet": "assets/characters/id-01/ground-aim.png",
+              "row": 2, "count": 3, "fps": 13, "aim": 1,
+              "grips": [[63,47],[64,48],[65,49]]
+            },
+            "aimRise": {
+              "sheet": "assets/characters/id-01/ground-aim.png",
+              "row": 8, "count": 1, "fps": 30, "aim": 2, "inboard": true,
+              "grips": [[68,43]]
+            },
+            "aimReturn": {
+              "sheet": "assets/characters/id-01/ground-aim.png",
+              "row": 10, "count": 1, "fps": 25, "aim": 1,
+              "grips": [[63,52]]
+            },
+            "airDown": {
               "sheet": "assets/characters/id-01/deck.png",
               "row": 0, "count": 3, "fps": 13, "aim": 2,
               "grips": [[95,42],[95,44],[95,45]]
             },
-            "aimDiagonal": {
+            "airDiagonal": {
               "sheet": "assets/characters/id-01/deck.png",
               "row": 2, "count": 3, "fps": 13, "aim": 1,
               "grips": [[74,47],[75,48],[76,49]]
@@ -271,11 +293,32 @@
           "hands": "assets/characters/id-01/left-hands.png",
           "animations": {
             "aimDown": {
+              "sheet": "assets/characters/id-01/ground-aim.png",
+              "row": 4, "count": 3, "fps": 13, "aim": 2,
+              "inboard": true,
+              "grips": [[79,43],[79,45],[79,46]]
+            },
+            "aimDiagonal": {
+              "sheet": "assets/characters/id-01/ground-aim.png",
+              "row": 6, "count": 3, "fps": 13, "aim": 1,
+              "grips": [[84,47],[83,48],[82,49]]
+            },
+            "aimRise": {
+              "sheet": "assets/characters/id-01/ground-aim.png",
+              "row": 12, "count": 1, "fps": 30, "aim": 2, "inboard": true,
+              "grips": [[79,43]]
+            },
+            "aimReturn": {
+              "sheet": "assets/characters/id-01/ground-aim.png",
+              "row": 14, "count": 1, "fps": 25, "aim": 1,
+              "grips": [[84,52]]
+            },
+            "airDown": {
               "sheet": "assets/characters/id-01/deck.png",
               "row": 4, "count": 3, "fps": 13, "aim": 2,
               "grips": [[52,42],[52,44],[52,45]]
             },
-            "aimDiagonal": {
+            "airDiagonal": {
               "sheet": "assets/characters/id-01/deck.png",
               "row": 6, "count": 3, "fps": 13, "aim": 1,
               "grips": [[73,47],[72,48],[71,49]]
@@ -483,7 +526,8 @@
       "collision": {
         "width": 19,
         "height": 71,
-        "crouchHeight": 47
+          "crouchHeight": 47,
+          "aimDownHeight": 66
       },
       "weapon": {
         "name": "Custom .44 Magnum",
@@ -529,11 +573,31 @@
           "hands": "assets/characters/black-lotus/right-hands.png",
           "animations": {
             "aimDown": {
+              "sheet": "assets/characters/black-lotus/ground-aim.png",
+              "row": 0, "count": 3, "fps": 12, "aim": 2,
+              "grips": [[71,69],[71,71],[71,72]]
+            },
+            "aimDiagonal": {
+              "sheet": "assets/characters/black-lotus/ground-aim.png",
+              "row": 2, "count": 3, "fps": 12, "aim": 1,
+              "grips": [[74,58],[75,59],[76,60]]
+            },
+            "aimRise": {
+              "sheet": "assets/characters/black-lotus/ground-aim.png",
+              "row": 8, "count": 1, "fps": 30, "aim": 2,
+              "grips": [[71,75]]
+            },
+            "aimReturn": {
+              "sheet": "assets/characters/black-lotus/ground-aim.png",
+              "row": 10, "count": 1, "fps": 25, "aim": 1,
+              "grips": [[75,66]]
+            },
+            "airDown": {
               "sheet": "assets/characters/black-lotus/deck.png",
               "row": 0, "count": 3, "fps": 12, "aim": 2,
               "grips": [[78,63],[78,65],[78,66]]
             },
-            "aimDiagonal": {
+            "airDiagonal": {
               "sheet": "assets/characters/black-lotus/deck.png",
               "row": 2, "count": 3, "fps": 12, "aim": 1,
               "grips": [[76,58],[77,59],[78,60]]
@@ -692,11 +756,31 @@
           "hands": "assets/characters/black-lotus/left-hands.png",
           "animations": {
             "aimDown": {
+              "sheet": "assets/characters/black-lotus/ground-aim.png",
+              "row": 4, "count": 3, "fps": 12, "aim": 2,
+              "grips": [[76,69],[76,71],[76,72]]
+            },
+            "aimDiagonal": {
+              "sheet": "assets/characters/black-lotus/ground-aim.png",
+              "row": 6, "count": 3, "fps": 12, "aim": 1,
+              "grips": [[73,58],[72,59],[71,60]]
+            },
+            "aimRise": {
+              "sheet": "assets/characters/black-lotus/ground-aim.png",
+              "row": 12, "count": 1, "fps": 30, "aim": 2,
+              "grips": [[76,75]]
+            },
+            "aimReturn": {
+              "sheet": "assets/characters/black-lotus/ground-aim.png",
+              "row": 14, "count": 1, "fps": 25, "aim": 1,
+              "grips": [[72,66]]
+            },
+            "airDown": {
               "sheet": "assets/characters/black-lotus/deck.png",
               "row": 4, "count": 3, "fps": 12, "aim": 2,
               "grips": [[69,63],[69,65],[69,66]]
             },
-            "aimDiagonal": {
+            "airDiagonal": {
               "sheet": "assets/characters/black-lotus/deck.png",
               "row": 6, "count": 3, "fps": 12, "aim": 1,
               "grips": [[71,58],[70,59],[69,60]]

@@ -38,6 +38,35 @@ test('one player can drop and land while the other holds diagonal aim',()=>{
 });
 
 for (const id of Object.keys(heroes)) {
+  test(id+' grounded aim keeps the feet fixed and transitions can be interrupted',()=>{
+    const hero=heroes[id], {height,width,crouchHeight}=hero.collision;
+    const p=new Fighter(id,0,500,arena);
+    p.y=upper.y; p.support=upper;
+    const sample=()=>p.sample(hero,{count:3,fps:30});
+    for(let i=0;i<30;i++) step(p,['down']);
+    assert.equal(p.hitbox(hero).height,crouchHeight);
+    assert.equal(step(p,['down','fire']),true);
+    assert.equal(sample().action,'aimRise');
+    assert.equal(sample().flash,0);
+    assert.equal(p.aim,2);
+    assert.deepEqual(p.hitbox(hero),{x:500-width/2,y:upper.y-height+5,width,height:height-5});
+    step(p,['down','fire','left']);
+    assert.equal(sample().action,undefined);
+    assert.equal(p.state,'aimDiagonal');
+    assert.equal(p.hitbox(hero).height,height);
+    step(p,['down','fire']);
+    step(p,['down']);
+    assert.equal(sample().action,'aimReturn');
+    assert.equal(sample().flash,-1);
+    assert.equal(p.x,500);
+    assert.equal(p.y,upper.y);
+    step(p,['right']);
+    assert.equal(sample().action,undefined);
+    assert.equal(p.state,'run');
+    assert.ok(p.x>500);
+    assert.equal(p.hitbox(hero).height,height);
+  });
+
   for (const hz of [25,30,60,120,144]) test(id+' stacked decks at '+hz+' Hz',()=>{
     const p=new Fighter(id,0,500,arena);
     const tick=(...keys)=>step(p,keys,1/hz);
