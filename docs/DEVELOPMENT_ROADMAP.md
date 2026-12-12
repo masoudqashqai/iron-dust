@@ -16,3 +16,13 @@
 Finalize the level design principles, platform types, combat layouts, movement mechanics and enemy placement rules before building Dust Outpost. Keep core mechanics settled during stage production and revisit them only when a stage genuinely requires it.
 
 The public Combat Sandbox is a development preview for testing the current build.
+
+## Approved narrative and visual direction
+
+- Use **ID**, **BL**, and **DD** in-game for ID-01, Black Lotus, and Dr. Doomsday.
+- Keep the story minimal, humorous, and secondary to arcade gameplay. Use short, skippable dialogue sequences in the style of Contra over the actual gameplay environment.
+- Design original dialogue boxes inspired by Persona 5 Royal. Use bold, angular comic-book graphics with an industrial punk identity.
+- Match the approved menu artwork faithfully in every character portrait. Create five expressive portraits each for ID, BL, and DD, and two or three for each secondary boss.
+- Express ID’s emotions through changing visor shapes, mechanical facial features, eye illumination, and glitch effects. Keep BL elegant, commanding, sarcastic, and PG-13.
+- Include a short joke where DD mistakes BL for Blade and she corrects him with “Black Lotus.” Include one brief, indirect DD/Diddy wordplay joke without explicit real-world references.
+- End Stage 3 with DD revealing that he is only part of a larger conspiracy, followed by an explosion and an open ending.
