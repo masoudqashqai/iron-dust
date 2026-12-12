@@ -1,4 +1,5 @@
 import { arena } from '../entities/sandbox.js';
+import { paintRound, paintImpact, paintBlast } from './arsenal-fx.js';
 
 export const playerColors = ['#7fe4f1','#ffbc71'];
 
@@ -194,13 +195,28 @@ export function paintTarget(ctx,t) {
     for(const i of [-19,9])box('#0f141b',i,-5,10,5);
     box('#71e0ee',-6,-6,12,3);
   }
-  box('#111922',-45,-104,90,17);
-  ctx.font='bold 11px Consolas, monospace';ctx.textAlign='right';
-  ctx.fillStyle='#fff0d6';ctx.fillText(t.hp+' HP',-10,-92);
-  for(let i=0;i<arena.dummyHP;i++) {
-    const x=-7+i*5;
-    box(i<t.hp ? (t.hp>3?'#fb7156':'#ffb455') : '#482c30',x,-99,4,8);
-    if(i<t.hp) box('#ffce8d',x,-99,4,1);
+  const capacity=t.maxHP ?? arena.dummyHP, durable=capacity>arena.dummyHP;
+  const half=t.cluster?27:durable?48:45;
+  const start=t.cluster?-6:durable?-5:-7, pitch=t.cluster?3:5;
+  if(durable) {
+    // Brass side shields make the endurance dummy easy to pick out in a crowd.
+    for (const x of [-23,15]) {
+      box('#955429',x,-60,8,22);
+      box('#ffd679',x+1,-60,6,4);box(light,x+1,-53,6,4);
+    }
+  }
+  box('#111922',-half,-104,2*half,17);
+  ctx.font='bold 11px Consolas, monospace';
+  ctx.textAlign='right';ctx.fillStyle='#fff0d6';
+  ctx.fillText(t.cluster?t.hp:t.hp+' HP',start-3,-92);
+  for(let i=0;i<10;i++) {
+    const x=start+i*pitch;
+    const width=Math.ceil((pitch-1)*Math.min(1,10*t.hp/capacity-i));
+    box('#482c30',x,-99,pitch-1,8);
+    if(width>0) {
+      box(durable?'#efa444':t.hp>3?'#fb7156':'#ffb455',x,-99,width,8);
+      box('#ffce8d',x,-99,width,1);
+    }
   }
   ctx.restore();
 }
@@ -290,23 +306,40 @@ function sparks(box,h) {
   }
 }
 
-export function paintCombat(ctx,range) {
+export function paintCombat(ctx,range,art) {
   const box=paint(ctx);
+  for(const blast of range.blasts) paintBlast(ctx,art,blast,arena.floor);
   for(const s of range.shots) {
     // Let the muzzle flash cover launch. Reveal the tail only along traveled pixels.
     if (!s.distance) continue;
+    if (s.weapon.category!=='D') {
+      paintRound(ctx,art,s);
+      continue;
+    }
     const sprite=tracer(s.projectile), w=Math.min(sprite.width,Math.ceil(s.distance));
     ctx.save();ctx.translate(Math.round(s.x),Math.round(s.y));ctx.rotate(Math.atan2(s.vy,s.vx));
     ctx.drawImage(sprite,sprite.width-w,0,w,8,1-w,-4,w,8);ctx.restore();
   }
+  // Keep the separate hit sparks and stats for every pellet. Show a single
+  // legible damage total per volley and target, even on a point-blank hit.
+  const numbers=[];
   for(const h of range.hits) {
     ctx.save();
-    sparks(box,h);
+    if (h.weapon.category==='D') sparks(box,h);
+    else paintImpact(ctx,h);
+    ctx.restore();
+    const group=h.weapon.pellets>1 && numbers.find(({hit}) => hit.volley===h.volley && hit.target===h.target);
+    if(group) group.damage+=h.damage;
+    else numbers.push({hit:h,damage:h.damage});
+  }
+  for(const {hit:h,damage} of numbers) {
+    ctx.save();
     ctx.globalAlpha=Math.min(1,(arena.damageDuration-h.age)*7);
     ctx.font='italic 800 20px "Barlow Arcade", sans-serif';ctx.textAlign='center';ctx.lineWidth=3;
     ctx.strokeStyle='#171d25';ctx.fillStyle=playerColors[h.player];
-    const offset=9+((h.index-1)%3)*16;
-    const x=Math.round(h.center+(h.player?offset:-offset)), y=Math.round(h.top-98*h.age);
-    ctx.strokeText(h.damage,x,y);ctx.fillText(h.damage,x,y);ctx.restore();
+    const offset=h.target.cluster?11:9+((h.index-1)%3)*16;
+    const x=Math.min(arena.width-14,Math.round(h.center+(h.player?offset:-offset)));
+    const y=Math.round(h.top-98*h.age);
+    ctx.strokeText(damage,x,y);ctx.fillText(damage,x,y);ctx.restore();
   }
 }

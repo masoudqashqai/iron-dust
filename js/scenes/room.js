@@ -110,7 +110,9 @@ export function room(app, picks) {
   const compare = () => { if (picks.length === 1) compared = !compared; arrange(); };
   const cycle = (step = 1) => {
     action = (action + step + actions.length) % actions.length;
-    actors.forEach(actor => actor.setPreview(actions[action])); range.shots = []; range.hits = []; labels();
+    actors.forEach(actor => actor.setPreview(actions[action]));
+    range.shots = []; range.hits = []; range.blasts = [];
+    labels();
   };
   const guides = () => { app.prefs.guides = !app.prefs.guides; app.save(); labels(); };
   const reset = () => { action = 0; arrange(); };
@@ -199,9 +201,10 @@ export function room(app, picks) {
         if (actor.grounded) {
           ctx.fillStyle='#0c101a7d'; ctx.fillRect(x-19,y-1,39,2);
         }
-        const muzzle = drawHero(ctx,art,actor.id,x,y,cel,frame,flash,actor.direction,footShift,actor.aim);
+        const weapon = actor.getWeapon(hero);
+        const muzzle = drawHero(ctx,art,actor.id,x,y,cel,frame,flash,actor.direction,footShift,actor.aim,weapon);
         if (actor.id === 'id-01' && actor.state === 'slide') slideSparks(ctx,x,y,actor);
-        if (fired) range.launch(actor,muzzle,actor.getWeapon(hero));
+        if (fired) range.launch(actor,muzzle,weapon);
         const box = actor.hitbox(hero);
         if (app.prefs.guides) {
           ctx.strokeStyle='#78cbd0'; ctx.lineWidth=1;
@@ -223,7 +226,7 @@ export function room(app, picks) {
           }
         }
       }
-      paintCombat(ctx,range);
+      paintCombat(ctx,range,art);
     },
   };
 }

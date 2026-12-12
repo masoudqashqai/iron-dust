@@ -1,4 +1,5 @@
 import { aimLayers, weaponPose } from './aim.js';
+import { categories, weaponFor } from '../data/weapons.js';
 
 const projectRoot = new URL('../../', import.meta.url);
 export const url = path => new URL(path, projectRoot).href;
@@ -7,11 +8,22 @@ export async function loadArt() {
   const response = await fetch(url('js/data/assets.json'), { cache: 'no-cache' });
   if (!response.ok) throw new Error('Could not load the asset manifest.');
   const manifest = await response.json();
-  const paths = new Set([manifest.effects.muzzle.path]);
+  const paths = new Set([manifest.effects.muzzle.path, 'assets/effects/ordnance.png',
+    'assets/effects/blasts.png','assets/pickups/tokens.png']);
   const sheets = new Map();
   for (const hero of Object.values(manifest.heroes)) {
-    paths.add(hero.weapon.path);
-    if (hero.weapon.flash) paths.add(hero.weapon.flash.path);
+    for (const category of categories) for (const level of [1,2]) {
+      const weapon = weaponFor(hero,category,level);
+      for (const path of [weapon.path,weapon.trim]) if (path) {
+        paths.add(path);
+        sheets.set(path,weapon.size);
+      }
+      if (weapon.flash) {
+        const { path, frameSize:[w,h], count } = weapon.flash;
+        paths.add(path);
+        sheets.set(path,[w*count,h]);
+      }
+    }
     paths.add(hero.selection.path);
     for (const facing of Object.values(hero.facings)) {
       // Separate animation sheets pack the hand masks right below each body row.
@@ -56,9 +68,10 @@ export function frameAt(clip, seconds, loop = true) {
   return loop ? frame % clip.count : Math.min(frame, clip.count - 1);
 }
 
-export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing = 'right', footShift = 0, aim = 0) {
+export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing = 'right',
+  footShift = 0, aim = 0, weapon = weaponFor(art.manifest.heroes[id])) {
   const { manifest, images } = art;
-  const { facings, weapon } = manifest.heroes[id];
+  const { facings } = manifest.heroes[id];
   const dir = facings[facing];
   const anim = dir.animations[action];
   const [fw, fh] = manifest.frameSize;
@@ -84,7 +97,11 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   // Authored aiming cells already contain the articulated arms at their final grips.
   const pose = anim.aim || posed?.grip ? { x:0, y:0, angle:(anim.aim || aim)*Math.PI/4 } : weaponPose(id,aim);
   const gx = left + hx + sign*pose.x + (sign < 0 ? 1 : 0), gy = top + hy + pose.y;
-  const bx = weapon.muzzle[0]-weapon.grip[0], by = weapon.muzzle[1]-weapon.grip[1];
+  // The receiver travels a few pixels within the braced hands. Use this same
+  // local displacement for the shot origin and the flash in every direction.
+  const kick = flash === 0 ? weapon.kick : flash === 1 ? Math.floor(weapon.kick/2) : 0;
+  const ox = -weapon.grip[0]-kick, oy = -weapon.grip[1];
+  const bx = weapon.muzzle[0]+ox, by = weapon.muzzle[1]+oy;
   // ID braces the vertical grip against his chest. Mirror across the barrel
   // in local space, including its lateral muzzle offset, without changing aim.
   const across = anim.inboard ? -1 : 1;
@@ -93,7 +110,15 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   ctx.scale(sign,1);
   ctx.rotate(pose.angle);
   if (anim.inboard) ctx.scale(1,across);
-  ctx.drawImage(images.get(weapon.path), -weapon.grip[0], -weapon.grip[1]);
+  ctx.drawImage(images.get(weapon.path), ox, oy);
+  if (weapon.trim) {
+    ctx.drawImage(images.get(weapon.trim),ox,oy);
+    if (weapon.id === 'gatling' && flash >= 0) {
+      // Move the highlight across the upgraded rotary assembly.
+      ctx.fillStyle = ['#fff6de','#e3dee1','#bc99a0'][flash];
+      for (const i of [43,54,63]) ctx.fillRect(ox+i,oy+9+flash*3,4,1);
+    }
+  }
   ctx.restore();
   ctx.drawImage(hands,sx,anim.sheet && !posed ? sy+fh : sy,fw,fh,left,top,fw,fh);
   const c = Math.cos(pose.angle), s = Math.sin(pose.angle);
