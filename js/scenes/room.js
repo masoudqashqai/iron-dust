@@ -4,6 +4,7 @@ import { drawHero } from '../engine/art.js';
 import { buttonList, menuButton } from '../engine/ui.js';
 import { hangar, paintTarget, paintCombat, playerColors, slideSparks } from './range-art.js';
 import { keyName } from '../input/keyboard.js';
+import { createArmory } from './armory.js';
 
 const actions = [null, 'idle', 'run', 'jump', 'fall', 'fire', 'crouch', 'crouchFire', 'slide'];
 const other = id => id === 'id-01' ? 'black-lotus' : 'id-01';
@@ -76,8 +77,8 @@ export function room(app, picks) {
   const stage = screen.querySelector('.room'), canvas = screen.querySelector('canvas'), ctx = canvas.getContext('2d');
   const environment = hangar();
   const compareButton = screen.querySelector('.compare'), cycleButton = screen.querySelector('.cycle');
-  const guidesButton = screen.querySelector('.guides'), stats = screen.querySelector('.range-stats');
-  let compared = picks.length === 2, action = 0, actors = [], range, pauseList = null;
+  const guidesButton = screen.querySelector('.guides');
+  let compared = picks.length === 2, action = 0, actors = [], range, armory, pauseList = null;
   const diagnostic = stage.querySelector('.key-check');
   const labels = () => {
     compareButton.textContent = picks.length === 2 ? 'Line up' : 'Compare both';
@@ -91,20 +92,7 @@ export function room(app, picks) {
     actors = roster.map((id,i) => new Fighter(id,i < picks.length ? i : null,roster.length === 1 ? 451 : [448,581][i],arena));
     actors.forEach(actor => actor.setPreview(actions[action]));
     range = new Range();
-    stats.replaceChildren();
-    for (const actor of actors) {
-      if (actor.player === null) continue;
-      const panel = document.createElement('div'), id = actor.id;
-      panel.style.setProperty('--player',playerColors[actor.player]);
-      panel.innerHTML = `<canvas width="36" height="36"></canvas><div>
-        <strong>P${actor.player+1} <span>${manifest.heroes[id].name}</span></strong>
-        <div><b>0</b> Hits &nbsp; <b>0</b> DMG &nbsp; <b>0</b> KOs</div></div>`;
-      const face=manifest.heroes[id].facings.right, portrait=panel.querySelector('canvas').getContext('2d');
-      const crop=id==='id-01'?[39,9,34,34]:[32,25,32,32];
-      portrait.imageSmoothingEnabled=false;
-      portrait.drawImage(art.images.get(face.body),...crop,0,0,36,36);
-      stats.append(panel);
-    }
+    armory = createArmory(stage,art,actors,arena);
     labels();
   };
   const compare = () => { if (picks.length === 1) compared = !compared; arrange(); };
@@ -193,6 +181,7 @@ export function room(app, picks) {
       ctx.drawImage(environment,0,0);
       if (!action) range.update(dt);
       for (const target of range.targets) paintTarget(ctx,target);
+      armory.update(ctx,dt,!action);
       for (const actor of actors) {
         const hero = manifest.heroes[actor.id];
         const fired = actor.update(dt,app.input,hero);
@@ -218,15 +207,10 @@ export function room(app, picks) {
           ctx.font='bold 12px Consolas, monospace';ctx.textAlign='center';
           ctx.fillStyle=playerColors[actor.player];ctx.fillText('P'+(actor.player+1),labelX,labelY-2);
           ctx.fillRect(labelX-3,labelY+2,6,2);ctx.fillRect(labelX-1,labelY+4,2,2);
-          const panel=stats.children[actor.player];
-          if (panel.dataset.hits !== String(actor.hits)) {
-            panel.dataset.hits=actor.hits;
-            const counters = panel.querySelectorAll('b');
-            counters[0].textContent=actor.hits; counters[1].textContent=actor.damage; counters[2].textContent=actor.kills;
-          }
         }
       }
       paintCombat(ctx,range,art);
+      armory.draw(ctx);
     },
   };
 }

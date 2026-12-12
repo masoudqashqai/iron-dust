@@ -337,9 +337,18 @@ export function paintCombat(ctx,range,art) {
     ctx.globalAlpha=Math.min(1,(arena.damageDuration-h.age)*7);
     ctx.font='italic 800 20px "Barlow Arcade", sans-serif';ctx.textAlign='center';ctx.lineWidth=3;
     ctx.strokeStyle='#171d25';ctx.fillStyle=playerColors[h.player];
-    const offset=h.target.cluster?11:9+((h.index-1)%3)*16;
+    // At 18 hits per second each lane needs about 20 px of upward travel
+    // before reuse. Slow splash/penetration stays beside its own health bar.
+    const rapid=h.weapon.roundsPerSecond>10;
+    const lane=(h.index-1)%3;
+    // On the stacked decks a vertical volley would otherwise print its
+    // damage across the firing hand. Float beside the lower dummy instead.
+    const beside=!h.target.cluster && !h.splash && Math.sin(h.angle)<-.85;
+    let offset=9+lane*16;
+    if(beside) offset=34+lane*14;
+    if(h.target.cluster) offset=rapid?8+lane*13:11;
     const x=Math.min(arena.width-14,Math.round(h.center+(h.player?offset:-offset)));
-    const y=Math.round(h.top-98*h.age);
+    const y=Math.round(h.top+(beside?91:0)-(rapid?128:98)*h.age);
     ctx.strokeText(damage,x,y);ctx.fillText(damage,x,y);ctx.restore();
   }
 }
