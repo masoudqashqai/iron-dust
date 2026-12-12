@@ -1,5 +1,5 @@
 import { arena } from '../entities/sandbox.js';
-import { paintRound, paintImpact, paintBlast } from './arsenal-fx.js';
+import { paintRound, paintImpact, paintBlast, paintDischarge } from './arsenal-fx.js';
 
 export const playerColors = ['#7fe4f1','#ffbc71'];
 
@@ -308,6 +308,7 @@ function sparks(box,h) {
 
 export function paintCombat(ctx,range,art) {
   const box=paint(ctx);
+  for(const fx of range.discharges) paintDischarge(ctx,fx);
   for(const blast of range.blasts) paintBlast(ctx,art,blast,arena.floor);
   for(const s of range.shots) {
     // Let the muzzle flash cover launch. Reveal the tail only along traveled pixels.

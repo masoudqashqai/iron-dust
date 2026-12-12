@@ -99,7 +99,7 @@ export function room(app, picks) {
   const cycle = (step = 1) => {
     action = (action + step + actions.length) % actions.length;
     actors.forEach(actor => actor.setPreview(actions[action]));
-    range.shots = []; range.hits = []; range.blasts = [];
+    range.shots = []; range.hits = []; range.blasts = []; range.discharges = [];
     labels();
   };
   const guides = () => { app.prefs.guides = !app.prefs.guides; app.save(); labels(); };

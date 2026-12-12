@@ -28,8 +28,13 @@ export class Range {
     this.shots = [];
     this.hits = [];
     this.blasts = [];
+    this.discharges = [];
   }
   launch(actor, muzzle, weapon) {
+    if (weapon.pellets>1) {
+      const {x,y,dx,dy}=muzzle;
+      this.discharges.push({x,y,angle:Math.atan2(dy,dx),age:0,weapon});
+    }
     this.shots.push(...volley(actor,muzzle,weapon,this.time,++this.sequence));
   }
   damage(shot,target,point,amount,penetrated,splash) {
@@ -65,6 +70,7 @@ export class Range {
         vx:dt ? (target.x-start)/dt : 0});
     }
     this.hits = this.hits.filter(hit => (hit.age += dt) < arena.damageDuration);
+    this.discharges = this.discharges.filter(fx => (fx.age += dt) < .16);
     this.blasts = this.blasts.filter(blast => (blast.age += dt) < .6);
     this.shots = advanceShots(this.shots,dt,arena,bodies,this.damage.bind(this),
       (shot,{x,y})=>this.blasts.push({x,y,age:0,weapon:shot.weapon}));

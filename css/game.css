@@ -121,6 +121,7 @@ kbd { display:inline-flex; align-items:center; justify-content:center; min-width
 .readout>div { display:flex; align-items:center; justify-content:space-between; gap:.46cqw }
 .equipped canvas { width:4.45cqw }
 .equipped em { background:var(--ink); padding:.18cqw .38cqw; color:#101822; font:italic 800 1.2cqw/1 var(--display) }
+.range-stats [data-weapon^=E] .readout { width:26cqw }
 .equipped span { margin-right:auto; font-size:1.36cqw }
 .equipped strong { padding:.28cqw .38cqw; font-size:.97cqw; color:#d5dde2; background:#2b3846 }
 .equipped.upgraded strong { background:#ffbc71; color:#171d24 }

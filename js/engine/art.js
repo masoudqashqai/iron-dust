@@ -10,7 +10,8 @@ export async function loadArt() {
   const manifest = await response.json();
   const paths = new Set([manifest.effects.muzzle.path, 'assets/effects/ordnance.png',
     'assets/effects/blasts.png','assets/pickups/tokens.png']);
-  const sheets = new Map();
+  const sheets = new Map([['assets/effects/ordnance.png',[48,16*13]],
+    ['assets/effects/blasts.png',[112*15,112]]]);
   for (const hero of Object.values(manifest.heroes)) {
     for (const category of categories) for (const level of [1,2]) {
       const weapon = weaponFor(hero,category,level);

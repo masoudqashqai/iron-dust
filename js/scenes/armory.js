@@ -116,7 +116,7 @@ function playerPanel(parent, controls, art, actor, index) {
     button.dataset[isLevel?'level':'category'] = option;
     button.style.setProperty('--ink',isLevel ? (option === 1 ? '#c1c8cc' : '#ffbc71') : colors[option]);
     button.textContent = isLevel ? 'L'+option : option;
-    button.title = tag+' · '+(isLevel ? 'Level '+option : weaponFor(hero,option).name);
+    button.title = tag+' · '+(isLevel ? 'Level '+option : (option==='E' ? 'Experimental · ' : '')+weaponFor(hero,option).name);
     button.setAttribute('aria-label',button.title);
     button.onclick = () => actor.equip(isLevel ? actor.category : option, isLevel ? option : actor.level);
     kit.append(button);
@@ -134,7 +134,7 @@ function playerPanel(parent, controls, art, actor, index) {
     panel.dataset.weapon = category+level;
     const weapon = actor.getWeapon(hero);
     row.style.setProperty('--ink',colors[category]);
-    row.querySelector('em').textContent=category;
+    row.querySelector('em').textContent=category==='E' ? 'E · Experimental' : category;
     row.querySelector('span').textContent=weapon.name;
     row.querySelector('strong').textContent='LV '+level;
     row.classList.toggle('upgraded',level === 2);

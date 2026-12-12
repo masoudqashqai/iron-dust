@@ -12,8 +12,8 @@ const definitions = {
     S: {
       id:'heavy-shotgun', name:'Heavy Shotgun', size:[66,26], grip:[17,3], muzzle:[65,13],
       damage:1, roundsPerSecond:2, projectileSpeed:760, flashFps:32, kick:3,
-      pellets:7, spread:32, range:244,
-      upgrade:{ pellets:9, spread:34, range:270, flashScale:1.12 },
+      pellets:7, spread:32, range:268.4,
+      upgrade:{ pellets:9, spread:34, range:297, flashScale:1.12 },
     },
     E: {
       id:'rocket', name:'Rocket Launcher', size:[72,27], grip:[18,3], muzzle:[71,15],
@@ -32,14 +32,13 @@ const definitions = {
     S: {
       id:'sawed-off', name:'Sawed-off Shotgun', size:[30,13], grip:[5,9], muzzle:[29,5],
       damage:2, roundsPerSecond:2, projectileSpeed:650, flashFps:35, kick:2,
-      pellets:4, spread:25, range:174,
-      upgrade:{ pellets:6, range:194, flashScale:1.1 },
+      pellets:4, spread:25, range:191.4,
+      upgrade:{ pellets:6, range:213.4, flashScale:1.1 },
     },
     E: {
-      id:'grenade', name:'Grenade Launcher', size:[32,16], grip:[6,10], muzzle:[31,6],
-      damage:6, roundsPerSecond:1.5, projectileSpeed:360, flashFps:33, kick:2,
-      radius:80, splash:5, gravity:330, lifetime:3.2,
-      upgrade:{ damage:8, radius:96, flashScale:1.12 },
+      id:'rail', name:'Crimson Rail', size:[43,16], grip:[12,11], muzzle:[42,6],
+      damage:4, roundsPerSecond:3.5, projectileSpeed:1400, flashFps:38, kick:2,
+      upgrade:{ damage:5, penetration:1, flashScale:1.15 },
     },
   },
 };

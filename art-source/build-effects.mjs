@@ -95,7 +95,7 @@ burst('hmg', amber,
     ...................o
     ..r..........r`]);
 
-burst('heavy-shotgun', amber,
+burst('heavy-shotgun', {...amber,o:'ff9932',y:'ffca46',h:'ffefa8',w:'fffffb'},
   [-2,-14,`
     ........r............o
     .........y............o
@@ -286,7 +286,7 @@ burst('smg',scarlet,
     .yyo.....oor
     .....r
     ..........ro`]);
-burst('sawed-off',scarlet,
+burst('sawed-off',{...scarlet,x:'700b35',o:'ff1b50',y:'ff7396',h:'ffecf6'},
   [-2,-13,`
     ...............r.........r
     ................o.......ro
@@ -364,74 +364,84 @@ burst('sawed-off',scarlet,
     ..........r
     ...o................r
     ...............r`]);
-burst('grenade',scarlet,
-  [-2,-10,`
-    .........ro.........r
-    ........ryyo......ro
-    .......ryhor.....ro
-    ......ryyroyyo..ryr
-    .....ohho..ryhyyyo.....oyr
-    ....oyho..royhwwhyo.ryyo
-    ....yhyo..ryhwwwwwhyyroo
-    ...oyhyo..ryhwwwwwhhhhyyyyo
-    ..oyhwwyoyhwwwyywhyo
-    .oyhwwwwwwwwyyrrywhyo...o
-    .rhhwwwwwhyyor...oyhyyo
-    .oyhwwwwwwwhyyoroywyo
-    ...oywwyyhwwwwhhwhhyyr
-    ...ryyyo.oyhwwwwwhhyyoorr
-    ....ryhy..ryhwwhhyyyo
-    .....ryhyo..ryhyo..oyyo
-    ......ryyyoryyo......ro
-    .......royhyo...o
-    .........ryo....rr
-    ..........r`],
-  [0,-10,`
-    ..........r.....o
-    .........dcd
-    ........dcdcc....o
-    ........cc..ccb...oy
-    ........bc.r.cddc..ry
-    ..........oyyoyyd..ryo
-    .......rooyyroyhy...oyr
-    .......oryho..rywyo..yo
-    .......rywh...oywho.ryo
-    ...oryyyhhy...ryhyo..yo
-    .oyyhwhhyro...oyho..ro
-    ..ryyhhhyro..ryhyo..or
-    ......ryhy...oyyo...r
-    .......oyyyroyho...o
-    .......doyhyyyd...r
-    ......cd..oyodcc
-    ......cc...cddcb
-    .......bccccc
-    ........bb.....r`],
-  [2,-10,`
-    ...........cddc........r
-    ..........ccdcccb
-    .........ccb.bbcc...r
-    ..........b....ccb
-    .............r..cc
-    .............or.ccb..r
-    ...........c...bb
-    ..........c....r
-    .........bc....o
-    ..........b
-    ..........b....o.....r
-    ..........cc..r
-    ..........cdcb...o
-    ...........dcbb
-    ............bc..r
-    ...........bcb
-    ..........ccbb
-    ..........bbb.....r`]);
+burst('rail',{...scarlet,m:'ec1179',p:'ff83ce'},
+  [-3,-11,`
+    ..........m
+    .........mp..............m
+    .........pw............pm
+    ..m.....mpw..........pm
+    ...pr...mwh........pm
+    .....pmpwhp......pm..rr
+    .rr...pwwpm...mpppr
+    mppphwwwwwwhhhprr
+    ....mmwwwwwpm.............m
+    ......mwwwwwwhhppppppmm
+    ...mpwwwwwwwwwwwwwwwwhhhhppppmmm
+    .phwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwppm
+    ...mpwwwwwwwwwwwwhhhhppppmmm
+    .....mpwwwwphhhpppm
+    ..mppwwwwwwhpr..........r
+    mmr..pppwwp..mppr
+    ....mr..pwpr....mpr
+    ...p.....pwm.......mm
+    .m........pr.........m
+    ..........m
+    ..........m`],
+  [-2,-12,`
+    ...............p
+    ..............p
+    ..............wp....m
+    ..m..........pw....p
+    ...p........mpw...p
+    .........r..pwm..r
+    ....r......pw.............m
+    ......p..mpw...mmpppm
+    .......mhwwpmm
+    .rrphwwwwhp................m
+    .mpprm..pwh........p
+    .........whppmm
+    ..mpwwwwwwwwwwwwwhhhhpppppmmmm.....m
+    .........hhppr
+    ..mpr...pwm
+    ....mppwwhp...pppppm
+    ...m....hwwp........mm
+    ..........pwm..........m
+    ....p......pw
+    ...r........pr
+    ............mp....r
+    .............p
+    .............r
+    ..............m`],
+  [0,-12,`
+    ...................m
+    ..................r
+    .....r............p
+    .................ph
+    .................p........r
+    ................m
+    ...............r
+    .......m......................m
+    ...rp...........m
+    m..........phpr
+    ...........p
+    .........mr
+    .mpppm.....pppppr............pr
+    .........r
+    ..........hp
+    ...mp.......ppr
+    .r.............r
+    .......................p
+    ................mp........m
+    ........r........p
+    ..................pm
+    ...................m`]);
 
 // 48 × 16 cells, right-aligned on the impact pixel, centerline on row 8.
-// The grenade rotates around its center. The rocket's exhaust changes each cel.
+// Rows 8 and 9 are rocket exhaust. The wider flashes and tails have their own L2 rows.
 const metal = {k:'181422',g:'40374e',s:'836e7b',p:'d9c2ad',m:'fff7e2',l:'fffefc',
   b:'8e431d',o:'ec7827',y:'ffbd41',h:'ffe976',r:'c42533',t:'ff5434',x:'6b0d35',
-  f:'fc1b55',u:'ff80a3',n:'ffe0f0'};
-const projectiles = sheet(48,16*10);
+  f:'fc1b55',u:'ff80a3',n:'ffe0f0',z:'ee179a',q:'ff87db'};
+const projectiles = sheet(48,16*13);
 function round(row, y, sprite) {
   const width=Math.max(...sprite.trim().split('\n').map(s=>s.trim().length));
   projectiles.cel(metal,48-width,16*row+8+y,sprite);
@@ -444,24 +454,48 @@ round(0,-3,`
   .........ooyoyyyyyhhboyhhhyyybobk
   .................bb..kkkkkkkkk
   .......................or`);
-round(1,-2,`
-  ........kkk
-  ......oymlmk
-  o.oyyhllllmh
-  ......otoyok
-  ........kkk`);
+// Twin-hot rails and a bevelled, jacketed slug. Slot the tracer at the heel.
+round(1,-3,`
+  .....................kkkk
+  ...............b..okpmmllpk
+  .....o..oyyyyhhhyykgsmlllmhk
+  o.oyyhhhmmllllllllhmllllllly
+  ...........booooookbomhyyyb
+  ....................kkkkk
+  ................o`);
+round(10,-3,`
+  ..................oo......gppg
+  ..............oyhhhhho..kpmllmmk
+  ...o..oyyyyyhhmmmhhhhyokssmllllmh
+  y.yyhmmmmlllllllllllllllllllllllh
+  ........oyhhhhyyyyoyyyokbhhmyyyb
+  ..............oo........kggbbb
+  .....................o`);
 round(2,-2,`
   .............kkk
   .........xfnlllllk
   f..ffuullllllllllnn
   .........xffnpppk
   ..............xx`);
-round(3,-2,`
-  ........kkkk
-  .......fmlmnk
-  f.frfuulllllu
-  .....xfnmmuuk
-  ........xxxx`);
+// BL's shards have a swept, open chevron tail and a faceted white point.
+round(3,-3,`
+  ...........f
+  ............uf..xxx
+  ....ff...fffnllluuff
+  x.fffuunnnlllllllllllu
+  .........fffnuuffxxx
+  ............uf
+  ...........f`);
+round(11,-4,`
+  ...........f
+  ............u.....ff
+  .............uf....uff
+  .....f..fffuunlllnnnnnuff
+  x.fffuuunnlllllllllllllllln
+  ........fffuunlllnnuuuff
+  .............uf....uff
+  ............u.....ff
+  ...........f`);
 for (const [i,fire] of [
   `
     ..............rroyyr
@@ -502,18 +536,33 @@ for (const [i,fire] of [
     .kgkk
     .kk`);
 }
+// Split the outside ribbons from the white pulse. Each point ends at the contact pixel.
 round(7,-5,`
-  ...kkkkkkk
-  ..ksplllpskk
-  .kpmmnukgmpk
-  .kmgufxkupgsk
-  kpgkufkfuskkk
-  lggkuukfmggmk
-  kgpkufkugkpmk
-  .kggkfkfkkgk
-  .kpgkfxfgsk
-  ..ksggggkk
-  ....kkkk`);
+  ............................z
+  ...................f...f.....qzz
+  ...........z...........ff....qllqqzf
+  ..............ffffuuuuuqqnnnqnnllllnqzzff
+  ...ff...fffuuunnnnlllllllllllllllllllllllnnf
+  z..zzuuunnnllllllllllllllllllllllllllllllllllq
+  .............ffzzzqqnnnllllllllllllllllllqzf
+  .........................fzqqnnllllqqzff
+  .........................f...qllqqzf
+  .................z...........qzz
+  ............................z`);
+round(12,-6,`
+  ..............................f
+  .............z.........f.......qz
+  ...................f....zzz....qlqzz
+  .........z...........zzqqqnnnnnllllqqzzz
+  ...............zzqqnnnnllllllllllllllllnnqz
+  .....ff...ffuuunnllllllllllllllllllllllllllnz
+  z.zuunnnnllllllllllllllllllllllllllllllllllllllq
+  ........fffuuunnnllllllllllllllllllllllllllnz
+  ..................zzzqqnnnnlllllllllllllnqz
+  ..........zz............zzzqqnnllllqqzzz
+  ....................f..........qlqzz
+  ..............f...........z....qz
+  ..............................f`);
 round(8,-4,`
   ...sspp
   ..ppmmpss
@@ -533,16 +582,14 @@ projectiles.save('ordnance');
 
 // Fifteen exposures for each impact. The smoke lobes separate from the
 // center as the light goes out. Each lobe has its own drift and cooling time.
-const blasts=sheet(112*15,112*2);
+const blasts=sheet(112*15,112);
 const pi=Math.PI;
 const flame=['402032','7e2132','ce3221','f4571e','ff8c1f','ffbe2d','ffec5d','fffcab','ffffd9'];
-const rose=['381631','74132f','ba1033','f92337','ff4952','ff7c68','ffb39e','fff2e5','fffef4'];
 const soot=['221c2e','35293b','483548','634656','815b5a','b87b63'];
-const ash=['261b32','382840','50334a','654054','845262','bb6d7f'];
 const {cos,sin,hypot}=Math;
-for (let row=0; row<2; row++) for (let i=0; i<15; i++) {
-  const heat = row?rose:flame, smoke=row?ash:soot;
-  const stride=112*i+56, horizon=112*row+56;
+for (let i=0; i<15; i++) {
+  const heat = flame, smoke=soot;
+  const stride=112*i+56, horizon=56;
   function paint(x,y,c) {
     if (x>=-56 && x<56 && y>=-56 && y<56) blasts.dot(stride+x,horizon+y,c);
   }
@@ -557,16 +604,6 @@ for (let row=0; row<2; row++) for (let i=0; i<15; i++) {
       if(j>w) continue;
       const c=hot-(d/len)**2*5-2*j/w;
       paint(x,y,heat[Math.max(1,Math.round(c))]);
-    }
-  }
-  function pressureWave(radius,thickness) {
-    // A flat broken arc and fragments fly off the crimson charge.
-    const b=Math.ceil(radius)+2;
-    for(let y=-b;y<=b;y++) for(let x=-b;x<=b;x++) {
-      const a=Math.atan2(y*1.6,x);
-      const r=radius+.9*cos(a*7+i*.44)-hypot(x,y*1.6);
-      const band=thickness+sin(a*8+i*.38)*1.24;
-      if (r>0 && r<band) paint(x,y,heat[r>band-.7?2:r>.7?7:4]);
     }
   }
   function plume(x,y,size,phase,light,tilt) {
@@ -590,8 +627,7 @@ for (let row=0; row<2; row++) for (let i=0; i<15; i++) {
     }
   }
   if(i<5) {
-    if(row) pressureWave([18,30,43,50,53][i],[4,3.8,2,1.2,.6][i]);
-    const count=row?9:13;
+    const count=13;
     for(let j=0; j<count; j++) {
       const a=2*pi*j/count+.19*sin(j*12.7)+.13;
       const peak=[.72,1,.97,.94,.87][i];
@@ -603,26 +639,26 @@ for (let row=0; row<2; row++) for (let i=0; i<15; i++) {
     [-1.6,29,12],[.36,26,14],[-2.99,23,12],[.86,21,12],
     [-2,15,14],[-.4,13,12],[1.95,12,12],[-.93,19,15],
   ].entries()) {
-    const age=i+.7*cos(j*2.7), appear=row && j%2===0 ? 1:0;
-    if (age<.8+appear) continue;
+    const age=i+.7*cos(j*2.7);
+    if (age<.8) continue;
     const grow=Math.min(1,age/(3.5+j%3));
-    const a=angle+.35*row;
-    const reach=span*(1-Math.exp(-age/3))*(row?.94:1);
+    const a=angle;
+    const reach=span*(1-Math.exp(-age/3));
     const x=Math.round(reach*cos(a)+2*sin(j+age*.4));
-    const y=Math.round(reach*sin(a)*(row?.76:1)-Math.max(0,age-4)*(1.2+sin(j*3.1)*.6));
+    const y=Math.round(reach*sin(a)-Math.max(0,age-4)*(1.2+sin(j*3.1)*.6));
     const shrink=Math.min(1,(14.9-j%4-age)/6);
-    const scale=size*grow*shrink*(row?.86:1);
+    const scale=size*grow*shrink;
     if(scale<1.6) continue;
     const temp=1.84-age*.24+.18*sin(3.2*j+age*.66);
     plume(x,y,scale,j*3+age*.38,temp,-cos(a));
   }
   if (i<9) {
-    const core=[10,16,19,22,22,19,15,10,5][i]*(row?.86:1);
+    const core=[10,16,19,22,22,19,15,10,5][i];
     plume(0,-Math.max(0,i-3),core,i*.54,2.4-i*.29,-.5);
   }
   if(i<3) {
-    const n=row?5:6;
-    for(let k=0; k<n; k++) star(2*pi*k/n-.5*pi*row,
+    const n=6;
+    for(let k=0; k<n; k++) star(2*pi*k/n,
       [40,45,34][i]*(k%2?1:.86),[6,9,6][i],8);
     plume(0,0,9+i*3,i,3,-.5);
   }

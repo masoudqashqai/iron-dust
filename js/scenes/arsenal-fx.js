@@ -1,28 +1,11 @@
 // Native-resolution atlases come from art-source/build-effects.mjs.
-const rows = { hmg:0, 'heavy-shotgun':1, smg:2, 'sawed-off':3, rocket:4, grenade:7 };
+const rows = { hmg:0, 'heavy-shotgun':1, smg:2, 'sawed-off':3, rocket:4, rail:7 };
 const gold = ['#ff6926','#ffb332','#ffea72','#ffffde'];
 const rose = ['#cf123c','#ff3562','#ffb2b9','#fffaff'];
 
-function grenadeTrail(ctx,s) {
-  // Evaluate the actual parabola backwards. Sample in world space so the wake
-  // bends through the apex even when one rendered frame spans several pixels.
-  const speed=Math.hypot(s.vx,s.vy);
-  const duration=Math.min(.115,s.age,35/speed);
-  const steps=Math.ceil(duration*(speed+s.weapon.gravity*duration));
-  for(let i=steps;i>0;i--) {
-    const time=duration*i/steps, fade=time/.115;
-    if (fade>.62 && i%5<2) continue;
-    const x=Math.round(s.x-s.vx*time);
-    const y=Math.round(s.y-s.vy*time+s.weapon.gravity*time*time/2);
-    ctx.fillStyle=fade>.72?'#b930536b':fade>.4?'#fc1b55b9':'#f50f49';
-    if (Math.abs(s.vx)<Math.abs(s.vy-s.weapon.gravity*time)) ctx.fillRect(x-1,y,3,1);
-    else ctx.fillRect(x,y-1,1,3);
-    if(fade<.58) {
-      ctx.fillStyle=fade>.32?rose[2]:rose[3];
-      ctx.fillRect(x,y,1,1);
-    }
-  }
-}
+const upgradedRows = { 'heavy-shotgun':10, 'sawed-off':11, rail:12 };
+const plasma = ['#b41856','#ff2384','#ff9be9','#ffffff'];
+const brass = ['#ba552d','#ffae38','#ffe985','#fffef6'];
 
 function exhaust(ctx,atlas,s) {
   // Clouds stay where they were shed, then lift away from the flight path.
@@ -43,24 +26,25 @@ export function paintRound(ctx,art,s) {
   const atlas=art.images.get('assets/effects/ordnance.png');
   const {id}=s.weapon;
   ctx.save();
-  if (id==='grenade') {
-    grenadeTrail(ctx,s);
-    // Keep the tumbling sprite behind the contact point.
-    // Let the center settle on the apex before the downward leg of a lob.
-    const speed=Math.max(130,Math.hypot(s.vx,s.vy)), offset=Math.min(6,s.distance);
-    ctx.translate(Math.round(s.x-offset*s.vx/speed),Math.round(s.y-offset*s.vy/speed));
-    ctx.rotate(Math.floor(20*s.age)*Math.PI/4*Math.sign(s.vx||1));
-    ctx.drawImage(atlas,35,16*rows[id],13,16,-6,-8,13,16);
-  } else {
-    let row=rows[id];
-    if(id==='rocket') {
-      exhaust(ctx,atlas,s);
-      row+=Math.floor(s.age*36)%3;
+  let row=s.weapon.level===2 ? upgradedRows[id] ?? rows[id] : rows[id];
+  if(id==='rocket') {
+    exhaust(ctx,atlas,s);
+    row+=Math.floor(s.age*36)%3;
+  }
+  const width=Math.min(48,Math.ceil(s.distance));
+  ctx.translate(Math.round(s.x),Math.round(s.y));
+  ctx.rotate(Math.atan2(s.vy,s.vx));
+  ctx.drawImage(atlas,48-width,row*16,width,16,1-width,-8,width,16);
+  if(id==='rail') {
+    // Shed hot pinpoints behind the pulse at regular distances, even at 25 Hz.
+    for(let i=0;i<5;i++) {
+      const d=19+i*8+s.distance%8;
+      if(d>=s.distance) break;
+      const side=((i+Math.floor(s.distance/8))%2 ? 1 : -1);
+      const y=side*Math.round(3+.1*d+Math.sin(d));
+      ctx.fillStyle=plasma[3-Math.floor(i*.75)];
+      ctx.fillRect(-Math.round(d),y,i<2?4:2,1);
     }
-    const width=Math.min(48,Math.ceil(s.distance));
-    ctx.translate(Math.round(s.x),Math.round(s.y));
-    ctx.rotate(Math.atan2(s.vy,s.vx));
-    ctx.drawImage(atlas,48-width,row*16,width,16,1-width,-8,width,16);
   }
   ctx.restore();
 }
@@ -76,16 +60,105 @@ function fleck(ctx,palette,theta,x,y,length,life,broad=false) {
   }
 }
 
+// Discharge belongs to the launch point. It expands after the gun or player moves.
+export function paintDischarge(ctx,{x,y,angle,age,weapon}) {
+  const life=age/.16, upgraded=weapon.level===2;
+  const heavy=weapon.id==='heavy-shotgun', palette=heavy?brass:rose;
+  const radius=(heavy?15:11)+life*(upgraded?31:25);
+  ctx.save();
+  ctx.translate(Math.round(x),Math.round(y));
+  ctx.rotate(angle);
+  for(const side of [-1,1]) {
+    if(heavy) {
+      // Short pressures escaping sideways, followed by cooling metal chips.
+      for(let j=0;j<(upgraded?6:4);j++) {
+        const a=side*(.35+.24*j), d=radius*(.75+.29*Math.sin(j*4+side));
+        fleck(ctx,palette,a,d*Math.cos(a),d*Math.sin(a),9*(1-life),life,j%2);
+      }
+    } else {
+      // Two broken crescents sweep forward, leaving the center lanes clear.
+      for(let j=0;j<2+Number(upgraded);j++) {
+        const u=radius*(1-j*.25), m=Math.round(16*(1-life));
+        for(let i=0;i<m;i++) {
+          const a=.32+i*.061+j*.16;
+          ctx.fillStyle=palette[Math.max(0,3-Math.floor(life*3+i*.16))];
+          const px=Math.round(u*(Math.cos(a)+.11)),py=side*Math.round(radius*Math.sin(a));
+          ctx.fillRect(px,py,i<4?3:2,1);
+        }
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function arc(ctx,points,color) {
+  ctx.fillStyle=color;
+  for(let i=1;i<points.length;i++){
+    const [x,y]=points[i-1],[u,v]=points[i],n=Math.max(Math.abs(x-u),Math.abs(y-v),1);
+    for(let j=0;j<=n;j++)ctx.fillRect(Math.round(x+(u-x)*j/n),Math.round(y+(v-y)*j/n),1,1);
+  }
+}
+
+function electrical(ctx,h) {
+  const t=h.age/.17;
+  if(t>=1)return;
+  ctx.translate(Math.round(h.x),Math.round(h.y));
+  ctx.rotate(h.angle);
+  const phase=Math.floor(t*5)+h.index, reach=(h.weapon.level===2?27:21)*(.65+.55*t);
+  for(const side of [-1,1]) {
+    const sign=side*(phase%2?1:-1);
+    const bend=Math.round(4*Math.sin(phase*4+side)), y=side*Math.round(reach);
+    const path=[[0,0],[sign*4,side*6],[bend,side*8],[sign*7+bend,Math.round(y*.71)],[bend-2,y]];
+    if(t>.48)path.shift();
+    arc(ctx,path,plasma[t>.55?0:1]);
+    ctx.translate(1,0);arc(ctx,path,plasma[t>.65?1:3]);ctx.translate(-1,0);
+    if(t<.5)arc(ctx,[path[2],[sign*10,side*10],[sign*15,side*9]],plasma[2]);
+  }
+  for(let i=0;i<8;i++){
+    const a=2.4*i+phase*.14,d=(9+24*t)*(.75+.25*Math.sin(i*3.2));
+    fleck(ctx,plasma,a,d*Math.cos(a),d*Math.sin(a),9*(1-t),t,i%2);
+  }
+  if(t<.36) {
+    ctx.fillStyle='#ff459e';ctx.fillRect(-5,-3,13,6);
+    ctx.fillStyle='#fff';ctx.fillRect(h.penetrated?-16:-7,-1,h.penetrated?36:20,2);
+    ctx.fillRect(-1,-10,2,20);
+  }
+}
+
+function pelletImpact(ctx,h) {
+  const heavy=h.weapon.id==='heavy-shotgun', life=h.age/(heavy?.17:.14);
+  if(life>=1)return;
+  const palette=heavy?brass:rose;
+  const count=(heavy?4:5)+Number(h.weapon.level===2);
+  for(let i=0;i<count;i++){
+    const seed=Math.sin(h.index*7+i*19.4);
+    const a=h.angle+(i/(count-1)-.5)*(heavy?3.6:2.7)+.42*seed;
+    const d=3+life*(heavy?31:25)*(1+.3*seed);
+    const x=h.x+Math.cos(a)*d,y=h.y+Math.sin(a)*d+(heavy?6:1)*life*life;
+    fleck(ctx,palette,a,x,y,(1-life)*(heavy?8:11),life,heavy && i%2);
+    if(heavy && i%2 && life<.64){
+      ctx.fillStyle=life<.35?'#fffbd1':'#a398a2';
+      ctx.fillRect(Math.round(x),Math.round(y),2,2);
+    }
+  }
+  if(life<.34) {
+    const r=(heavy?6:9)*(1-life*2);
+    for(let i=0;i<4;i++) fleck(ctx,palette,h.angle+i*Math.PI/2+(heavy?0:.66),h.x,h.y,r,life,true);
+  }
+}
+
 export function paintImpact(ctx,h) {
-  const heavy=h.weapon.id==='hmg', pellet=h.weapon.pellets>1;
+  if(h.weapon.id==='rail')return electrical(ctx,h);
+  if(h.weapon.pellets>1)return pelletImpact(ctx,h);
+  const heavy=h.weapon.id==='hmg';
   const palette=h.weapon.character==='id-01'?gold:rose;
-  const life=h.age/(heavy?.21:pellet?.13:.15);
+  const life=h.age/(heavy?.21:.15);
   if(life>=1 || (h.weapon.radius && !h.splash)) return;
-  const count=(heavy?9:pellet?3:5)+(h.destroyed?2:0);
+  const count=(heavy?9:5)+(h.destroyed?2:0);
   for(let i=0;i<count;i++) {
     const seed=Math.sin(h.index*4+i*21.35);
     const theta=h.angle+3.46*(i/(count-1)-.5)+seed*.42;
-    const length=(1-life)*(heavy?13:pellet?5:7);
+    const length=(1-life)*(heavy?13:7);
     const d=2+length*.6+h.age*(heavy?210:141)*(1+seed*.35);
     fleck(ctx,palette,theta,h.x+d*Math.cos(theta),h.y+d*Math.sin(theta)+300*h.age*h.age,
       length,life,heavy && i%2);
@@ -107,7 +180,7 @@ export function paintImpact(ctx,h) {
 }
 
 export function paintBlast(ctx,art,{x,y,age,weapon},floor) {
-  const grenade=weapon.id==='grenade', palette=grenade?rose:gold;
+  const palette=gold;
   const level2=weapon.level===2;
   const life=age/.6, frame=Math.min(14,Math.floor(life*15));
   const span=level2?132:112;
@@ -117,8 +190,8 @@ export function paintBlast(ctx,art,{x,y,age,weapon},floor) {
   const atlas=art.images.get('assets/effects/blasts.png');
   // Keep the flash centered on the exact point of contact. The solid floor
   // flattens the lower lobe, while a one-way deck never obscures the plume.
-  ctx.drawImage(atlas,112*frame,grenade?112:0,112,56,x-span/2,y-span/2,span,span/2);
-  ctx.drawImage(atlas,112*frame,grenade?168:56,112,56,x-span/2,y,span,Math.min(span/2,floor-y+4));
+  ctx.drawImage(atlas,112*frame,0,112,56,x-span/2,y-span/2,span,span/2);
+  ctx.drawImage(atlas,112*frame,56,112,56,x-span/2,y,span,Math.min(span/2,floor-y+4));
   // Fragments continue out to the actual edge of the splash as the center cools.
   const pieces=level2?27:18;
   for(let i=0;i<pieces;i++) {
@@ -135,7 +208,7 @@ export function paintBlast(ctx,art,{x,y,age,weapon},floor) {
       ctx.fillStyle=age<.2?palette[1]:'#9b7c77';
       ctx.fillRect(fx,fy-1+(frame+i)%2,2,1);
     } else {
-      fleck(ctx,palette,py>floor?-theta:theta,fx,fy,(1-ageRatio)**2*(grenade?13:17),ageRatio,i%2);
+      fleck(ctx,palette,py>floor?-theta:theta,fx,fy,(1-ageRatio)**2*17,ageRatio,i%2);
     }
   }
   ctx.restore();

@@ -33,7 +33,7 @@ for (const hz of [25,30,60,120,144]) {
 
 for (const [id, weapons] of [
   ['id-01',{ D:'gatling', M:'hmg', S:'heavy-shotgun', E:'rocket' }],
-  ['black-lotus',{ D:'magnum', M:'smg', S:'sawed-off', E:'grenade' }],
+  ['black-lotus',{ D:'magnum', M:'smg', S:'sawed-off', E:'rail' }],
 ]) {
   test(id+' maps all pickups, upgrades once and forgets the previous upgrade',()=>{
     const field = new PickupField(world);

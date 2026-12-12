@@ -11,7 +11,7 @@ const input={down:(_,action)=>action==='fire'};
 const muzzle={x:550,y:480,dx:1,dy:0};
 const expected={
   'id-01': { D:[12,16], M:[5,5], S:[2,2], E:[1.5,1.5] },
-  'black-lotus': { D:[6,6], M:[15,18], S:[2,2], E:[1.5,1.5] },
+  'black-lotus': { D:[6,6], M:[15,18], S:[2,2], E:[3.5,3.5] },
 };
 
 for (const [id,hero] of Object.entries(heroes)) {
@@ -46,7 +46,7 @@ for (const [id,hero] of Object.entries(heroes)) {
       actor.equip('D',2);
       actor.equip('E');
       assert.equal(actor.sample(hero,effects.muzzle).flash,-1);
-      const n=Math.ceil(hz/1.5);
+      const n=Math.ceil(hz/expected[id].E[0]);
       for(let i=1;i<n;i++) {
         if(i===2) actor.equip('E',2);
         assert.equal(tick(),false);
@@ -65,7 +65,7 @@ for (const [id,hero] of Object.entries(heroes)) {
   });
 }
 
-test('simultaneous co-op blasts credit only the owner and exclude both fighters',()=>{
+test('simultaneous co-op rocket and rail hits credit only the owner and exclude both fighters',()=>{
   const range=new Range();
   const id=new Fighter('id-01',0,320,arena), bl=new Fighter('black-lotus',1,335,arena);
   id.equip('E',2);
@@ -74,7 +74,7 @@ test('simultaneous co-op blasts credit only the owner and exclude both fighters'
     range.launch(actor,{...muzzle,x,dx},actor.getWeapon(heroes[actor.id]));
   }
   range.update(.12);
-  assert.deepEqual(range.blasts.map(b=>b.weapon.id),['rocket','grenade']);
-  assert.deepEqual([id.damage,bl.damage,id.kills,bl.kills],[9,1,0,1]);
+  assert.deepEqual(range.blasts.map(b=>b.weapon.id),['rocket']);
+  assert.deepEqual([id.damage,bl.damage,id.kills,bl.kills],[6,4,1,0]);
   assert.equal(range.targets[3].hp,0);
 });

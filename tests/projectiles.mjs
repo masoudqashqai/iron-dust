@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {arena, Range} from '../js/entities/sandbox.js';
-import {advanceShots} from '../js/engine/projectiles.js';
+import {advanceShots,volley} from '../js/engine/projectiles.js';
 import {oneWay, solid} from '../js/engine/platforms.js';
 import {weaponFor} from '../js/data/weapons.js';
 
@@ -25,7 +25,7 @@ for (const [owner,get,category,speed,damages,counts=[1,1]] of [
   ['ID',id,'D',960,[1,1]], ['ID',id,'M',1050,[3,3]],
   ['ID',id,'S',760,[1,1],[7,9]], ['ID',id,'E',420,[7,9]],
   ['BL',bl,'D',528,[2,3]], ['BL',bl,'M',800,[1,1]],
-  ['BL',bl,'S',650,[2,2],[4,6]], ['BL',bl,'E',360,[6,8]],
+  ['BL',bl,'S',650,[2,2],[4,6]], ['BL',bl,'E',1400,[4,5]],
 ]) {
   for (const level of [1,2]) test(owner+' '+category+level+' launch, travel and direct damage',()=>{
     const weapon=get(category,level);
@@ -134,7 +134,7 @@ test('a moving corner can cross the shot between two 25 Hz frames',()=>{
   close(range.hits[0].y,448);
 });
 
-test('switches and upgrades cannot change bullets or blasts already in flight',()=>{
+test('switches and upgrades cannot change rounds already in flight',()=>{
   const range=practice(500), player=hero();
   player.weapon=bl('E');
   range.launch(player,at(400),player.weapon);
@@ -142,8 +142,8 @@ test('switches and upgrades cannot change bullets or blasts already in flight',(
   player.weapon=bl('M',2);
   range.launch(player,at(410),player.weapon);
   range.update(.25);
-  assert.deepEqual(range.hits.map(h=>[h.weapon.id,h.damage,h.volley]),[['smg',1,2],['grenade',6,1]]);
-  assert.equal(range.blasts[0].weapon,bl('E'));
+  assert.deepEqual(range.hits.map(h=>[h.weapon.id,h.damage,h.volley]),[['rail',4,1],['smg',1,2]]);
+  assert.equal(range.blasts.length,0);
 });
 
 test('co-op resolves actual impact order, caps damage, and lets later rounds pass a KO',()=>{
@@ -158,8 +158,8 @@ test('co-op resolves actual impact order, caps damage, and lets later rounds pas
 });
 
 test('explosions apply direct damage once, fall off, and skip both players',()=>{
-  for (const get of [id,bl]) for (const level of [1,2]) {
-    const w=get('E',level);
+  for (const level of [1,2]) {
+    const w=id('E',level);
     const range=practice(280,280+w.radius*.25,280+w.radius*.75,280+w.radius,265,281);
     const a=Object.assign(range.targets[4],hero()), b=Object.assign(range.targets[5],hero(1));
     range.launch(a,at(220),w);
@@ -190,44 +190,66 @@ test('respawn restores full health and excludes old direct and splash damage',()
   assert.equal(range.targets[0].hp,99);
 });
 
-test('grenades trace a curve through one-way decks and explode on the floor',()=>{
-  const w=bl('E');
-  for(const hz of rates) {
-    const range=practice(500), player=hero();
-    range.launch(player,at(500,205,0,1),w);
-    for(let i=0;i<hz;i++) range.update(1/hz);
-    assert.equal(range.targets[0].hp,100-w.damage);
-    range.targets=[];
-    range.launch(player,at(500,280,1,-1),w);
-    const t=(w.projectileSpeed/Math.SQRT2+Math.sqrt(w.projectileSpeed**2/2+
-      2*w.gravity*(arena.floor-280)))/w.gravity;
-    for(let i=0;i<Math.ceil(hz*t)+1;i++) range.update(1/hz);
-    assert.equal(range.blasts.length,1);
-    close(range.blasts[0].x,500+w.projectileSpeed/Math.SQRT2*t);
-    close(range.blasts[0].y,arena.floor);
+test('rail travels through decks, hits in order and never hits the same body twice',()=>{
+  for (const level of [1,2]) for (const hz of rates) {
+    const w=bl('E',level), player=hero();
+    assert.equal(w.gravity,0);
+    assert.equal(w.radius,0);
+    assert.equal(w.penetration,level-1);
+    const range=practice(365,270,200);
+    range.launch(player,at(200),w);
+    assert.equal(player.hits,0);
+    for(let i=0;i<Math.ceil(.25*hz);i++) range.update(1/hz);
+    assert.deepEqual(range.hits.map(h=>h.center),level===1?[200]:[200,270]);
+    assert.deepEqual(range.hits.map(h=>h.penetrated),level===1?[false]:[true,false]);
+    assert.equal(range.shots.length,0);
+    assert.equal(range.blasts.length,0);
+    const deck=practice(500);
+    deck.launch(player,at(500,205,0,1),w);
+    deck.update(.1);
+    close(deck.shots[0].x,500);
+    close(deck.shots[0].y,345);
+    deck.update(.2);
+    assert.equal(deck.targets[0].hp,100-w.damage);
+    assert.equal(deck.blasts.length,0);
   }
 });
 
-test('a thin solid catches the upward arc even when both endpoints are below it',()=>{
-  const range=practice(), w=bl('E'), blasts=[];
+test('a two-pixel solid stops a rail pulse even inside a single long frame',()=>{
+  const range=practice(), w=bl('E',2);
   const world={...arena,platforms:[oneWay(300,360,400),solid(300,300,400,2)]};
   range.launch(hero(),at(500,400,0,-1),w);
-  const shots=advanceShots(range.shots,2,world,[],assert.fail,(_,point)=>blasts.push(point));
+  const [shot]=range.shots;
+  const shots=advanceShots(range.shots,.12,world,[],assert.fail,assert.fail);
   assert.equal(shots.length,0);
-  assert.equal(blasts.length,1);
-  close(blasts[0].y,302);
+  close(shot.y,302);
 });
 
-test('the live range supports both an overhead return and a diagonal lob to the durable target',()=>{
-  for (const hz of rates) {
-    for (const [muzzle,destination] of [[at(660,200,0,-1),660],[at(680,423,1,-1),1102]]) {
-      const range=new Range();
-      range.launch(hero(),muzzle,bl('E'));
-      for (let i=0;i<3*hz && !range.blasts.length;i++) range.update(1/hz);
-      assert.equal(range.blasts.length,1);
-      assert.equal(range.hits[0].target.home,destination);
-      assert.equal(range.hits[0].damage,6);
-      assert.equal(range.hits[0].splash,false);
+test('both shotgun fans reach exactly 110% of their old path lengths at unchanged speed',()=>{
+  for(const [get,base,speed,spread] of [[id,[244,270],760,[32,34]],[bl,[174,194],650,[25,25]]]) {
+    for(const level of [1,2]) {
+      const w=get('S',level), reach=base[level-1]*11/10;
+      assert.equal(w.range,reach);
+      assert.equal(w.spread,spread[level-1]);
+      close(w.lifetime,reach/speed);
+      for(const hz of rates) {
+        const range=practice(), player=hero();
+        range.launch(player,at(300,240),w);
+        const shots=[...range.shots];
+        while(range.shots.length) range.update(1/hz);
+        for(const s of shots) {
+          close(s.distance,reach);
+          close(Math.hypot(s.x-300,s.y-240),reach);
+          const ux=s.vx/speed, uy=s.vy/speed;
+          for(const delta of [-.01,.01]) {
+            const probe=volley(player,at(300,240),w,0,1).find(q=>q.vy===s.vy);
+            const box={x:300+ux*(reach+delta),y:240+uy*(reach+delta)-1,width:1,height:2,target:{hp:10}};
+            let hits=0;
+            advanceShots([probe],1,arena,[box],()=>hits++,assert.fail);
+            assert.equal(hits,delta<0?1:0);
+          }
+        }
+      }
     }
   }
 });
