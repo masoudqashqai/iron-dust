@@ -4,5 +4,6 @@ node_modules/
 __pycache__/
 .venv/
 *.log
-# The supplied file remains on disk. The game uses the copy under assets/ui.
+# Keep local artwork archives out of the game build.
 /menu-keyart.png
+/assets/ui/*-bk.png

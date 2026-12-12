@@ -71,6 +71,7 @@ Tune each fighter’s `weapon` entry in [assets.json](js/data/assets.json) for d
 
 ## Review files
 
+- [Official main menu artwork](assets/ui/menu-keyart.png) and [portrait and dialogue art direction](docs/ART_DIRECTION.md#official-visual-reference)
 - [Phase 2.4 poses at native scale](previews/deck-poses.png), [vertical hits](previews/deck-vertical.png), [diagonal hits](previews/deck-diagonal.png) and [co-op drop](previews/deck-drop.png)
 - [Character scale comparison](previews/character-lineup.png)
 - [ID-01 animation sheet](previews/id-01-animations.png) and [Black Lotus animation sheet](previews/black-lotus-animations.png)

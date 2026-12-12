@@ -1,6 +1,6 @@
 # Image generation prompts
 
-The three original calls used the built-in image generator, the approved menu image as a visual reference, and transparent output. Each character request combined the shared direction with its subject paragraph.
+These prompts document the original transparent sprite sheets. Each character request combined the shared direction with its subject paragraph. For future portraits and dialogue assets, use the [official menu artwork](../assets/ui/menu-keyart.png) and follow the [current art direction](ART_DIRECTION.md#official-visual-reference).
 
 ## Shared character direction
 

@@ -1,6 +1,11 @@
 # Character art
 
-Use the supplied menu key art as the design reference. ID-01’s red crest, angular amber visor, chest stencil, and layered blue plates carry his silhouette. Black Lotus’s wine-highlighted brunette hair frames a compact face. Cool highlights separate the black catsuit from the near-side mechanical shoulder and the revolver grip.
+## Official visual reference
+
+The [approved IRON DUST key art](../assets/ui/menu-keyart.png) is the main menu background and the primary visual reference for all future character portraits and dialogue assets. Keep the original file at its native 1672 × 941 resolution. Match the characters’ silhouettes, proportions, colors and identifying details across expressions and crops.
+
+- **ID-01 (ID)** has a red crest, angular amber visor, chest stencil and layered blue armor. When the Gatling appears in a portrait or dialogue scene, match its larger scale in the official artwork.
+- **Black Lotus (BL)** has wine-highlighted brunette hair, a glossy black catsuit and a mechanical right arm. Her revolver carries the **black lotus engraving**. Reserve the DD emblem for Dr. Doomsday.
 
 ## Artwork and assembly
 
