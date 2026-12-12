@@ -22,12 +22,13 @@ export class Vitals {
     this.reset();
   }
   get active() { return this.phase === 'active'; }
+  get immunity() { return remaining(this.immuneUntil,this.elapsed); }
   reset() {
     this.life++;
     this.lives = Math.min(survival.startLives,survival.maxLives);
     this.hp = this.maxHP = survival.baseHP[this.id];
     this.phase = 'active';
-    this.elapsed = this.immunity = this.hurt = this.reboot = this.streak = 0;
+    this.elapsed = this.immuneUntil = this.hurt = this.reboot = this.streak = 0;
     this.crown = this.hit = null;
     this.impacts = new WeakSet();
   }
@@ -36,9 +37,13 @@ export class Vitals {
   }
   // Pass the unique projectile object as source. Continuous contact and hazards
   // can damage again after immunity. Only an explicit override bypasses it.
-  damage({ category='projectile', amount=survival.damage[category], source, impact,
+  damage({ category='projectile', amount=survival.damage[category], source, impact, impactAge=0,
     direction=0, knockback=survival.knockback[this.id], bypass=false } = {}) {
-    if (!this.active || this.player === null || (this.immunity && !bypass) ||
+    // Swept contacts can precede the end of this update. Check and start
+    // protection at the actual contact time, including on the expiry frame.
+    const time = Math.max(0,this.elapsed-impactAge);
+    if (!this.active || this.player === null || !Number.isFinite(impactAge) || impactAge<0 ||
+        (time+epsilon<this.immuneUntil && !bypass) ||
         !Number.isSafeInteger(amount) || amount<=0 || source?.owner?.player != null ||
         !Number.isFinite(direction) || !Number.isFinite(knockback)) return false;
     if (source && typeof source==='object' && (category==='projectile' || category==='heavy')) {
@@ -51,12 +56,12 @@ export class Vitals {
     this.hp -= lost;
     if (this.hp) {
       this.hurt = survival.hurtDuration;
-      this.immunity = survival.damageImmunity;
+      this.immuneUntil = time+survival.damageImmunity;
       this.emit('hurt',this.hit);
     } else {
       this.phase = 'dying';
       this.lives--;
-      this.elapsed = this.hurt = this.immunity = this.reboot = this.streak = 0;
+      this.elapsed = this.hurt = this.immuneUntil = this.reboot = this.streak = 0;
       this.crown = null;
       this.maxHP = survival.baseHP[this.id];
       this.emit('death',this.hit);
@@ -103,7 +108,6 @@ export class Vitals {
     }
     if (!this.active) return 0;
     if (this.crown && (this.crown.age+=dt)+epsilon>=survival.crownDuration) this.crown = null;
-    this.immunity = remaining(this.immunity,dt);
     this.reboot = remaining(this.reboot,dt);
     if (!this.hurt) return 0;
     // Integrate an easing impulse over exactly the part of this frame in hurt.
@@ -120,7 +124,7 @@ export class Vitals {
     this.hp = this.maxHP;
     this.elapsed = 0;
     this.hit = null;
-    this.immunity = survival.respawnImmunity;
+    this.immuneUntil = survival.respawnImmunity;
     this.reboot = survival.rebootDuration;
     this.emit('respawn');
   }
@@ -147,7 +151,9 @@ export function chooseSpawn(actor, hero, points, { hazards=[], hostiles=[], came
     const overlaps = b => left<b.x+b.width && right>b.x && y-height<b.y+b.height && y>b.y;
     if (walls.some(overlaps) || hazards.some(overlaps) || hostiles.some(overlaps)) continue;
     if (!near) return point;
-    const distance = Math.hypot(x-near.x,y-near.y);
+    // A deck change costs a jump. Prefer nearby anchors on the partner's
+    // floor when that also gives them room to move.
+    const distance = Math.hypot(x-near.x,(y-near.y)*1.5);
     // Prefer a separate landing over covering the surviving player's sprite.
     const rank = distance + (distance<48 ? world.width : 0);
     if (rank<score) { best = point; score = rank; }

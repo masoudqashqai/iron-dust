@@ -31,8 +31,10 @@ export async function boot(live=false,sourceOnly=false,overrides=null) {
   const tabs=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
   ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);
   await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=no});
+  const requests=new Map();
   ws.onmessage=e=>{
     const j=JSON.parse(e.data);
+    if(j.method==='Network.requestWillBeSent')requests.set(j.params.requestId,j.params.request.url);
     if(j.method==='Fetch.requestPaused'){
       const {requestId,request}=j.params,path=new URL(request.url).pathname.slice(1);
       const mime=path.endsWith('.png')?'image/png':path.endsWith('.json')?'application/json':'text/javascript';
@@ -40,7 +42,7 @@ export async function boot(live=false,sourceOnly=false,overrides=null) {
         responseHeaders:[{name:'Content-Type',value:mime}]}).catch(err=>errors.push(err.message));
     }
     if(j.id){const [ok,no]=pending.get(j.id);pending.delete(j.id); j.error?no(Error(JSON.stringify(j.error))):ok(j.result)}
-    if(j.method==='Runtime.exceptionThrown'||(j.method==='Network.responseReceived'&&j.params.response.status>=400)||j.method==='Network.loadingFailed')errors.push(j.params.exceptionDetails?.exception?.description||j.params.response?.url||j.params.errorText);
+    if(j.method==='Runtime.exceptionThrown'||(j.method==='Network.responseReceived'&&j.params.response.status>=400)||j.method==='Network.loadingFailed')errors.push(j.params.exceptionDetails?.exception?.description||j.params.response?.url||j.params.errorText+' '+requests.get(j.params.requestId));
   };
   for(const d of ['Runtime','Page','Network'])await call(d+'.enable');
   await call('Network.setCacheDisabled',{cacheDisabled:true});

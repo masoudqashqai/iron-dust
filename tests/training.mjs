@@ -64,6 +64,22 @@ for (const id of Object.keys(heroes)) for(const hz of [25,30,60,120,144]) {
   });
 }
 
+test('a bolt crossing in the final protected frame checks the exact time of contact',()=>{
+  for(const hz of [25,30,60,120,144]) {
+    // Four pixels of travel place these impacts at 1.17s and 1.20s.
+    for (const [x,expected] of [[901.5,11],[894.3,10]]) {
+      const {actor,until}=drill('id-01',hz,x);
+      actor.vitals.damage({direction:-1});
+      until(1.3);
+      assert.equal(actor.vitals.hp,expected,hz+' Hz at '+x);
+    }
+    const {actor,until}=drill('id-01',hz,901.5);
+    until(1.3);
+    const arrival=.72+(1030-901.5-24.5)/240;
+    assert.ok(Math.abs(actor.vitals.immunity+actor.vitals.elapsed-arrival-1.2)<1e-8);
+  }
+});
+
 test('one crossing hits the nearest player once, including ties and immune interception',()=>{
   const lane={...trainingLanes[1],speed:20000,delay:0,interval:.03};
   const training=new Training([lane]);

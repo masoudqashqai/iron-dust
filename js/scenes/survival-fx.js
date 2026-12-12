@@ -84,12 +84,12 @@ export function liveEffects(ctx,a,box,time) {
   }
 }
 
-export function collapseEffects(ctx,a,age) {
+export function collapseEffects(ctx,a,age,impactAge) {
   const id=a.id==='id-01', sign=a.direction==='right'?1:-1;
   const x=snap(a.x), y=snap(a.y);
   const c=id?amber:red;
   const point=a.vitals.hit?.impact || {x:x+sign*9,y:y-(id?67:58)};
-  spark(ctx,point.x,point.y,age/.23,c,1.22);
+  spark(ctx,point.x,point.y,impactAge/.23,c,1.22);
   // Two small impacts mark knee contact and the weight of the torso.
   if(a.grounded && age>.38 && age<.61){
     for(let i=0;i<10;i++){
@@ -123,9 +123,17 @@ export function reward(ctx,art,a,other) {
   const {age,tier,bonus}=a.vitals.crown;
   const [name,ink]=ranks[tier-1];
   const frame=Math.floor(12*age)%12;
-  const close=other?.vitals.crown && Math.abs(a.x-other.x)<156 && Math.abs(a.y-other.y)<74;
-  const x=Math.max(82,Math.min(1070,snap(a.x)+(close?(a.x<other.x||a.x===other.x&&!a.player?-78:78):0)));
-  const y=Math.max(116,snap(a.y-(a.id==='id-01'?114:100)+Math.max(0,8-60*age)));
+  const head=a.y-(a.id==='id-01'?96:80);
+  const offset=head<124 || a.aim===-2;
+  const center=offset ? a.x+(a.x<200 || (a.x<952 && a.direction==='left')?119:-119) : a.x;
+  const half=84;
+  let x=Math.max(half,Math.min(a.world.width-half,snap(center)));
+  const y=Math.max(115,snap(head-17+Math.max(0,8-60*age)));
+  // Only separate simultaneous rewards as far as their labels need.
+  if(other?.vitals.crown && Math.abs(a.y-other.y)<74 && Math.abs(a.x-other.x)<2*half) {
+    const midpoint=Math.max(2*half,Math.min(a.world.width-2*half,snap((a.x+other.x)/2)));
+    x=midpoint+(a.x<other.x || (a.x===other.x && !a.player)?-half:half);
+  }
   ctx.save();
   ctx.translate(x,y);
   ctx.globalAlpha=Math.min(1,(survival.crownDuration-age)*4);

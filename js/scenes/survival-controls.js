@@ -36,7 +36,7 @@ export function testPanel(stage,players,training,range,field) {
     if(items.reset.textContent!==label)items.reset.textContent=label;
     const next=survival.tiers.find(t=>t.at>v.streak);
     const text='P'+(selected+1)+'  /  '+(!v.active ? v.phase : v.immunity ?
-      'Guard '+v.immunity.toFixed(1)+' s' : 'Ready')+'  ·  '+(next?'Next at '+next.at:'All crowns earned');
+      'Guard '+v.immunity.toFixed(1)+' s' : 'Ready')+(v.active?'  ·  '+(next?'Next at '+next.at:'All crowns earned'):'');
     const status=panel.querySelector('output');
     if(status.textContent!==text)status.textContent=text;
     for(const [id,button] of Object.entries(items)) {
@@ -51,6 +51,7 @@ export function testPanel(stage,players,training,range,field) {
       if(!point)return;
       a.x=point.x;
       a.resetPose(point.support);
+      a.blockHeldFire=true;
     }
     a.vitals.reset();
   };
@@ -71,7 +72,7 @@ export function testPanel(stage,players,training,range,field) {
       case 'less': v.setLives(v.lives-1);break;
       case 'more': v.extraLife();break;
       case 'lives': v.setLives(survival.startLives);break;
-      case 'health': case 'life': field.spawn(id==='health'?'H':'1UP',a.x,a.y-54);break;
+      case 'health': case 'life': field.spawn(id==='health'?'H':'1UP',a.x,a.y-94);break;
       case 'tier': {
         const next=survival.tiers.find(t=>t.at>v.streak);
         if(next && v.active)while(v.streak<next.at)v.takedown();

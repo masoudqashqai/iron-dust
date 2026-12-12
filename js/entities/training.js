@@ -43,6 +43,9 @@ export class Training {
   set enabled(value) {
     if (value===this.on) return;
     this.on = value;
+    this.reset();
+  }
+  reset() {
     this.time = 0;
     this.bolts = [];
     this.previous = new WeakMap();
@@ -90,7 +93,8 @@ export class Training {
       // far side, hit a co-op partner or reapply after the timer expires.
       bolt.spent = true;
       const impact = { x:wall-bolt.speed*(time-bolt.born), y:bolt.y };
-      actor.vitals.damage({category:bolt.category,source:bolt,impact,direction:-1});
+      actor.vitals.damage({category:bolt.category,source:bolt,impact,direction:-1,
+        impactAge:Math.max(0,this.time-time)});
     }
     this.bolts = this.bolts.filter(b=>!b.spent && b.x>end);
     for (const {actor,box} of bodies) {

@@ -57,7 +57,8 @@ export async function loadArt() {
       }
     }
   }
-  const images = new Map(await Promise.all([...paths].map(async path => {
+  const images = new Map();
+  async function load(path) {
     const size = sheets.get(path);
     // Older five-row sheets silently draw transparent crouch frames. Tie both
     // sprite layers to the manifest and verify the actual decoded dimensions.
@@ -72,8 +73,15 @@ export async function loadArt() {
         throw new Error(`Incomplete sprite sheet: ${path}, expected ${size.join('×')}`);
       }
     }
-    return [path, image];
-  })));
+    images.set(path,image);
+  }
+  // Leave headroom for the font and menu when using the local development
+  // server. A burst of concurrent atlas requests can exhaust its listen queue.
+  const queue=paths.values();
+  async function worker() {
+    for (const path of queue) await load(path);
+  }
+  await Promise.all([worker(),worker(),worker()]);
   return { manifest, images };
 }
 

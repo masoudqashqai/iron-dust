@@ -1,9 +1,11 @@
 import {drawHero} from './art.js';
 import {flinch} from './hurt.js';
+import {survival} from './survival.js';
 
 // Seconds on the 1.15 s defeat clock. The first two beats use the hit
 // masters. Thereafter the body hinges independently of the face and grip.
 export const phases=[0,.09,.18,.26,.33,.39,.45,.52,.60,.69,.79,.92];
+export const poseDuration=1.15;
 const cache=new WeakMap();
 
 function cell() {
@@ -58,7 +60,28 @@ function base(p,art,id,left,i) {
   const legs=source(art,id,left?'left':'right',action,i<3?i:0);
   const mech=id==='id-01';
   const seam=(mech?[64,69,74,78,79]:[64,72,78,80,80])[Math.min(i,4)];
-  copy(p,legs,0,seam,148,106-seam);
+  if(!mech && (i===1 || i===2)) {
+    // Let the knee travel forward while the toes stay against the floor.
+    // The usual duck anticipates a kick and lifts the back sole too early.
+    copy(p,legs,55,seam,48,106-seam);
+    const [kx,ky]=i===1?[46,89]:[51,97];
+    const y=i===1?73:79;
+    for(let n=0;n<ky-y;n++) {
+      const t=n/(ky-y),x=Math.round(51+(kx-51)*t);
+      if(t<.5)stamp(p,x-5,y+n,'ksbmapbsddk');
+      else if(t<.76)stamp(p,x-4,y+n,'kdbmpsddk');
+      else stamp(p,x-3,y+n,'ksbdsdk');
+    }
+    for(let n=0;n<kx-31;n++) {
+      const t=n/(kx-31),h=Math.round(ky+t*(99-ky));
+      const row=t<.18?'ksmpsdk':t<.67?'kmmbddk':'kbddsk';
+      for(let j=0;j<row.length;j++)stamp(p,kx-n,h+j-3,row[j]);
+    }
+    stamp(p,kx-3,ky-3,'.ksbsk.','ksmbsdk','kdssddk','ksbmsdk','.kdbdk.','..kkk..');
+    stamp(p,25,95,'..kkkkk..','.kdbbbsk.','ksmsssdk.','kbdkddmk.','kdkkdpbk.',
+      '..kdpmk..','...kmbk..','...kbsk..','...kddk..','...kddsk.','...kkkkk.');
+    copy(p,legs,44,seam,12,8);
+  } else copy(p,legs,0,seam,148,106-seam);
   if(low && mech){
     // Fill the dark recess between the shin and the folded thigh.
     stamp(p,45,79,'kuuvvkkkkkkkkkk','kwvtwvvuwttwvuk','kwvwvuuuuuvwvuk','kuuuuukkkkkkkk');
@@ -81,7 +104,8 @@ const shutdown=[
   [53,86, .48, .51,60,82,0],
 ];
 function mech(p,art,left,i,weapon) {
-  const [x,y,angle,bow,gx,gy,pitch]=shutdown[i];
+  const [x,y,angle,bow,gx,hand,pitch]=shutdown[i];
+  const gy=Math.min(hand,106-weapon.size[1]+weapon.grip[1]);
   const idle=source(art,'id-01',left?'left':'right','idle',0);
   const shell=cell();
   copy(shell,idle,20,29,60,19);
@@ -112,6 +136,9 @@ function mech(p,art,left,i,weapon) {
   const bend=Math.atan2(gy-elbowY,gx-elbowX)-.46;
   // Hide the rear wrist behind the receiver before closing both fists.
   const fx=gx+30,fy=gy+Math.round(30*pitch);
+  stamp(p,elbowX-4,elbowY-5,'...kuvvuuk..','..kwttwvvuk.','.ktwwvuuuvuk',
+    'kwvvuukkkvuk','kvvuuuvwwuuk','kuuukuvvvuuk','.kuuvwwvuuk.','..kuuuvvuk..');
+  stamp(p,fx-21,fy-13,'kkkuuk..','uvwwvvk.','uuvvwwuk','kuuvvwtvk','.kuuvvwwuk','..kuuvvvuuk','...kuuuukkk');
   copy(p,arm,64,49,22,12,fx-80,fy-56);
   pivot(p,gx,gy,bend,50,57,()=>p.drawImage(forearm.canvas,0,0));
   equipment(p,art,weapon,gx,gy,pitch);
@@ -130,8 +157,8 @@ const collapse=[
   [51,84, .43, .49, 3,77,83,.52],
   [50,85, .72, .66,-1,79,90,.33],
   [50,86, .96, .85,-3,82,96,.18],
-  [50,86,1.05, .96, 2,84,98,.07],
-  [50,86,1.05, .98, 4,84,98,.07],
+  [50,86,1.15,1.02, 2,84,98,.07],
+  [50,86,1.18,1.07, 4,84,98,.07],
 ];
 
 function link(p,x,y,u,v,metal) {
@@ -173,7 +200,7 @@ function lotus(p,art,left,i,weapon) {
     const fall=Math.max(0,j-34);
     copy(hair,idle,29,j,end-29,1,Math.round(fall*tilt*.23),0);
   }
-  if(i>=2)stamp(hair,55,34,'bbbd','dgpg','gggg');
+  if(i>=2)stamp(hair,55,34,'bsgg','gddg','ggga');
   const at=(a,b)=>[Math.round(x+a*Math.cos(tilt)-b*Math.sin(tilt)),
     Math.round(y+a*Math.sin(tilt)+b*Math.cos(tilt))];
   const [neckX,neckY]=at(-2,-20);
@@ -198,9 +225,20 @@ function lotus(p,art,left,i,weapon) {
   pivot(p,x,y,tilt,55,62,()=>p.drawImage(torso.canvas,0,0));
   // The head dips before the shoulders. Loose locks settle afterwards.
   pivot(p,neckX,neckY,bow,53,42,()=>{
-    for(let j=29;j<65;j++)copy(p,hair.canvas,j,25,1,30,0,Math.round(lag*Math.max(0,48-j)/19));
+    for(let j=29;j<65;j++) {
+      const fall=Math.max(0,48-j)/19;
+      copy(p,hair.canvas,j,25,1,30,Math.round(Math.max(0,i-5)*2*fall*fall),Math.round(lag*fall));
+    }
   });
   fore(!left,true);
+  if(i>=6) {
+    const depth=[6,10,14,17][i-6];
+    // Wine-coloured side locks fall between the chin and shoulder socket.
+    const locks=['..jhhej','..jehrj','.jrejh.','.jerhh.','jrehhj.','jrehhj.','jhjhj..','jhjjh..',
+      '.jjhj..','.jhjj..','..jrhj.','..hejh.','..hjjh.','.hhjj..','.h.j...','h.h....','..h....'];
+    stamp(p,neckX-4,neckY-6,...locks.slice(0,depth));
+    stamp(p,neckX-13,neckY-6,...locks.slice(0,depth-2).map(s=>s.slice(1,5)));
+  }
   equipment(p,art,weapon,gx,gy,pitch);
   stamp(p,gx-3,gy-3,'.kkk...','kpmmsk.','kasbmmk','kpcdddk','kbmpmsk','.kddssk','..kkkk.');
   stamp(p,gloveX-2,gloveY-2,'.kmmsk','ksbsdk','kddsdk','kdsbdk','.kkk..');
@@ -215,10 +253,19 @@ function keyPose(art,id,side,weapon,i) {
   return p.canvas;
 }
 
+// Use the struck cel through the initial impulse, then join the knee bend.
+// Finish any airborne descent before committing weight to the folded leg.
+export function defeatTime(actor,age) {
+  if(!actor.grounded)return Math.min(.17,age);
+  const start=Math.max(.18,(actor.landedAt||0)*poseDuration/survival.deathDuration);
+  const join=actor.duckDepth>.6 ? .39 : .18;
+  return age<start ? age : join+(age-start)*(poseDuration-join)/Math.max(.001,poseDuration-start);
+}
+
 export function drawDefeat(ctx,art,id,x,y,facing,weapon,seconds) {
   const index=phases.findLastIndex(time=>time<=seconds);
   if(index<2) {
-    drawHero(ctx,art,id,x,y,'idle',0,-1,facing,0,0,weapon,flinch(id,index?.59:.3,facing));
+    drawHero(ctx,art,id,x,y,'idle',0,-1,facing,0,0,weapon,flinch(id,index ? .59 : .3,facing));
     return;
   }
   if(!cache.has(weapon))cache.set(weapon,new Map());

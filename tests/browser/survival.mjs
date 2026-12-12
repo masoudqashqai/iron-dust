@@ -243,6 +243,13 @@ async function supplies() {
   await room(true);
   await open();
   await dev('p2');
+  await dev('death');
+  await key('Numpad4');
+  await frame(12);
+  await dev('reset');
+  await frame(4);
+  await check(1,{rounds:0,phase:'active'});
+  await key('Numpad4',false);
   await dev('critical');
   await dev('health');
   await dev('life');

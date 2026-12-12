@@ -72,6 +72,7 @@ export class Fighter {
   }
   resetPose(support, action = null) {
     this.transition = null;
+    this.landedAt = 0;
     this.blockHeldFire = false;
     this.clearInput();
     this.vy = 0; this.y = support.y; this.time = 0; this.sinceShot = Infinity; this.cooldown = 0;
@@ -87,6 +88,7 @@ export class Fighter {
       // Settle on the next real surface, respecting a drop already in progress.
       this.vy = Math.max(0,this.vy);
       moveFighter(this,0,dt,this.hitbox(hero));
+      if (this.grounded) this.landedAt = this.vitals.elapsed + dt;
     }
     this.vitals.advance(dt);
     if (!this.vitals.ready) return;

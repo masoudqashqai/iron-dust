@@ -9,7 +9,7 @@ import { Training } from '../entities/training.js';
 import { paintTraining } from './training-art.js';
 import { chooseSpawn, survival } from '../engine/survival.js';
 import { testPanel, gameOver } from './survival-controls.js';
-import { drawDefeat } from '../engine/defeat.js';
+import { drawDefeat, defeatTime, poseDuration } from '../engine/defeat.js';
 import { flinch } from '../engine/hurt.js';
 import { liveEffects, collapseEffects, reward } from './survival-fx.js';
 
@@ -125,6 +125,7 @@ export function room(app, picks) {
   const cycle = (step = 1) => {
     if(players.some(a=>!a.vitals.active))return;
     dev.close();
+    training.reset();
     action = (action + step + actions.length) % actions.length;
     actors.forEach(actor => actor.setPreview(actions[action]));
     range.shots = []; range.hits = []; range.blasts = []; range.discharges = [];
@@ -234,9 +235,14 @@ export function room(app, picks) {
         }
         const weapon = actor.getWeapon(hero);
         if(!v.active) {
-          const age=(v.phase==='waiting'?1:v.elapsed/survival.deathDuration)*1.15;
-          drawDefeat(ctx,art,actor.id,x,y,actor.direction,weapon,age);
-          collapseEffects(ctx,actor,age);
+          const age=(v.phase==='waiting'?1:v.elapsed/survival.deathDuration)*poseDuration;
+          const pose=defeatTime(actor,age);
+          if (pose<.18) {
+            const {frame,footShift,action:cel=actor.state}=actor.sample(hero,effects);
+            drawHero(ctx,art,actor.id,x,y,cel,frame,-1,actor.direction,footShift,actor.aim,weapon,
+              flinch(actor.id,age<.09 ? .3 : .59,actor.direction));
+          } else drawDefeat(ctx,art,actor.id,x,y,actor.direction,weapon,pose);
+          collapseEffects(ctx,actor,pose,age);
           continue;
         }
         const { frame, flash, footShift, action:cel = actor.state } = actor.sample(hero,effects);
