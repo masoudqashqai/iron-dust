@@ -35,7 +35,8 @@ export class Keyboard {
       this.physical.add(event.code || event.key);
       if (!event.repeat) this.lastPress = [...this.physical].join(' + ');
       if (event.altKey || event.ctrlKey || event.metaKey) return;
-      this.held.add(event.code);
+      // A repeat after pause or focus loss must not restore a cleared action.
+      if (!event.repeat) this.held.add(event.code);
       if (onPress(event)) event.preventDefault();
     });
     window.addEventListener('keyup', event => {

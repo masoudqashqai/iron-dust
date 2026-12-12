@@ -1,18 +1,21 @@
+import { ground, oneWay } from '../engine/platforms.js';
+
+const lower = oneWay(220,407,522);
+const upper = oneWay(400,288,576);
+
 export const arena = {
-  width: 1152, height: 648, floor: 526,
+  width: 1152, height: 648, ground: ground(526),
+  get floor() { return this.ground.y; },
   dummyHP: 10, respawnTime: 1.8, damageDuration: .5,
-  platforms: [
-    { x: 216, y: 418, width: 202 },
-    { x: 479, y: 348, width: 208 },
-    { x: 748, y: 278, width: 218 },
-  ],
+  platforms: [lower, upper],
 };
 
 function targets() {
   const dummy = (x, y, travel = 0) => ({
     x, y, home:x, travel, phase:0, hp:arena.dummyHP, respawn:0, flash:0,
   });
-  return [dummy(102, arena.floor), dummy(875, arena.platforms[2].y), dummy(880, arena.floor, 154)];
+  return [dummy(102, arena.floor), dummy(875, upper.y), dummy(880, arena.floor, 154),
+    dummy(338, arena.floor), dummy(660, lower.y)];
 }
 
 // Clip the complete segment against each target. Fast shots can cross a

@@ -1,5 +1,5 @@
 {
-  "revision": 2,
+  "revision": 3,
   "resolution": [
     640,
     360
@@ -75,6 +75,16 @@
           "body": "assets/characters/id-01/right-body.png",
           "hands": "assets/characters/id-01/right-hands.png",
           "animations": {
+            "aimDown": {
+              "sheet": "assets/characters/id-01/deck.png",
+              "row": 0, "count": 3, "fps": 13, "aim": 2,
+              "grips": [[95,42],[95,44],[95,45]]
+            },
+            "aimDiagonal": {
+              "sheet": "assets/characters/id-01/deck.png",
+              "row": 2, "count": 3, "fps": 13, "aim": 1,
+              "grips": [[74,47],[75,48],[76,49]]
+            },
             "slide": {
               "sheet": "assets/characters/id-01/slide.png",
               "row": 0, "count": 6, "fps": 13.333333333333332,
@@ -259,6 +269,16 @@
           "body": "assets/characters/id-01/left-body.png",
           "hands": "assets/characters/id-01/left-hands.png",
           "animations": {
+            "aimDown": {
+              "sheet": "assets/characters/id-01/deck.png",
+              "row": 4, "count": 3, "fps": 13, "aim": 2,
+              "grips": [[52,42],[52,44],[52,45]]
+            },
+            "aimDiagonal": {
+              "sheet": "assets/characters/id-01/deck.png",
+              "row": 6, "count": 3, "fps": 13, "aim": 1,
+              "grips": [[73,47],[72,48],[71,49]]
+            },
             "slide": {
               "sheet": "assets/characters/id-01/slide.png",
               "row": 2, "count": 6, "fps": 13.333333333333332,
@@ -506,6 +526,16 @@
           "body": "assets/characters/black-lotus/right-body.png",
           "hands": "assets/characters/black-lotus/right-hands.png",
           "animations": {
+            "aimDown": {
+              "sheet": "assets/characters/black-lotus/deck.png",
+              "row": 0, "count": 3, "fps": 12, "aim": 2,
+              "grips": [[78,63],[78,65],[78,66]]
+            },
+            "aimDiagonal": {
+              "sheet": "assets/characters/black-lotus/deck.png",
+              "row": 2, "count": 3, "fps": 12, "aim": 1,
+              "grips": [[76,58],[77,59],[78,60]]
+            },
             "slide": {
               "sheet": "assets/characters/black-lotus/slide.png",
               "row": 0, "count": 6, "fps": 15,
@@ -659,6 +689,16 @@
           "body": "assets/characters/black-lotus/left-body.png",
           "hands": "assets/characters/black-lotus/left-hands.png",
           "animations": {
+            "aimDown": {
+              "sheet": "assets/characters/black-lotus/deck.png",
+              "row": 4, "count": 3, "fps": 12, "aim": 2,
+              "grips": [[69,63],[69,65],[69,66]]
+            },
+            "aimDiagonal": {
+              "sheet": "assets/characters/black-lotus/deck.png",
+              "row": 6, "count": 3, "fps": 12, "aim": 1,
+              "grips": [[71,58],[70,59],[69,60]]
+            },
             "slide": {
               "sheet": "assets/characters/black-lotus/slide.png",
               "row": 2, "count": 6, "fps": 15,

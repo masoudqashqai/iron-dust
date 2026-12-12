@@ -66,7 +66,7 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   const sign = facing === 'left' ? -1 : 1;
   const [hx, hy] = anim.grips[frame];
   const left = Math.round(x) - ax, top = Math.round(y) - ay;
-  const posed = aim ? aimLayers(art,id,action,frame,facing,aim) : null;
+  const posed = aim && !anim.aim ? aimLayers(art,id,action,frame,facing,aim) : null;
   const sx = posed ? 0 : frame * fw, sy = posed ? 0 : anim.row * fh;
   const body = posed?.body || images.get(anim.sheet || dir.body);
   const hands = posed?.hands || images.get(anim.sheet || dir.hands);
@@ -81,7 +81,8 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
     for (let row=shin; row<boot; row++) strip(row,1,Math.round(footShift*(row-shin)/(boot-shin)));
     strip(boot,fh-boot,Math.round(footShift));
   }
-  const pose = weaponPose(id,aim);
+  // Authored aiming cells already contain the articulated arms at their final grips.
+  const pose = anim.aim ? { x:0, y:0, angle:anim.aim*Math.PI/4 } : weaponPose(id,aim);
   const gx = left + hx + sign*pose.x + (sign < 0 ? 1 : 0), gy = top + hy + pose.y;
   const bx = weapon.muzzle[0]-weapon.grip[0], by = weapon.muzzle[1]-weapon.grip[1];
   ctx.save();
@@ -90,7 +91,7 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   ctx.rotate(pose.angle);
   ctx.drawImage(images.get(weapon.path), -weapon.grip[0], -weapon.grip[1]);
   ctx.restore();
-  ctx.drawImage(hands,sx,anim.sheet ? sy+fh : sy,fw,fh,left,top,fw,fh);
+  ctx.drawImage(hands,sx,anim.sheet && !posed ? sy+fh : sy,fw,fh,left,top,fw,fh);
   const c = Math.cos(pose.angle), s = Math.sin(pose.angle);
   const muzzle = { x:gx+sign*(bx*c-by*s), y:gy+bx*s+by*c, dx:sign*c, dy:s };
   if (flash >= 0) {

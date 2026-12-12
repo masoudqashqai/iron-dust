@@ -16,7 +16,7 @@ function controlsPanel(app, stage, resume) {
     <table class="mapping"><thead><tr><th>Action</th>${players.map(p=>`<th>${p}</th>`).join('')}</tr></thead>
     <tbody>${Object.entries(names).map(([action,name]) => `<tr><td>${name}</td>${players.map((p,i) =>
       `<td><button class="binding" data-player="${i}" data-action="${action}" aria-label="${p} ${name}"></button></td>`).join('')}</tr>`).join('')}</tbody></table>
-    <p>Hold Duck and press Jump on the ground to slide. Press F8 to inspect keys.</p>
+    <p>Duck + Jump slides on ground or drops through a deck. Duck + Fire aims below a deck. F8 shows keys.</p>
     <p role="status"></p>
     <div><button class="control defaults">Defaults</button> <button class="control laptop">Laptop · No numpad</button>
       <button class="control resume">Resume</button></div></div>`);
@@ -88,7 +88,7 @@ export function room(app, picks) {
   };
   const arrange = () => {
     const roster = compared && picks.length === 1 ? [...picks, other(picks[0])] : picks;
-    actors = roster.map((id,i) => new Fighter(id,i < picks.length ? i : null,roster.length === 1 ? 451 : [448,581][i],arena.floor));
+    actors = roster.map((id,i) => new Fighter(id,i < picks.length ? i : null,roster.length === 1 ? 451 : [448,581][i],arena));
     actors.forEach(actor => actor.setPreview(actions[action]));
     range = new Range();
     stats.replaceChildren();
@@ -126,7 +126,7 @@ export function room(app, picks) {
       [[map.up,map.left,map.down,map.right].map(keyName),picks.length===1 ? 'Move / aim' : 'P'+(i+1)],
       [[map.fire,map.jump].map(keyName),'Fire / jump'],
     ]);
-    if (picks.length===1) hints.push([[solo.down,solo.jump].map(keyName),'Slide'],[['Esc'],'Pause']);
+    if (picks.length===1) hints.push([[solo.down,solo.jump].map(keyName),'Slide / drop'],[['Esc'],'Pause']);
     app.hints(hints);
   };
   const resume = () => {
@@ -171,9 +171,8 @@ export function room(app, picks) {
         if (e.code === map.jump || e.code === map.alternate) {
           if (!e.repeat && !actor.preview) {
             const duck = app.input.down(actor.player,'down');
-            const status = !actor.grounded ? 'air' : duck && actor.slideCooldown ? 'cooldown' : 'ground';
-            actor.lastJump = 'P'+(actor.player+1)+(duck ? ' slide · ' : ' jump · ')+status;
-            actor.jump(duck);
+            const surface = actor.support?.kind || 'air';
+            actor.lastJump = 'P'+(actor.player+1)+' '+actor.jump(duck)+' · '+surface;
           }
           return true;
         }
