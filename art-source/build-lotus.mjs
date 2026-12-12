@@ -16,7 +16,7 @@ function paint(id,left,pose,kick) {
   const [col,row]=armCell(id,left,pose,kick);
   const {poses,support}=holds[id];
   const [gx,gy,ex,ey,bx,by]=poses[pose];
-  const aim=[-2,-1,0,1,2,2,0,1,2][pose], theta=aim*Math.PI/4;
+  const aim=[-2,-1,0,1,2,0,1][pose], theta=aim*Math.PI/4;
   const c=Math.cos(theta),s=Math.sin(theta);
   const onGun=(u,v)=>[gx+Math.round((u-kick)*c-v*s),gy+Math.round((u-kick)*s+v*c)];
   const wrist=onGun(0,0),glove=onGun(...support);

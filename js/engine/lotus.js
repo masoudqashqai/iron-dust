@@ -17,11 +17,11 @@ function base(art,dir,action,frame,left) {
   p.drawImage(art.images.get(clip.sheet||dir.body),frame*w,clip.row*h,w,h,0,0,w,h);
   if(left){p.translate(w,0);p.scale(-1,1)}
   const [gx,gy]=clip.grips[frame];
-  const rise=action==='aimRise', low=rise||action==='aimDown'||action==='aimReturn';
+  const low=action==='aimReturn';
   const diagonal=action==='aimDiagonal';
   const lift=frame===0?-1:0;
   const x=low?50:diagonal?53:left?w-1-gx-34:gx-29;
-  const y=low?51+lift+(rise?6:0):diagonal?44+lift:gy+(left?2:-1);
+  const y=low?51+lift:diagonal?44+lift:gy+(left?2:-1);
   p.translate(x,y);
   if(low||diagonal) {
     p.clearRect(12,-2,25,15);
@@ -31,7 +31,7 @@ function base(art,dir,action,frame,left) {
     } else {
       // The old descending forearm ends on a diagonal above the front thigh.
       for(let j=13;j<=26;j++) {
-        const edge=Math.max(11,j-5)+(rise?3:0);
+        const edge=Math.max(11,j-5);
         p.clearRect(edge,j,34-edge,1);
       }
     }
@@ -63,9 +63,8 @@ export function twoHanded(art,dir,action,frame,facing,aim,weapon,kick) {
   const low=['crouch','crouchFire','slide'].includes(action);
   const air=action==='jump'||action==='fall';
   let pose=aim+2;
-  if(low)pose=6;
-  if(air && aim>0)pose=aim===2?5:7;
-  if(action==='aimRise')pose=8;
+  if(low)pose=5;
+  if(air && aim>0)pose=aim===2?4:6;
   const [u,v]=holds[weapon.id].poses[pose];
   const [col,row]=armCell(weapon.id,left,pose,kick);
   const {cell,origin:[ox,oy],path}=armAtlas;

@@ -1,5 +1,5 @@
 import {twoHanded} from './lotus.js';
-import {armAtlas,holds} from '../data/lotus-poses.js';
+import {armAtlas,holds,centered,centeredPose} from '../data/lotus-poses.js';
 import { aimLayers, weaponPose } from './aim.js';
 import { categories, weaponFor } from '../data/weapons.js';
 
@@ -14,6 +14,8 @@ export async function loadArt() {
     'assets/effects/blasts.png','assets/pickups/tokens.png']);
   const sheets = new Map([['assets/effects/ordnance.png',[48,16*13]],
     ['assets/effects/blasts.png',[112*15,112]]]);
+  paths.add(centered.path);
+  sheets.set(centered.path,[manifest.frameSize[0]*4,manifest.frameSize[1]*16]);
   paths.add(armAtlas.path);
   sheets.set(armAtlas.path,[armAtlas.cell*armAtlas.columns,
     armAtlas.cell*armAtlas.phases*4*Object.keys(holds).length]);
@@ -80,15 +82,17 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   const { facings } = manifest.heroes[id];
   const dir = facings[facing];
   const clip = id==='id-01' && weapon.category!=='D' && (action==='aimDown' || action==='aimRise') ? action+'Wide' : action;
-  const anim = dir.animations[clip];
+  const center = id==='black-lotus' && (action==='aimDown'||action==='aimRise');
+  if (center && action==='aimRise') frame=3;
+  const anim = center ? centeredPose(weapon,facing,frame) : dir.animations[clip];
   const [fw, fh] = manifest.frameSize;
   const [ax, ay] = dir.footAnchor || manifest.footAnchor;
   const sign = facing === 'left' ? -1 : 1;
   const left = Math.round(x) - ax, top = Math.round(y) - ay;
   const kick = flash === 0 ? weapon.kick : flash === 1 ? Math.floor(weapon.kick/2) : 0;
-  const posed = holds[weapon.id] ? twoHanded(art,dir,action,frame,facing,anim.aim||aim,weapon,kick)
+  const posed = !center && holds[weapon.id] ? twoHanded(art,dir,action,frame,facing,anim.aim||aim,weapon,kick)
     : aim && !anim.aim ? aimLayers(art,id,action,frame,facing,aim,flash,weapon) : null;
-  const [hx, hy] = posed?.grip || anim.grips[frame];
+  const [hx, hy] = posed?.grip || anim.grip || anim.grips[frame];
   const sx = posed ? 0 : frame * fw, sy = posed ? 0 : anim.row * fh;
   const body = posed?.body || images.get(anim.sheet || dir.body);
   const hands = posed?.hands || images.get(anim.sheet || dir.hands);
@@ -111,7 +115,7 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   // local displacement for the shot origin and the flash in every direction.
   const ox = -weapon.grip[0]-kick, oy = -weapon.grip[1];
   const bx = weapon.muzzle[0]+ox, by = weapon.muzzle[1]+oy;
-  // ID braces the vertical grip against his chest. Mirror across the barrel
+  // ID and left-facing centered BL use an inward grip. Mirror across the barrel
   // in local space, including its lateral muzzle offset, without changing aim.
   const across = anim.inboard ? -1 : 1;
   ctx.save();
