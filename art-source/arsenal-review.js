@@ -137,15 +137,51 @@ export async function lineup() {
       if(level===2)sample(p,art,weaponFor(hero,key,level),poses[5],face,x,597+i*119,163,114,1);
     }
   }
-  label(p,95,585,'LEVEL 2    /    FRONT VIEW BY ENTRY DIRECTION',gold,17);
+  label(p,95,585,'LEVEL 2    /    THREE-QUARTER TURN BY ENTRY DIRECTION',gold,17);
   label(p,22,661,'L2  →',ice);
   label(p,22,780,'L2  ←',ice);
   return p.canvas;
 }
 
+// One world pixel per pixel on the small row. Enlarge finished game frames
+// by an integer factor, using the same contact line and foot anchor in each cell.
+export async function identity(prior){
+  const current={art:await loadArt(),drawHero,weaponFor};
+  const p=sheet(1712,960,'BLACK LOTUS   /   CHARACTER CONTINUITY','MAGNUM    /    LEVEL 1');
+  const cells=[
+    ['STANDING','idle',0,current],['HORIZONTAL','fire',1,current],
+    ['RUN','run',0,current],['2.5.2   /   PREVIOUS','aimDown',2,prior],
+    ['2.5.3   /   PROPOSED','aimDown',2,current],
+  ];
+  for(const [i,face] of ['right','left'].entries()){
+    const top=55+i*450;
+    tile(p,16,top,1680,26);
+    label(p,26,top+18,face==='right'?'RIGHT ENTRY   →':'LEFT ENTRY   ←',ice);
+    label(p,1422,top+18,'NATIVE   1×     /     DETAIL   3×',paper);
+    for(const [j,[name,action,frame,view]] of cells.entries()){
+      const x=16+j*336;
+      const w=view.weaponFor(view.art.manifest.heroes['black-lotus'],'D');
+      label(p,x+10,top+50,name,j===4?ice:j===3?paper:gold,19);
+      const c=board(112,95),axis=i?72:40;
+      c.fillStyle='#414e60';c.fillRect(0,0,112,95);
+      c.fillStyle='#a5b3b7';c.fillRect(0,88,112,1);
+      c.fillStyle='#1a2532';c.fillRect(0,89,112,6);
+      c.fillStyle='#85bbc7';c.fillRect(axis,89,1,4);
+      view.drawHero(c,view.art,w.character,axis,88,action,frame,action==='fire'?1:-1,face,0,action==='aimDown'?2:0,w);
+      tile(p,x,top+58,336,95,true);
+      p.fillStyle='#414e60';p.fillRect(x,top+58,336,88);
+      p.fillStyle='#a5b3b7';p.fillRect(x,top+146,336,1);
+      p.fillStyle=steel;p.fillRect(x,top+147,336,6);
+      p.drawImage(c.canvas,x+2*axis,top+58);
+      p.drawImage(c.canvas,x,top+156,336,285);
+    }
+  }
+  return p.canvas;
+}
+
 export async function frontPoses() {
   const art=await loadArt(), hero=art.manifest.heroes['black-lotus'];
-  const p=sheet(1244,1240,'BLACK LOTUS    /    FRONT VIEW','2.5.2    /    1× + 5×');
+  const p=sheet(1244,1240,'BLACK LOTUS    /    DECK AIM','2.5.3    /    1× + 5×');
   for(const [j,key] of categories.entries()){
     const x=16+j*304;
     tile(p,x,58,300,30);
@@ -165,14 +201,14 @@ export async function frontPoses() {
 
 export async function compareGrips(old,down,front=false) {
   const current={art:await loadArt(),drawHero,weaponFor};
-  const p=sheet(1376,1352,front?'BLACK LOTUS   /   FRONT VIEW':down?'DECK   /   VERTICAL':'BLACK LOTUS   /   GRIPS','LEVEL 1    /    3×');
+  const p=sheet(1376,1352,front?'BLACK LOTUS   /   DECK AIM':down?'DECK   /   VERTICAL':'BLACK LOTUS   /   GRIPS','LEVEL 1    /    3×');
   for(const [i,key] of categories.entries()) {
     const y=88+313*i, hero=current.art.manifest.heroes['black-lotus'];
     tile(p,16,y,1344,27);
     label(p,24,y+20,key+'   /   '+weaponFor(hero,key).name.toUpperCase()+(!front&&key==='E'?'     ·     PREVIOUS E SLOT AT LEFT OF EACH PAIR':''),gold,18);
     for(const [j,face] of ['right','left'].entries())for(const [k,view] of [old,current].entries()){
       const x=16+(j*2+k)*337;
-      if(!i)label(p,x+8,73,face.toUpperCase()+'     /     '+(k?(down?'2.5.2   AFTER':'2.5.1   AFTER'):(front?'2.5.1   BEFORE':'2.5   BEFORE')),k?ice:paper);
+      if(!i)label(p,x+8,73,face.toUpperCase()+'     /     '+(k?(down?'2.5.3   AFTER':'2.5.1   AFTER'):(front?'2.5.2   BEFORE':'2.5   BEFORE')),k?ice:paper);
       const gun=view.weaponFor(view.art.manifest.heroes[hero.id],key);
       sample(p,view.art,gun,down?poses[5]:poses[0],face,x,y+29,111,93,3,-1,view.drawHero);
     }

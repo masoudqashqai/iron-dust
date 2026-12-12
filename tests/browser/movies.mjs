@@ -87,11 +87,11 @@ function recorder(crop,stride,grid=false){
 const D='ArrowDown',L='ArrowLeft',R='ArrowRight',F='KeyW',G='Numpad4',H='KeyH',J='KeyJ',U='ArrowUp',B='Numpad5';
 await boot()
 try{
-const names=['recoil','transition','crossfire','rail-run','rail-drop','center','experimental','run','slide','pickup','sawed'];
+const names=['continuity','recoil','transition','crossfire','rail-run','rail-drop','center','experimental','run','slide','pickup','sawed'];
 for(const name of process.argv.length>2?process.argv.slice(2):names){
  assert.ok(names.includes(name));
  const coop=['crossfire','experimental','slide'].includes(name);
- const bl=['recoil','transition','pickup','rail-run','rail-drop','center','sawed'].includes(name);
+ const bl=['continuity','recoil','transition','pickup','rail-run','rail-drop','center','sawed'].includes(name);
  await room(coop,bl)
  async function equip(p,c,l){
   await ev(`(()=>{const pick=t=>document.querySelector('.test-kit [data-player="${p}"][data-'+t+']').click();pick('category="${c}"');pick('level="${l}"')})()`)
@@ -175,6 +175,26 @@ for(const name of process.argv.length>2?process.argv.slice(2):names){
      await keys([D,F],false);
    }
    await ev('('+recorder+')([0,0,560,201,2],1,true);record(162,[0,3,7,10,31,42,76,80,85,96,112,140])');
+ }
+ if(name==='continuity'){
+   await top()
+   await wait(35,[R])
+   await rec([487,163,305,278,2],1)
+   await act(15,[],[10])
+   await act(22,[R],[16])
+   await act(45,[D,F],[0,9,38])
+   await act(19,[],[1,8])
+   await act(18,[F],[9])
+   await act(30,[D,F],[7])
+   await act(18,[D,F,L],[5])
+   await act(23,[D,F],[12])
+   await act(19,[L,F],[6])
+   await act(16,[],[])
+   await act(21,[D,F],[5])
+   await act(11,[D,F],[],'KeyE')
+   await act(17,[D,F,R],[6])
+   await act(24,[D,F],[])
+   await act(17,[],[])
  }
  if(name==='transition'){
    await top()

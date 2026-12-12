@@ -19,44 +19,48 @@ a { color:#8ee4f1 }
 button:hover,select:hover,a:hover { border-color:#ffac50 }
 button[aria-pressed=true] { color:#111a26; background:#ffb666; border-color:#ffb666 }
 [hidden] { display:none }
-#viewer { overflow:auto; background:#101923; border:1px solid #2e3a48; max-height:76vh; scrollbar-color:#678090 #17202e }
+#viewer { overflow:auto; background:#101923; border:1px solid #2e3a48; max-height:max(40vh,100vh - 224px); scrollbar-color:#678090 #17202e }
 img { display:block; margin:auto; image-rendering:pixelated }
-img.fit { max-width:100%; max-height:74vh; image-rendering:auto }
+img.fit { max-width:100%; max-height:max(40vh,100vh - 230px); image-rendering:auto }
 #caption { color:#bad1df; line-height:1.5; max-width:75ch }
 </style>
 <main>
-<header><h1>Iron Dust &nbsp; <span>Arsenal</span> &nbsp; / &nbsp; 2.5.2</h1><a href="../">Play locally ↗</a></header>
+<header><h1>Iron Dust &nbsp; <span>Arsenal</span> &nbsp; / &nbsp; 2.5.3</h1><a href="../">Play locally ↗</a></header>
 <nav aria-label="Review material">
 <select id="material" aria-label="Choose a sheet or animation">
-  <optgroup label="Front view · Phase 2.5.2">
-    <option value="front">01 · Four weapons at 1× and 5×</option>
-    <option value="revision">02 · Before and after the stance revision</option>
-    <option value="recoil">03 · Synchronized recoil at both levels</option>
-    <option value="transition">04 · Entry, release and changes of aim</option>
+  <optgroup label="Black Lotus · Phase 2.5.3">
+    <option value="identity">01 · Character continuity</option>
+    <option value="revision">02 · Previous and proposed poses</option>
+    <option value="front">03 · Four weapons at 1× and 5×</option>
+    <option value="continuity">04 · Magnum in motion</option>
+    <option value="transition">05 · Crouch, release and changes of aim</option>
+    <option value="recoil">06 · Synchronized recoil at both levels</option>
+    <option value="sandbox">07 · Native sandbox with idle reference</option>
+    <option value="live">08 · Unmodified gameplay capture</option>
   </optgroup>
   <optgroup label="Combat footage">
-    <option value="center">05 · BL firing straight down</option>
-    <option value="rail-run">06 · Crimson Rail in motion</option>
-    <option value="rail-drop">07 · Rail platform drop</option>
-    <option value="experimental">08 · Experimental co-op</option>
-    <option value="run">09 · Heavy Shotgun</option>
-    <option value="sawed">10 · Sawed-off Shotgun</option>
-    <option value="crossfire">11 · Deck crossfire</option>
-    <option value="pickup">12 · SMG pickup and upgrade</option>
-    <option value="slide">13 · Run and slide</option>
+    <option value="center">09 · BL firing straight down</option>
+    <option value="rail-run">10 · Crimson Rail in motion</option>
+    <option value="rail-drop">11 · Rail platform drop</option>
+    <option value="experimental">12 · Experimental co-op</option>
+    <option value="run">13 · Heavy Shotgun</option>
+    <option value="sawed">14 · Sawed-off Shotgun</option>
+    <option value="crossfire">15 · Deck crossfire</option>
+    <option value="pickup">16 · SMG pickup and upgrade</option>
+    <option value="slide">17 · Run and slide</option>
   </optgroup>
   <optgroup label="Comparison sheets">
-    <option value="downward">14 · Straight down, before and after</option>
-    <option value="lineup">15 · BL at gameplay scale</option>
-    <option value="grips">16 · BL grip details</option>
-    <option value="rail">17 · Crimson Rail L1 and L2</option>
-    <option value="shotguns">18 · Shotgun effects, before and after</option>
-    <option value="range">19 · Shotgun ranges</option>
-    <option value="native">20 · Master lineup at 1×</option>
-    <option value="masters">21 · Master lineup at 6×</option>
-    <option value="holding">22 · Character grips at 3×</option>
-    <option value="id">23 · ID-01 aiming</option>
-    <option value="bl">24 · Black Lotus aiming</option>
+    <option value="downward">18 · Straight down, before and after</option>
+    <option value="lineup">19 · BL at gameplay scale</option>
+    <option value="grips">20 · BL grip details</option>
+    <option value="rail">21 · Crimson Rail L1 and L2</option>
+    <option value="shotguns">22 · Shotgun effects, before and after</option>
+    <option value="range">23 · Shotgun ranges</option>
+    <option value="native">24 · Master lineup at 1×</option>
+    <option value="masters">25 · Master lineup at 6×</option>
+    <option value="holding">26 · Character grips at 3×</option>
+    <option value="id">27 · ID-01 aiming</option>
+    <option value="bl">28 · Black Lotus aiming</option>
   </optgroup>
 </select>
 <div class="group" id="aim" hidden>
@@ -72,8 +76,12 @@ img.fit { max-width:100%; max-height:74vh; image-rendering:auto }
 </main>
 <script>
 const captions={
-  front:'BL at native scale and 5×, at both levels for each pickup. Her mechanical right arm stays on the viewer’s left.',
-  revision:'Compare the Phase 2.5.1 semi-crouch with the upright Phase 2.5.2 stance. Left and right label the direction before entering the pose.',
+  identity:'Compare the same Magnum loadout across standing, firing, running and the two deck poses. Select 1× for native pixels above each 3× detail.',
+  revision:'The Phase 2.5.2 front view and the proposed three-quarter turn. Each pair starts from the same travel direction.',
+  front:'Right entry at both levels for each pickup. The shoulder, elbows, fingers and support hand adapt to each weapon.',
+  continuity:'Magnum L1 in the sandbox. Watch BL enter from a run, release, fire horizontally and vertically, turn, run left and drop through the deck.',
+  sandbox:'Native 1152 × 648 canvas. The idle BL on the left is a comparison overlay added to this capture only. P1 is the live deck pose.',
+  live:'Full game view with the original camera framing. BL fires the L1 Magnum toward the target below her.',
   recoil:'Four synchronized gameplay recordings. All start at L1 and change to L2. Watch the hands, boots, muzzle flashes and flight through the deck.',
   transition:'Crimson Rail L2. BL rises from a crouch, fires down, turns left, changes between diagonal and vertical aim and releases Fire.',
 
@@ -125,7 +133,7 @@ function render(){
 frame.onload=resize;
 function fromLink(){
   const key=location.hash.slice(1);
-  choice.value=[...choice.options].some(o=>o.value===key)?key:'front';
+  choice.value=[...choice.options].some(o=>o.value===key)?key:'identity';
   settings.zoom='fit';
   render();
 }

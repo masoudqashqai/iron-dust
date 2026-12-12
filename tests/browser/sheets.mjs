@@ -31,7 +31,7 @@ try {
       weaponFor:(await import('${weapons}')).weaponFor,paintCombat:(await import('${combat}')).paintCombat};
   })()`);
   await ev(loadPrevious);
-  const boards={front:'frontPoses()',revision:'compareGrips(prior,true,true)',native:'master(1)',masters:'master(6)',holding:'handling()',lineup:'lineup()',
+  const boards={identity:'identity(prior)',front:'frontPoses()',revision:'compareGrips(prior,true,true)',native:'master(1)',masters:'master(6)',holding:'handling()',lineup:'lineup()',
     downward:'compareGrips(old,true)',grips:'compareGrips(old,false)',rail:'rail()',
     shotguns:'shotguns(old)',range:'reach(old)'};
   for(const [key,id] of [['id','id-01'],['bl','black-lotus']])for(const face of ['left','right'])for(const level of [1,2]){
