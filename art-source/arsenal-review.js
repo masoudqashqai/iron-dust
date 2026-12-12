@@ -151,7 +151,7 @@ export async function identity(prior){
   const cells=[
     ['STANDING','idle',0,current],['HORIZONTAL','fire',1,current],
     ['RUN','run',0,current],['2.5.2   /   PREVIOUS','aimDown',2,prior],
-    ['2.5.3   /   PROPOSED','aimDown',2,current],
+    ['2.5.4   /   PROPOSED','aimDown',2,current],
   ];
   for(const [i,face] of ['right','left'].entries()){
     const top=55+i*450;
@@ -179,9 +179,41 @@ export async function identity(prior){
   return p.canvas;
 }
 
+// Compare the same Magnum frames in both directions. The enlarged detail is
+// a nearest-neighbour crop from the adjacent native render, including its hair.
+export function faces(art,previous) {
+  const hero=art.manifest.heroes['black-lotus'],gun=weaponFor(hero,'D',1);
+  const p=sheet(1200,690,'BLACK LOTUS   /   FACIAL STUDY','CUSTOM .44 MAGNUM    /    LEVEL 1');
+  const views=[
+    ['HORIZONTAL   /   REFERENCE',art,'fire',1,gold],
+    ['DOWN   /   2.5.3',previous,'aimDown',2,paper],
+    ['DOWN   /   2.5.4',art,'aimDown',2,ice],
+  ];
+  for(const [i,side] of ['right','left'].entries()){
+    const y=54+i*315;
+    tile(p,16,y,1168,28);
+    label(p,28,y+19,i?'LEFT ENTRY   ←':'RIGHT ENTRY   →',ice);
+    label(p,927,y+19,'NATIVE   1×     /     FACE   8×');
+    for(const [j,[title,view,action,frame,color]] of views.entries()){
+      const x=16+j*392;
+      label(p,x+10,y+53,title,color,21);
+      const c=board(112,106),axis=i?69:43;
+      c.clearRect(0,0,112,106);
+      drawHero(c,view,hero.id,axis,94,action,frame,-1,side,0,j?2:0,gun);
+      tile(p,x,y+62,112,244,true);
+      p.fillStyle='#334153';p.fillRect(x+112,y+62,272,244);
+      p.drawImage(c.canvas,x,y+126);
+      label(p,x+48,y+112,'1×');
+      p.fillStyle='#a5b3b7';p.fillRect(x+8,y+220,95,1);
+      p.drawImage(c.canvas,axis-(i?9:24),12,34,28,x+112,y+72,272,224);
+    }
+  }
+  return p.canvas;
+}
+
 export async function frontPoses() {
   const art=await loadArt(), hero=art.manifest.heroes['black-lotus'];
-  const p=sheet(1244,1240,'BLACK LOTUS    /    DECK AIM','2.5.3    /    1× + 5×');
+  const p=sheet(1244,1240,'BLACK LOTUS    /    DECK AIM','2.5.4    /    1× + 5×');
   for(const [j,key] of categories.entries()){
     const x=16+j*304;
     tile(p,x,58,300,30);
@@ -208,7 +240,7 @@ export async function compareGrips(old,down,front=false) {
     label(p,24,y+20,key+'   /   '+weaponFor(hero,key).name.toUpperCase()+(!front&&key==='E'?'     ·     PREVIOUS E SLOT AT LEFT OF EACH PAIR':''),gold,18);
     for(const [j,face] of ['right','left'].entries())for(const [k,view] of [old,current].entries()){
       const x=16+(j*2+k)*337;
-      if(!i)label(p,x+8,73,face.toUpperCase()+'     /     '+(k?(down?'2.5.3   AFTER':'2.5.1   AFTER'):(front?'2.5.2   BEFORE':'2.5   BEFORE')),k?ice:paper);
+      if(!i)label(p,x+8,73,face.toUpperCase()+'     /     '+(k?(down?'2.5.4   AFTER':'2.5.1   AFTER'):(front?'2.5.2   BEFORE':'2.5   BEFORE')),k?ice:paper);
       const gun=view.weaponFor(view.art.manifest.heroes[hero.id],key);
       sample(p,view.art,gun,down?poses[5]:poses[0],face,x,y+29,111,93,3,-1,view.drawHero);
     }

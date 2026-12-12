@@ -25,12 +25,13 @@ img.fit { max-width:100%; max-height:max(40vh,100vh - 230px); image-rendering:au
 #caption { color:#bad1df; line-height:1.5; max-width:75ch }
 </style>
 <main>
-<header><h1>Iron Dust &nbsp; <span>Arsenal</span> &nbsp; / &nbsp; 2.5.3</h1><a href="../">Play locally ↗</a></header>
+<header><h1>Iron Dust &nbsp; <span>Arsenal</span> &nbsp; / &nbsp; 2.5.4</h1><a href="../">Play locally ↗</a></header>
 <nav aria-label="Review material">
 <select id="material" aria-label="Choose a sheet or animation">
-  <optgroup label="Black Lotus · Phase 2.5.3">
+  <optgroup label="Black Lotus · Phase 2.5.4">
+    <option value="face">Face · Reference, before and after</option>
     <option value="identity">01 · Character continuity</option>
-    <option value="revision">02 · Previous and proposed poses</option>
+    <option value="revision">02 · Front and three-quarter poses</option>
     <option value="front">03 · Four weapons at 1× and 5×</option>
     <option value="continuity">04 · Magnum in motion</option>
     <option value="transition">05 · Crouch, release and changes of aim</option>
@@ -76,8 +77,9 @@ img.fit { max-width:100%; max-height:max(40vh,100vh - 230px); image-rendering:au
 </main>
 <script>
 const captions={
+  face:'The horizontal firing reference, the 2.5.3 face and the 2.5.4 revision. Select 1× to see each full sprite at native scale beside its 8× detail.',
   identity:'Compare the same Magnum loadout across standing, firing, running and the two deck poses. Select 1× for native pixels above each 3× detail.',
-  revision:'The Phase 2.5.2 front view and the proposed three-quarter turn. Each pair starts from the same travel direction.',
+  revision:'The Phase 2.5.2 front view and the approved three-quarter pose with the 2.5.4 face. Each pair starts from the same travel direction.',
   front:'Right entry at both levels for each pickup. The shoulder, elbows, fingers and support hand adapt to each weapon.',
   continuity:'Magnum L1 in the sandbox. Watch BL enter from a run, release, fire horizontally and vertically, turn, run left and drop through the deck.',
   sandbox:'Native 1152 × 648 canvas. The idle BL on the left is a comparison overlay added to this capture only. P1 is the live deck pose.',
@@ -133,7 +135,7 @@ function render(){
 frame.onload=resize;
 function fromLink(){
   const key=location.hash.slice(1);
-  choice.value=[...choice.options].some(o=>o.value===key)?key:'identity';
+  choice.value=[...choice.options].some(o=>o.value===key)?key:'face';
   settings.zoom='fit';
   render();
 }

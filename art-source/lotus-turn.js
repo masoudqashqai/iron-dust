@@ -8,6 +8,7 @@ const palette={
   '6':'957b7f','7':'c697a6','8':'e2d5d0','9':'fffdff',
   h:'210018',j:'410423',k:'6c0a2d',l:'91233a',m:'ca4a45',n:'e06851',
   a:'732937',b:'ba6868',c:'ed9a93',d:'f7af94',e:'ffd8bf',f:'fef6c8',
+  X:'201517',T:'4f2335', // Cheek edge and temple shadow from the firing cel.
   v:'402d30',w:'564346',x:'8e8f88',y:'b4b1aa',z:'f9c1bb',r:'a4081f',s:'ca2d34',
 };
 function stamp(p,x,y,...art){
@@ -32,6 +33,22 @@ export function stance(p,idle){
   copy(p,idle,28,78,53,28);
 }
 
+// Local to the foot anchor. Idle and horizontal fire share the same face.
+// Keep the forehead one row lower and drop the short brow and lid one more
+// row. A light cheek breaks the shadow below the eye. Tuck the chin inward.
+export function paintFace(p,idle){
+  copy(p,idle,56,32,4,2,0,1);
+  copy(p,idle,55,34,5,2,0,2);
+  stamp(p,-2,35,
+    '..nbcdd',
+    'bn',
+    'nde',
+    'dcddddX',
+    'addcnnT',
+    'aadenr');
+  copy(p,idle,56,40,3,1,-1,1);
+}
+
 function head(p,idle,sway){
   const dx=-1;
   // Keep the entire swept crown, negative spaces between the locks and the
@@ -43,16 +60,17 @@ function head(p,idle,sway){
   stamp(p,dx-11,41,'jjhhhhh','jhhhhhh','hjjhhhh','hjhhhhh','hhhhhh','hhhhh','hhhh','hjh','jh');
   stamp(p,dx-4,32,
     '...kjh0aa10hj',
-    '...kh0bdca0hj',
-    '..jkh0cdeb0kj',
-    '..jh0cdeec0kh',
-    '.k0baddeda0kj',
-    'lblnd0aab00jk',
-    '0xndde00da0jl',
-    '00sadecdcn0jk',
-    '.hlaadnra0hh',
-    '..h0aadc0hh',
+    '...kh0....0hj',
+    '..jkh0....0kj',
+    '..jh0.....0kh',
+    '.k0.......0kj',
+    'lbl.......0jk',
+    '0xn.......0jl',
+    '00s.......0jk',
+    '.hl......0hh',
+    '..h0a...0hh',
     '...hh0000h');
+  paintFace(p,idle);
 }
 function torso(p,idle){
   // Keep the waist reflection, zipper and chain. Fill the space originally
