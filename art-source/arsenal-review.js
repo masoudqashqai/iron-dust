@@ -75,7 +75,7 @@ function sample(p,art,weapon,pose,facing,x,y,w,h,scale,flash=-1,render=drawHero)
     ctx.fillStyle='#161c29';
     for(let i=0;i<w;i+=10)ctx.fillRect(i,base+4,7,3);
   }
-  render(ctx,art,weapon.character,Math.floor(w/2)+(facing==='right'?-9:9),
+  render(ctx,art,weapon.character,Math.floor(w/2)+(action==='aimDown'&&weapon.character==='black-lotus'?0:facing==='right'?-9:9),
     base,action,frame,flash,facing,0,aim,weapon);
   p.drawImage(c,x,y,w*scale,h*scale);
 }
@@ -137,22 +137,42 @@ export async function lineup() {
       if(level===2)sample(p,art,weaponFor(hero,key,level),poses[5],face,x,597+i*119,163,114,1);
     }
   }
-  label(p,95,585,'LEVEL 2    /    CENTERED DECK AIM',gold,17);
+  label(p,95,585,'LEVEL 2    /    FRONT VIEW BY ENTRY DIRECTION',gold,17);
   label(p,22,661,'L2  →',ice);
   label(p,22,780,'L2  ←',ice);
   return p.canvas;
 }
 
-export async function compareGrips(old,down) {
+export async function frontPoses() {
+  const art=await loadArt(), hero=art.manifest.heroes['black-lotus'];
+  const p=sheet(1244,1240,'BLACK LOTUS    /    FRONT VIEW','2.5.2    /    1× + 5×');
+  for(const [j,key] of categories.entries()){
+    const x=16+j*304;
+    tile(p,x,58,300,30);
+    label(p,x+10,79,key+'    /    '+weaponFor(hero,key).name.toUpperCase(),gold,19);
+    for(const level of [1,2]){
+      const y=92+(level-1)*568,weapon=weaponFor(hero,key,level);
+      tile(p,x,y,300,563);
+      label(p,x+14,y+35,'LEVEL '+level,ice);
+      label(p,x+14,y+58,'1×',paper);
+      label(p,x+14,y+96,'5× ↓',gold);
+      sample(p,art,weapon,poses[5],'right',x+120,y+7,60,94,1);
+      sample(p,art,weapon,poses[5],'right',x,y+103,60,92,5);
+    }
+  }
+  return p.canvas;
+}
+
+export async function compareGrips(old,down,front=false) {
   const current={art:await loadArt(),drawHero,weaponFor};
-  const p=sheet(1376,1352,down?'DECK   /   VERTICAL':'BLACK LOTUS   /   GRIPS','LEVEL 1    /    3×');
+  const p=sheet(1376,1352,front?'BLACK LOTUS   /   FRONT VIEW':down?'DECK   /   VERTICAL':'BLACK LOTUS   /   GRIPS','LEVEL 1    /    3×');
   for(const [i,key] of categories.entries()) {
     const y=88+313*i, hero=current.art.manifest.heroes['black-lotus'];
     tile(p,16,y,1344,27);
-    label(p,24,y+20,key+'   /   '+weaponFor(hero,key).name.toUpperCase()+(key==='E'?'     ·     PREVIOUS E SLOT AT LEFT OF EACH PAIR':''),gold,18);
+    label(p,24,y+20,key+'   /   '+weaponFor(hero,key).name.toUpperCase()+(!front&&key==='E'?'     ·     PREVIOUS E SLOT AT LEFT OF EACH PAIR':''),gold,18);
     for(const [j,face] of ['right','left'].entries())for(const [k,view] of [old,current].entries()){
       const x=16+(j*2+k)*337;
-      if(!i)label(p,x+8,73,face.toUpperCase()+'     /     '+(k?'2.5.1   AFTER':'2.5   BEFORE'),k?ice:paper);
+      if(!i)label(p,x+8,73,face.toUpperCase()+'     /     '+(k?(down?'2.5.2   AFTER':'2.5.1   AFTER'):(front?'2.5.1   BEFORE':'2.5   BEFORE')),k?ice:paper);
       const gun=view.weaponFor(view.art.manifest.heroes[hero.id],key);
       sample(p,view.art,gun,down?poses[5]:poses[0],face,x,y+29,111,93,3,-1,view.drawHero);
     }

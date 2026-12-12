@@ -25,32 +25,38 @@ img.fit { max-width:100%; max-height:74vh; image-rendering:auto }
 #caption { color:#bad1df; line-height:1.5; max-width:75ch }
 </style>
 <main>
-<header><h1>Iron Dust &nbsp; <span>Arsenal</span> &nbsp; / &nbsp; 2.5.1</h1><a href="../">Play locally ↗</a></header>
+<header><h1>Iron Dust &nbsp; <span>Arsenal</span> &nbsp; / &nbsp; 2.5.2</h1><a href="../">Play locally ↗</a></header>
 <nav aria-label="Review material">
 <select id="material" aria-label="Choose a sheet or animation">
+  <optgroup label="Front view · Phase 2.5.2">
+    <option value="front">01 · Four weapons at 1× and 5×</option>
+    <option value="revision">02 · Before and after the stance revision</option>
+    <option value="recoil">03 · Synchronized recoil at both levels</option>
+    <option value="transition">04 · Entry, release and changes of aim</option>
+  </optgroup>
   <optgroup label="Combat footage">
-    <option value="center">01 · BL firing straight down</option>
-    <option value="rail-run">02 · Crimson Rail in motion</option>
-    <option value="rail-drop">03 · Rail platform drop</option>
-    <option value="experimental">04 · Experimental co-op</option>
-    <option value="run">05 · Heavy Shotgun</option>
-    <option value="sawed">06 · Sawed-off Shotgun</option>
-    <option value="crossfire">07 · Deck crossfire</option>
-    <option value="pickup">08 · SMG pickup and upgrade</option>
-    <option value="slide">09 · Run and slide</option>
+    <option value="center">05 · BL firing straight down</option>
+    <option value="rail-run">06 · Crimson Rail in motion</option>
+    <option value="rail-drop">07 · Rail platform drop</option>
+    <option value="experimental">08 · Experimental co-op</option>
+    <option value="run">09 · Heavy Shotgun</option>
+    <option value="sawed">10 · Sawed-off Shotgun</option>
+    <option value="crossfire">11 · Deck crossfire</option>
+    <option value="pickup">12 · SMG pickup and upgrade</option>
+    <option value="slide">13 · Run and slide</option>
   </optgroup>
   <optgroup label="Comparison sheets">
-    <option value="downward">10 · Straight down, before and after</option>
-    <option value="lineup">11 · BL at gameplay scale</option>
-    <option value="grips">12 · BL grip details</option>
-    <option value="rail">13 · Crimson Rail L1 and L2</option>
-    <option value="shotguns">14 · Shotgun effects, before and after</option>
-    <option value="range">15 · Shotgun ranges</option>
-    <option value="native">16 · Master lineup at 1×</option>
-    <option value="masters">17 · Master lineup at 6×</option>
-    <option value="holding">18 · Character grips at 3×</option>
-    <option value="id">19 · ID-01 aiming</option>
-    <option value="bl">20 · Black Lotus aiming</option>
+    <option value="downward">14 · Straight down, before and after</option>
+    <option value="lineup">15 · BL at gameplay scale</option>
+    <option value="grips">16 · BL grip details</option>
+    <option value="rail">17 · Crimson Rail L1 and L2</option>
+    <option value="shotguns">18 · Shotgun effects, before and after</option>
+    <option value="range">19 · Shotgun ranges</option>
+    <option value="native">20 · Master lineup at 1×</option>
+    <option value="masters">21 · Master lineup at 6×</option>
+    <option value="holding">22 · Character grips at 3×</option>
+    <option value="id">23 · ID-01 aiming</option>
+    <option value="bl">24 · Black Lotus aiming</option>
   </optgroup>
 </select>
 <div class="group" id="aim" hidden>
@@ -66,13 +72,18 @@ img.fit { max-width:100%; max-height:74vh; image-rendering:auto }
 </main>
 <script>
 const captions={
+  front:'BL at native scale and 5×, at both levels for each pickup. Her mechanical right arm stays on the viewer’s left.',
+  revision:'Compare the Phase 2.5.1 semi-crouch with the upright Phase 2.5.2 stance. Left and right label the direction before entering the pose.',
+  recoil:'Four synchronized gameplay recordings. All start at L1 and change to L2. Watch the hands, boots, muzzle flashes and flight through the deck.',
+  transition:'Crimson Rail L2. BL rises from a crouch, fires down, turns left, changes between diagonal and vertical aim and releases Fire.',
+
   center:'BL lifts out of a crouch and fires through the deck with D, M, S and E. Watch the two hands through recoil and the target directly below.',
   'rail-run':'BL runs with Crimson Rail. The L1 pulse stops at the first target. The L2 pulse can strike two different targets.',
   'rail-drop':'BL alternates between vertical and diagonal rail fire, then drops through the decks while holding Fire.',
   experimental:'Both players use E. ID has the L2 Rocket Launcher while BL switches from L1 to L2 with Crimson Rail.',
   sawed:'BL closes in with the sawed-off. Follow the short crimson trails as the spread changes from four pellets to six.',
-  downward:'Each pair shows the recovered Phase 2.5 pose followed by the centered stance. E includes the previous slot for comparison.',
-  lineup:'Choose 1× for native canvas pixels. Compare both facings, both levels and the centered deck poses.',
+  downward:'Each pair shows the recovered Phase 2.5 pose followed by the upright stance. E includes the previous slot for comparison.',
+  lineup:'Choose 1× for native canvas pixels. Compare both facings, both levels and the upright deck poses.',
   grips:'Compare BL’s support hand, the right cybernetic arm and the distance from each grip to her torso.',
   rail:'Compare the split emitter, energy channels, pulse, flash and electrical impact at both levels.',
   shotguns:'Compare the recovered discharge with the new gold and crimson volleys at matching times.',
@@ -114,7 +125,7 @@ function render(){
 frame.onload=resize;
 function fromLink(){
   const key=location.hash.slice(1);
-  if([...choice.options].some(o=>o.value===key))choice.value=key;
+  choice.value=[...choice.options].some(o=>o.value===key)?key:'front';
   settings.zoom='fit';
   render();
 }

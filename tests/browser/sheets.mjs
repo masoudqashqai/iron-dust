@@ -1,5 +1,6 @@
 // Rebuild the comparison boards from the live renderer and the preserved
 // Phase 2.5 snapshot. No second checkout, server or old gameplay assets needed.
+import {loadPrevious} from './previous.mjs';
 import {boot,ev,stop} from './browser.mjs';
 import {writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -29,7 +30,8 @@ try {
     window.old={art:before,drawHero:(await import('${art}')).drawHero,
       weaponFor:(await import('${weapons}')).weaponFor,paintCombat:(await import('${combat}')).paintCombat};
   })()`);
-  const boards={native:'master(1)',masters:'master(6)',holding:'handling()',lineup:'lineup()',
+  await ev(loadPrevious);
+  const boards={front:'frontPoses()',revision:'compareGrips(prior,true,true)',native:'master(1)',masters:'master(6)',holding:'handling()',lineup:'lineup()',
     downward:'compareGrips(old,true)',grips:'compareGrips(old,false)',rail:'rail()',
     shotguns:'shotguns(old)',range:'reach(old)'};
   for(const [key,id] of [['id','id-01'],['bl','black-lotus']])for(const face of ['left','right'])for(const level of [1,2]){
