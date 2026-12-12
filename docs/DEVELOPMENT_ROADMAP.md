@@ -13,9 +13,25 @@
 
 ## Before Stage 1
 
-Finalize the level design principles, platform types, combat layouts, movement mechanics and enemy placement rules before building Dust Outpost. Keep core mechanics settled during stage production and revisit them only when a stage genuinely requires it.
+Apply the approved level design principles below. Finalize platform types, combat layouts, movement mechanics and enemy placement rules before building Dust Outpost. Keep core mechanics settled during stage production and revisit them only when a stage genuinely requires it.
 
 The public Combat Sandbox is a development preview for testing the current build.
+
+## Approved level design and enemy progression
+
+Each of the three stages opens with 2–3 minutes of run-and-gun gameplay and closes with 1–2 minutes of boss combat. These are approximate targets. Use a shared side-scrolling camera in co-op and up to three platform elevation levels per combat section.
+
+Combine placed enemies, controlled waves, environmental hazards and checkpoints. Design encounters around jumping, crouching, sliding, dropping through platforms and eight-direction shooting. Increase difficulty gradually and keep it more forgiving than Contra.
+
+Introduce six regular enemy archetypes across three stages and reuse their assets according to the [stage roster](GAME_DESIGN.md#enemy-progression). Each stage has a unique boss.
+
+1. **Dust Outpost** introduces two enemy types, one easier than the other, followed by Outpost Crusher.
+2. **Iron Convoy** brings back both Stage 1 types and adds two harder types, followed by Iron Behemoth.
+3. **Black Furnace** brings back only the two types introduced in Stage 2 and adds two advanced types. Dr. Doomsday is the two-phase final boss.
+
+## Approved music direction
+
+Plan seven original, seamlessly looping tracks in the [32-bit arcade style](GAME_DESIGN.md#music-direction). Use one gameplay track per stage, one boss track each for Stages 1 and 2, and a distinct track for each of Dr. Doomsday’s two phases. Defer menu and ending music until later.
 
 ## Approved narrative and visual direction
 
