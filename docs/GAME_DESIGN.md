@@ -21,6 +21,23 @@ The [input table](../README.md#platform-controls) applies independently to each 
 
 Dropping clears jump buffering and edge grace. Only the dropping fighter ignores the originating deck, until their feet pass its top. The first lower surface crossed catches the fighter, independent of platform order. No shared collision flags change. Projectiles pass through decks. The sandbox has no elevated solid blocks or projectile-blocking scenery.
 
+BL stands upright when firing straight down from a one-way deck. She turns to face the camera without changing her stored travel direction. Her collision box is 19 × 71 px, including the first shot from a crouch. Ordinary crouching stays at 47 px high. ID keeps his 78 px deck pose and 83 px standing height. Directional input immediately selects diagonal aim, and a drop immediately restores the airborne pose.
+
+## Arsenal
+
+[All sixteen configurations](../README.md#weapon-statistics) share the same controls. D selects a signature weapon, M an automatic weapon, S a shotgun, and E an Experimental weapon. The HUD and the selected loadout belong to each player. A different pickup equips L1, a matching pickup upgrades it, and a further match shows MAX. At simultaneous contact the lower player number gets the pickup. The range replaces each pickup after two seconds. Its DEV buttons can change the category or level independently.
+
+The Phase 2.5.1 revision retired BL’s Grenade Launcher. Crimson Rail fires immediately on a clear cooldown, then repeats at 3.5 pulses/s with Fire held. Each pulse travels straight at 1,400 px/s with zero gravity. L1 does 4 HP to one target. L2 does 5 HP to each of up to two distinct targets. The L2 Heavy Machine Gun uses the same penetration rule. The original Rocket Launcher keeps its direct hit and distance-based splash, excluding the direct victim.
+
+| Shotgun | L1 range before → after | L2 range before → after | Speed in px/s |
+| --- | --- | --- | --- |
+| Heavy | 244 → 268.4 | 270 → 297 | 760 |
+| Sawed-off | 174 → 191.4 | 194 → 213.4 | 650 |
+
+Each pellet travels 10% farther at its original speed. Lifetime is range divided by speed. An angled pellet’s horizontal displacement is shorter than its path. Counts, spread, damage and shot intervals stayed fixed. Other rounds last at most 2.5 seconds, except rockets at 3 seconds.
+
+The [projectile simulation](../js/engine/projectiles.js) resolves swept contacts by time, including moving dummies. A round retains its launch definition after a pickup or upgrade. It cannot hit the same target twice or damage a player. The floor and solid surfaces stop flight. One-way decks let rounds through. The flash and the shot share the same muzzle position. The SMG’s spread and the shotgun fans remain centered around the selected direction.
+
 ## Level design
 
 Each of the three stages has two chapters. Chapter 1 targets approximately 2–3 minutes of run-and-gun gameplay. Chapter 2 targets approximately 1–2 minutes of boss combat.

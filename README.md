@@ -1,8 +1,8 @@
 # IRON DUST
 
-**Phase 2.4.1 · Local review of grounded downward aim**
+**Phase 2.5.2 · Arsenal complete locally, awaiting manual gameplay and visual approval**
 
-The public development preview remains on the approved Phase 2.3 build.
+The public development preview remains on Phase 2.3. The last manually approved local build is Phase 2.4.1.
 
 Pick ID-01 or Black Lotus and try the 1152 × 648 Combat Sandbox solo or with a second player.
 
@@ -60,16 +60,39 @@ Combine a vertical direction with left or right for diagonal fire. **R** resets 
 
 Jump twice from the starting lineup, landing between presses, to reach the upper deck. Aim down at the dummy on the middle deck, or fire diagonally at it from either side. Try dropping through while firing. The lower deck also has a stationary target beneath its left end. In co-op, one player can stay on a deck while the other drops.
 
-Each dummy starts with 10 HP and respawns at full health after 1.8 seconds. Hold fire for continuous shots.
+Seven targets have 10 HP. The far-right target has 100 HP. All respawn after 1.8 seconds. Hold Fire to keep shooting. The HUD shows the current category, weapon, level, hits, damage and KOs for each player.
 
-| Fighter | Damage | Shots per second | Speed in pixels per second | Hits to destroy |
-| --- | ---: | ---: | ---: | ---: |
-| ID-01 | 1 | 12 | 960 | 10 |
-| Black Lotus (BL) | 2 | 6 | 480 | 5 |
+Find **D** and **M** on the floor to the left, **S** and **E** on the lower deck. Collect the same category twice to upgrade. Changing categories starts at L1. Pickups return after two seconds. For quick comparisons, click a category and level in each player’s **DEV** controls. These buttons leave the other selection intact. **R** restores the starting loadouts.
 
-Tune each fighter’s `weapon` entry in [assets.json](js/data/assets.json) for damage, cadence, projectile speed, muzzle flash, trails and impact sparks.
+### Weapon statistics
+
+Read each pair from L1 to L2. A single value applies at both levels. Shotgun damage is per pellet. Range is the length of each pellet’s path in world pixels.
+
+| Fighter | Pickup | Weapon | Damage in HP | Shots/s | Speed in px/s | Behavior |
+| --- | --- | --- | --- | --- | --- | --- |
+| ID | D | Industrial Gatling | 1 | 12 → 16 | 960 | Continuous fire |
+| ID | M | Heavy Machine Gun | 3 | 5 | 1,050 | L2 can hit two targets |
+| ID | S | Heavy Shotgun | 1 × 7 → 1 × 9 | 2 | 760 | 32° → 34° fan, range 268.4 → 297 |
+| ID | E | Rocket Launcher | 7 → 9 | 1.5 | 420 | Up to 5 splash HP, radius 88 → 106 px |
+| BL | D | Custom .44 Magnum | 2 → 3 | 6 | 528 | Original tracer and impact |
+| BL | M | Compact SMG | 1 | 15 → 18 | 800 | Spread 5° → 3° |
+| BL | S | Sawed-off Shotgun | 2 × 4 → 2 × 6 | 2 | 650 | 25° fan, range 191.4 → 213.4 |
+| BL | E | Crimson Rail | 4 → 5 | 3.5 | 1,400 | Straight pulse, up to two distinct targets at L2 |
+
+**E means Experimental.** ID keeps his Rocket Launcher. BL’s two-handed rail carbine replaces her Grenade Launcher. The pulse launches immediately and travels across the screen. Regular weapons have unlimited ammunition and two levels.
+
+Tune the starting weapons in [assets.json](js/data/assets.json) and the other weapons and upgrades in [weapons.js](js/data/weapons.js). See [game design](docs/GAME_DESIGN.md#arsenal) for range changes and collision rules.
 
 ## Review files
+
+Open the [local review viewer](http://127.0.0.1:8073/previews/arsenal.html) for 11 animations and the comparison sheets. Choose **1×** to see a file at its stored pixel size. The [verification and recovery notes](docs/ARSENAL_REVIEW.md) include test commands, checkpoints and rollback instructions.
+
+- [Four front poses at 1× and 5×](previews/arsenal-front.png), [Phase 2.5.1 against 2.5.2](previews/arsenal-revision.png), [original Phase 2.5 comparison](previews/arsenal-downward.png) and [live sandbox capture](previews/arsenal-live.png)
+- [Synchronized L1 and L2 recoil](previews/arsenal-recoil.png), [entry and release](previews/arsenal-transition.png), [all four weapons on a deck](previews/arsenal-center.png) and [platform drop](previews/arsenal-rail-drop.png)
+- [BL at native scale](previews/arsenal-lineup.png), [grip comparison](previews/arsenal-grips.png), [Crimson Rail artwork](previews/arsenal-rail.png) and [running fire](previews/arsenal-rail-run.png)
+- [Shotgun effects](previews/arsenal-shotguns.png) and [old and new ranges](previews/arsenal-range.png)
+
+### Earlier references
 
 - [Official main menu artwork](assets/ui/menu-keyart.png) and [portrait and dialogue art direction](docs/ART_DIRECTION.md#official-visual-reference)
 - Compare the Phase 2.4 and 2.4.1 poses facing [right](previews/aim-compare-right.png) and [left](previews/aim-compare-left.png).
@@ -82,4 +105,4 @@ Tune each fighter’s `weapon` entry in [assets.json](js/data/assets.json) for d
 
 The scene modules live in `js/scenes`. The draw order and asset loader live in `js/engine/art.js`. Physical key bindings live in `js/input/keyboard.js`. Display preferences use local browser storage.
 
-Run `node --test tests/platforms.mjs` with Node.js 24 to check surface contacts, input priorities and timing. See [Game design](docs/GAME_DESIGN.md#platform-combat) for the collision rules.
+Run `node --test tests/*.mjs` with Node.js 24 to check platform movement, weapon timing, pickups and projectile collisions. See [Game design](docs/GAME_DESIGN.md#platform-combat) for the collision rules.

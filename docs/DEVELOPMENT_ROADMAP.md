@@ -1,8 +1,9 @@
 # Development roadmap
 
 1. **Through Phase 2.3 · Approved baseline.** Both heroes have directional artwork, distinct movement and firing, and local co-op controls. Preserve foot contact, grips during recoil and Black Lotus’s mechanical right arm in each direction.
-2. **Phase 2.4.1 · Local visual review.** The platform mechanics passed manual testing. Review the four grounded firing poses in the Combat Sandbox.
-3. **Stage production · Planned.** Develop Dust Outpost first, once the movement, combat and level design decisions below are settled. Follow it with Iron Convoy and Black Furnace, reviewing each stage and its boss together.
+2. **Phase 2.4.1 · Approved locally.** Grounded aim and platform combat were accepted at `389f03f`.
+3. **Phases 2.5 through 2.5.2 · Local review.** The arsenal, visual refinements and upright BL pose are implemented. Manual play and art approval are pending.
+4. **Stage production · Planned.** Develop Dust Outpost first, once the movement, combat and level design decisions below are settled. Follow it with Iron Convoy and Black Furnace, reviewing each stage and its boss together.
 
 ## Phase 2.4 · Platform mechanics verified
 
@@ -11,9 +12,13 @@
 - **Down + Fire** aims straight down on a deck. Add Left or Right to aim diagonally without moving. On solid ground these combinations fire horizontally from a crouch.
 - ID and BL have dedicated downward aiming and recoil poses in both directions. The original airborne leg animation continues during a drop.
 
-## Phase 2.4.1 · Awaiting visual approval
+## Phases 2.5 through 2.5.2 · Awaiting manual approval
 
-Compare upright diagonal fire and semi-crouched vertical fire in both directions using the [comparison sheets and animations](../README.md#review-files). Check recoil, hand placement and the transition through a platform using the [sandbox controls](../README.md#platform-controls). The public preview remains at Phase 2.3.
+- **2.5** completed the character-specific arsenal with four categories per fighter, two levels, pickups, independent co-op loadouts and range controls.
+- **2.5.1** introduced Crimson Rail in BL’s Experimental slot, individual grips, distinct shotgun effects and 10% more shotgun range at both levels. ID keeps the Rocket Launcher.
+- **2.5.2** replaced BL’s semi-crouch for vertical deck fire with an upright front view. Both travel directions use the same artwork and full standing bounds. The former stance remains available at `4fe1110`.
+
+Review the [game](http://127.0.0.1:8073/) and [comparison viewer](http://127.0.0.1:8073/previews/arsenal.html). See [test results and local checkpoints](ARSENAL_REVIEW.md). The public preview remains at Phase 2.3. Publishing, Phase 2.6 and stage production are on hold for manual approval.
 
 ## Before Stage 1
 
