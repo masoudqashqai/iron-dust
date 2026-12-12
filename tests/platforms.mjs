@@ -1,0 +1,110 @@
+// node --test tests/platforms.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {Fighter} from '../js/entities/fighter.js';
+import {arena} from '../js/entities/sandbox.js';
+import {ground, oneWay, solid} from '../js/engine/platforms.js';
+
+const {heroes}=JSON.parse(readFileSync(new URL('../js/data/assets.json',import.meta.url)));
+const [lower,upper]=arena.platforms;
+function step(actor,held=[],dt=1/60) {
+  const fire=actor.update(dt,{down:(_,action)=>held.includes(action)},heroes[actor.id]);
+  const clip=heroes[actor.id].facings[actor.direction].animations[actor.state];
+  const {frame}=actor.sample(heroes[actor.id],{count:3,fps:30});
+  assert.ok(frame>=0 && frame<clip.count,actor.state+' frame '+frame);
+  return fire;
+}
+
+test('one player can drop and land while the other holds diagonal aim',()=>{
+  const first=new Fighter('id-01',0,480,arena);
+  const second=new Fighter('black-lotus',1,560,arena);
+  const maps=[['down','fire'],['down','fire','left']];
+  const input={down:(player,action)=>maps[player].includes(action)};
+  for (const actor of [first,second]) {
+    actor.support=upper;
+    actor.y=upper.y;
+  }
+  first.jumpPressed=true;
+  for(let i=0;i<42;i++) {
+    for (const actor of [first,second]) actor.update(1/60,input,heroes[actor.id]);
+    assert.equal(second.support,upper);
+    assert.equal(second.state,'aimDiagonal');
+    assert.equal(second.x,560);
+    if (i===0) assert.equal(first.state,'fall');
+  }
+  assert.equal(first.support,lower);
+  assert.equal(first.state,'aimDown');
+});
+
+for (const id of Object.keys(heroes)) {
+  for (const hz of [25,30,60,120,144]) test(id+' stacked decks at '+hz+' Hz',()=>{
+    const p=new Fighter(id,0,500,arena);
+    const tick=(...keys)=>step(p,keys,1/hz);
+    for (const deck of [lower,upper]) {
+      p.jumpPressed=false;
+      for (let i=0;i<hz;i++) tick();
+      assert.equal(p.support,deck);
+    }
+    const shots=[];
+    for (let i=0;i<2*hz;i++) {
+      const direction=['left','right',null][Math.floor(i*3/hz)%3];
+      if (tick('down','fire',direction)) shots.push(i);
+      assert.equal(p.aim,direction?1:2);
+      assert.equal(p.x,500);
+      assert.equal(p.support,upper);
+    }
+    assert.equal(shots.length,2*heroes[id].weapon.roundsPerSecond);
+    for (const next of [lower,arena.ground]) {
+      p.jumpPressed=true;
+      tick('fire','down','right');
+      assert.equal(p.state,'fall');
+      assert.equal(p.aim,1);
+      assert.equal(p.jump(true),'ignored');
+      for(let i=0;i<hz;i++) tick('fire','down');
+      assert.equal(p.support,next);
+      assert.equal(p.ignored,null);
+      assert.equal(p.aim,next===lower?2:0);
+    }
+    const start=p.x;
+    p.jumpPressed=true;
+    do { tick('down','fire'); } while(p.slideRemaining);
+    assert.ok(Math.abs(p.x-start-p.motion.speed*p.motion.slideFactor*p.motion.slideDuration)<1e-6);
+    assert.equal(p.jump(true),'cooldown');
+    assert.equal(p.state,'crouchFire');
+    assert.equal(p.aim,0);
+  });
+
+  test(id+' catches the first of several surfaces crossed in one tick',()=>{
+    const top=oneWay(100,300,200), middle=oneWay(100,304,200);
+    const world={width:500,ground:ground(500),platforms:[oneWay(100,309,200),middle,top]};
+    const p=new Fighter(id,0,150,world);
+    p.y=top.y; p.support=top; p.jumpPressed=true;
+    step(p,[],.04);
+    assert.equal(p.support,middle);
+    assert.equal(p.ignored,null);
+    p.y=200; p.support=null; p.vy=4000;
+    step(p,[],.04);
+    assert.equal(p.support,top);
+  });
+
+  test(id+' solid surfaces have a top, sides and underside',()=>{
+    const block=solid(200,350,150,32);
+    const world={width:600,ground:ground(500),platforms:[block]};
+    const p=new Fighter(id,0,285,world);
+    p.jumpPressed=false;
+    const {height,width}=heroes[id].collision;
+    for(let i=0;i<60;i++) {
+      step(p);
+      assert.ok(p.y-height>=block.y+block.height);
+    }
+    p.x=180-width/2; p.y=362; p.support=null;
+    for(let i=0;i<9;i++) step(p,['right']);
+    assert.equal(p.x,200-width/2);
+    p.y=305; p.x=260; p.vy=210;
+    for(let i=0;i<30;i++) step(p,['down','fire']);
+    assert.equal(p.support,block);
+    assert.equal(p.aim,0);
+    assert.equal(p.jump(true),'slide');
+  });
+}

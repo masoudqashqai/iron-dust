@@ -82,14 +82,41 @@ function mech(body, src, pose) {
   limb(body,src,[26,28,28,16],[32,33],[50,39],near,[x,y]);
 }
 
+// Carry the deck grip through a downward attack in the air. Keep the approved
+// jump/fall legs and their timing, including the vertical travel of the torso.
+function airborne(art,id,dir,frame,clip,aim,recoil,left) {
+  const [w,h]=art.manifest.frameSize;
+  const body=surface(w,h), hands=surface(w,h);
+  const arms=dir.animations[aim===2?'aimDown':'aimDiagonal'];
+  const sheet=art.images.get(arms.sheet);
+  const [gx,gy]=arms.grips[recoil];
+  const lift=clip.grips[frame][1]-dir.animations.idle.grips[0][1];
+  const {waist,armX,depth}=art.manifest.heroes[id].deckSeam;
+  const sx=w*recoil, sy=h*arms.row;
+  body.drawImage(art.images.get(dir.body),frame*w,clip.row*h+waist+lift,w,h-waist-lift,
+    0,waist+lift,w,h-waist-lift);
+  body.drawImage(sheet,sx,sy,w,waist,0,lift,w,waist);
+  // The supporting arm extends below the belt on the forward side.
+  const x=left?0:armX;
+  body.drawImage(sheet,sx+x,sy+waist,w-armX,depth,x,waist+lift,w-armX,depth);
+  hands.drawImage(sheet,sx,sy+h,w,h,0,lift,w,h);
+  return {body:body.canvas,hands:hands.canvas,grip:[gx,gy+lift]};
+}
+
 const cache = new Map();
-export function aimLayers(art,id,action,frame,facing,aim) {
-  const key = [id,action,frame,facing,aim].join('/');
+export function aimLayers(art,id,action,frame,facing,aim,flash) {
+  const recoil=aim>0 && flash>=0?Math.min(flash,2):2;
+  const key = [id,action,frame,facing,aim,recoil].join('/');
   if (cache.has(key)) return cache.get(key);
   const hero = art.manifest.heroes[id], dir = hero.facings[facing];
   const [w,h] = art.manifest.frameSize;
   const clip = dir.animations[action], [gx,gy] = clip.grips[frame];
   const pose = weaponPose(id,aim), left = facing==='left';
+  if (aim>0 && (action==='fall' || action==='jump')) {
+    const result=airborne(art,id,dir,frame,clip,aim,recoil,left);
+    cache.set(key,result);
+    return result;
+  }
   const body = surface(w,h), hands = surface(w,h);
   body.drawImage(art.images.get(clip.sheet || dir.body),frame*w,clip.row*h,w,h,0,0,w,h);
   for (const ctx of [body,hands]) {

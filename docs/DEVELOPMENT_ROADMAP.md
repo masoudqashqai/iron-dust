@@ -1,19 +1,20 @@
 # Development roadmap
 
-1. **Phase 1 · Visual review.** Review the two masters at gameplay scale, check the foot contacts through a full run cycle, and watch the grips through firing recoil. The comparison sheet and character showcase are the review surfaces.
-2. **Next phase · Movement and facing.** After visual approval, draw the opposite-facing art, refine transitions using the review feedback, and tune movement and firing for both players in the test room. Check Black Lotus’s mechanical right arm in each direction.
-3. **Stage production.** Develop Dust Outpost first, once the movement, combat and level design decisions below are settled. Follow it with Iron Convoy and Black Furnace, reviewing each stage and its boss together.
+1. **Through Phase 2.3 · Approved baseline.** Both heroes have directional artwork, distinct movement and firing, and local co-op controls. Preserve foot contact, grips during recoil and Black Lotus’s mechanical right arm in each direction.
+2. **Phase 2.4 · Local review.** Check the new platform controls, downward poses and co-op interactions in the Combat Sandbox.
+3. **Stage production · Planned.** Develop Dust Outpost first, once the movement, combat and level design decisions below are settled. Follow it with Iron Convoy and Black Furnace, reviewing each stage and its boss together.
 
-## Proposed platform controls for the next session
+## Phase 2.4 · Implemented locally, awaiting manual review
 
-- Add drop-through support to pass-through platforms. While standing on one, **Down + Jump** should drop the fighter through the platform in place of a slide.
-- While standing on a platform, **Down + Fire** should shoot straight down. **Down + Left or Right + Fire** should shoot diagonally downward from the platform, with the fighter still grounded.
-- At the lowest ground level, keep horizontal crouched fire and prevent shots aimed into the floor.
-- Review how crouching, sliding, downward aiming and dropping through platforms compete for the same inputs before implementing these rules.
+- The Combat Sandbox has two overlapping one-way decks, a solid floor and targets on all three levels. Each fighter tracks support independently.
+- **Down + Jump** drops through one deck or slides on solid ground. A drop takes priority over firing. Holding Jump cannot chain drops.
+- **Down + Fire** aims straight down on a deck. Add Left or Right to aim diagonally without moving. On solid ground these combinations fire horizontally from a crouch.
+- ID and BL have dedicated downward aiming and recoil poses in both directions. The original airborne leg animation continues during a drop.
+- Review the [control table and captures](../README.md#platform-controls) in solo and local co-op. The approved public preview remains at Phase 2.3 pending review.
 
 ## Before Stage 1
 
-Apply the approved level design principles below. Finalize platform types, combat layouts, movement mechanics and enemy placement rules before building Dust Outpost. Keep core mechanics settled during stage production and revisit them only when a stage genuinely requires it.
+Apply the approved level design principles below. Review platform and movement behavior, then finalize platform use, combat layouts and enemy placement rules before building Dust Outpost. Solid ledges have a collision model for future use. Environmental projectile blocking and stage geometry remain future work. Keep core mechanics settled during stage production and revisit them only when a stage genuinely requires it.
 
 The public Combat Sandbox is a development preview for testing the current build.
 

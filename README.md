@@ -1,6 +1,8 @@
 # IRON DUST
 
-**Development preview · Phase 2.3**
+**Phase 2.4 · Local gameplay review**
+
+The public development preview remains on the approved Phase 2.3 build.
 
 Pick ID-01 or Black Lotus and try the 1152 × 648 Combat Sandbox solo or with a second player.
 
@@ -22,15 +24,26 @@ Use the arrows to navigate, Enter to confirm, Esc to cancel or pause, and F for 
 | --- | --- | --- | --- |
 | Move | ← / → | A / D | ← / → |
 | Aim up | ↑ | W | ↑ |
-| Duck / aim down in air | ↓ | S | ↓ |
+| Duck / aim down | ↓ | S | ↓ |
 | Hold to fire | W | H | Numpad 4 |
 | Jump | E | J | Numpad 5 |
 | Alternate jump | Space | Space | Right Shift |
-| Slide | ↓ + E | S + J | ↓ + Numpad 5 |
+| Slide / drop | ↓ + E | S + J | ↓ + Numpad 5 |
 
 In **Controls**, select a binding and press its replacement. **Laptop** restores the standard layouts with **K** for co-op P2 fire and **L** for jump. **Defaults** restores all three original Phase 2.2 layouts. Remaps are saved locally, independently of prior versions.
 
-Hold Duck on the ground, then press Jump to slide in the direction you face. Hold Fire to shoot forward during the slide. Keep Duck held to finish crouched, or release it to stand or resume running. Sliding lowers the hitbox and grants no invulnerability. Leaving a platform ends the slide.
+### Platform controls
+
+| While holding Duck | Ground or solid ledge | One-way deck | Airborne |
+| --- | --- | --- | --- |
+| Duck alone | Crouch | Crouch | Aim down |
+| Press Jump | Slide | Drop one deck | No extra action |
+| Hold Fire | Crouched forward fire | Straight down | Straight down |
+| Left or Right + Fire | Crouched fire left or right | Down 45° left or right | Down 45° with air control |
+
+Both Jump bindings work. On a deck, Duck locks your feet while Left or Right selects your aim. Jump takes priority over Fire. You can steer and keep firing during the fall. Release and press Jump again after landing to drop another level.
+
+On solid ground, Duck + Jump slides in the direction you face. Hold Fire to shoot forward during the slide. Keep Duck held to finish crouched, or release it to stand or resume running. Sliding lowers the hitbox and grants no invulnerability. Leaving a ledge ends the slide.
 
 | Fighter | Duration | Speed | Cooldown after exit |
 | --- | ---: | ---: | ---: |
@@ -45,6 +58,8 @@ Combine a vertical direction with left or right for diagonal fire. **R** resets 
 
 ## Combat Sandbox
 
+Jump twice from the starting lineup, landing between presses, to reach the upper deck. Aim down at the dummy on the middle deck, or fire diagonally at it from either side. Try dropping through while firing. The lower deck also has a stationary target beneath its left end. In co-op, one player can stay on a deck while the other drops.
+
 Each dummy starts with 10 HP and respawns at full health after 1.8 seconds. Hold fire for continuous shots.
 
 | Fighter | Damage | Shots per second | Speed in pixels per second | Hits to destroy |
@@ -56,6 +71,7 @@ Tune each fighter’s `weapon` entry in [assets.json](js/data/assets.json) for d
 
 ## Review files
 
+- [Phase 2.4 poses at native scale](previews/deck-poses.png), [vertical hits](previews/deck-vertical.png), [diagonal hits](previews/deck-diagonal.png) and [co-op drop](previews/deck-drop.png)
 - [Character scale comparison](previews/character-lineup.png)
 - [ID-01 animation sheet](previews/id-01-animations.png) and [Black Lotus animation sheet](previews/black-lotus-animations.png)
 - [Crouch and fire in local co-op](previews/crouch-showcase.gif)
@@ -63,3 +79,5 @@ Tune each fighter’s `weapon` entry in [assets.json](js/data/assets.json) for d
 - [Asset manifest](js/data/assets.json), [art direction](docs/ART_DIRECTION.md), [game design](docs/GAME_DESIGN.md), and [roadmap](docs/DEVELOPMENT_ROADMAP.md)
 
 The scene modules live in `js/scenes`. The draw order and asset loader live in `js/engine/art.js`. Physical key bindings live in `js/input/keyboard.js`. Display preferences use local browser storage.
+
+Run `node --test tests/platforms.mjs` with Node.js 24 to check surface contacts, input priorities and timing. See [Game design](docs/GAME_DESIGN.md#platform-combat) for the collision rules.

@@ -64,9 +64,9 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   const [fw, fh] = manifest.frameSize;
   const [ax, ay] = dir.footAnchor || manifest.footAnchor;
   const sign = facing === 'left' ? -1 : 1;
-  const [hx, hy] = anim.grips[frame];
   const left = Math.round(x) - ax, top = Math.round(y) - ay;
-  const posed = aim && !anim.aim ? aimLayers(art,id,action,frame,facing,aim) : null;
+  const posed = aim && !anim.aim ? aimLayers(art,id,action,frame,facing,aim,flash) : null;
+  const [hx, hy] = posed?.grip || anim.grips[frame];
   const sx = posed ? 0 : frame * fw, sy = posed ? 0 : anim.row * fh;
   const body = posed?.body || images.get(anim.sheet || dir.body);
   const hands = posed?.hands || images.get(anim.sheet || dir.hands);
@@ -82,7 +82,7 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
     strip(boot,fh-boot,Math.round(footShift));
   }
   // Authored aiming cells already contain the articulated arms at their final grips.
-  const pose = anim.aim ? { x:0, y:0, angle:anim.aim*Math.PI/4 } : weaponPose(id,aim);
+  const pose = anim.aim || posed?.grip ? { x:0, y:0, angle:(anim.aim || aim)*Math.PI/4 } : weaponPose(id,aim);
   const gx = left + hx + sign*pose.x + (sign < 0 ? 1 : 0), gy = top + hy + pose.y;
   const bx = weapon.muzzle[0]-weapon.grip[0], by = weapon.muzzle[1]-weapon.grip[1];
   ctx.save();

@@ -11,7 +11,7 @@ export class Fighter {
   constructor(id, player, x, world) {
     Object.assign(this, { id, player, x, world, y:world.ground.y, vy:0, state:'idle', time:0,
       sinceShot:Infinity, cooldown:0, direction:'right', preview:null, firePressed:false,
-      jumpBuffer:0, grace:0, support:world.ground, ignored:null, runDistance:0, duckDepth:0,
+      jumpPressed:null, jumpBuffer:0, grace:0, support:world.ground, ignored:null, runDistance:0, duckDepth:0,
       slideRemaining:0, slideCooldown:0,
       aim:0, hits:0, damage:0, kills:0 });
     this.motion = motion[id];
@@ -43,10 +43,16 @@ export class Fighter {
   pose(state) {
     if (this.state !== state) { this.state = state; this.time = 0; }
   }
+  clearInput() {
+    this.firePressed = false;
+    this.jumpPressed = null;
+    this.jumpBuffer = 0;
+  }
   setPreview(action) {
     this.preview = action;
-    this.vy = 0; this.y = this.world.ground.y; this.time = 0; this.sinceShot = Infinity; this.cooldown = 0; this.firePressed = false;
-    this.jumpBuffer = 0; this.runDistance = 0; this.grace = 0; this.support = this.world.ground; this.ignored = null; this.aim = 0;
+    this.clearInput();
+    this.vy = 0; this.y = this.world.ground.y; this.time = 0; this.sinceShot = Infinity; this.cooldown = 0;
+    this.runDistance = 0; this.grace = 0; this.support = this.world.ground; this.ignored = null; this.aim = 0;
     this.slideRemaining = this.slideCooldown = 0;
     this.duckDepth = ['crouch', 'crouchFire', 'slide'].includes(action) ? 1 : 0;
     this.pose(action || 'idle');
@@ -64,6 +70,13 @@ export class Fighter {
     const down = active && input.down(this.player,'down');
     const up = active && input.down(this.player,'up');
     const fire = active && (this.firePressed || input.down(this.player,'fire'));
+    if (this.jumpPressed !== null) {
+      // Include Down arriving later in the same frame, or released after the press.
+      const surface = this.support?.kind || 'air';
+      const action = this.jump(this.jumpPressed || down);
+      this.lastJump = 'P'+(this.player+1)+' '+action+' · '+surface;
+      this.jumpPressed = null;
+    }
     this.grace = this.grounded ? .075 : Math.max(0, this.grace - dt);
     if (this.jumpBuffer > 0 && this.grace > 0) {
       this.vy = -this.motion.leap;

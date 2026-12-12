@@ -6,6 +6,21 @@ The Phase 1 room gives ID-01 a slower stride and jump, and Black Lotus a quicker
 
 Future combat is built around health, readable attack warnings, checkpoints, and cooperative play without friendly fire. Each planned stage shares an environment art family between its run-and-gun chapter and its boss chapter.
 
+## Platform combat
+
+The [input table](../README.md#platform-controls) applies independently to each player. Both Jump bindings use the same action. A fresh Down + Jump press takes priority over firing. A held key, a slide on cooldown or an airborne Down + Jump cannot trigger another move. Opposite horizontal inputs cancel. Resolve aim after landing so continuous fire immediately follows the new surface rules.
+
+[Surface collision](../js/engine/platforms.js) uses the fighter’s current support object. Its kind determines the controls, even when two surfaces share an elevation.
+
+| Kind | Geometry and contact | Down + Jump | Down + Fire |
+| --- | --- | --- | --- |
+| `ground` | Continuous floor at the world’s ground height | Slide | Horizontal crouched fire |
+| `oneWay` | Top edge at `x, y` with a width and 5 px foot allowance at each end. Feet land only on descent. | Drop through this deck | Stationary vertical or diagonal fire through the deck |
+| `solid` | Elevated rectangle with width and height. Its sides and underside also stop the fighter. | Slide | Horizontal crouched fire |
+| No support | Airborne with horizontal control | No slide or drop | Vertical or diagonal fire |
+
+Dropping clears jump buffering and edge grace. Only the dropping fighter ignores the originating deck, until their feet pass its top. The first lower surface crossed catches the fighter, independent of platform order. No shared collision flags change. Projectiles pass through decks. The sandbox has no elevated solid blocks or projectile-blocking scenery.
+
 ## Level design
 
 Each of the three stages has two chapters. Chapter 1 targets approximately 2–3 minutes of run-and-gun gameplay. Chapter 2 targets approximately 1–2 minutes of boss combat.

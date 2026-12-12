@@ -136,7 +136,7 @@ export function room(app, picks) {
   const pause = (controls = false) => {
     if (pauseList) return;
     app.input.clear();
-    actors.forEach(actor => { actor.firePressed = false; actor.jumpBuffer = 0; });
+    actors.forEach(actor => actor.clearInput());
     stage.querySelectorAll('.room-tools,.room-head').forEach(el => { el.inert = true; });
     if (controls) {
       pauseList = controlsPanel(app,stage,resume);
@@ -170,9 +170,7 @@ export function room(app, picks) {
         const map = app.input.maps[actor.player];
         if (e.code === map.jump || e.code === map.alternate) {
           if (!e.repeat && !actor.preview) {
-            const duck = app.input.down(actor.player,'down');
-            const surface = actor.support?.kind || 'air';
-            actor.lastJump = 'P'+(actor.player+1)+' '+actor.jump(duck)+' · '+surface;
+            actor.jumpPressed = app.input.down(actor.player,'down');
           }
           return true;
         }
