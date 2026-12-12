@@ -1,4 +1,4 @@
-import {armAtlas,armCell,holds} from '../data/lotus-poses.js';
+import {armAtlas,armCell,holds,centered} from '../data/lotus-poses.js';
 
 // Retain the approved head, hair, torso, legs and planted soles. Only the area
 // occupied by the extended Magnum arms is replaced. Cache once per body cel,
@@ -77,4 +77,17 @@ export function twoHanded(art,dir,action,frame,facing,aim,weapon,kick) {
     ctx.restore();
   }
   return {body,grip,drawArms};
+}
+// The front view has no left-facing variant. Its forearms and the separate
+// weapon cell share one lift, including during the rise from an ordinary duck.
+export function drawFrontDeck(ctx,art,x,y,frame,weapon) {
+  const {images,manifest:{frameSize:[w,h],footAnchor:[ax,ay]}}=art;
+  const {path,weapons,cell:[cw,ch],pivot:[px,py],grips}=centered;
+  const {index,y:hand,lift}=grips[weapon.category];
+  const body=images.get(path),top=y-ay,gripY=top+hand+lift[frame];
+  const row=2*index*h;
+  ctx.drawImage(body,frame*w,row,w,h,x-ax,top,w,h);
+  ctx.drawImage(images.get(weapons),(weapon.level-1)*cw,index*ch,cw,ch,x-px,gripY-py,cw,ch);
+  ctx.drawImage(body,frame*w,row+h,w,h,x-ax,top,w,h);
+  return {x,y:gripY+weapon.muzzle[0]-weapon.grip[0],dx:0,dy:1};
 }

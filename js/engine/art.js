@@ -1,5 +1,5 @@
-import {twoHanded} from './lotus.js';
-import {armAtlas,holds,centered,centeredPose} from '../data/lotus-poses.js';
+import {twoHanded,drawFrontDeck} from './lotus.js';
+import {armAtlas,holds,centered} from '../data/lotus-poses.js';
 import { aimLayers, weaponPose } from './aim.js';
 import { categories, weaponFor } from '../data/weapons.js';
 
@@ -15,7 +15,9 @@ export async function loadArt() {
   const sheets = new Map([['assets/effects/ordnance.png',[48,16*13]],
     ['assets/effects/blasts.png',[112*15,112]]]);
   paths.add(centered.path);
-  sheets.set(centered.path,[manifest.frameSize[0]*4,manifest.frameSize[1]*16]);
+  sheets.set(centered.path,[manifest.frameSize[0]*4,manifest.frameSize[1]*8]);
+  paths.add(centered.weapons);
+  sheets.set(centered.weapons,[centered.cell[0]*2,centered.cell[1]*4]);
   paths.add(armAtlas.path);
   sheets.set(armAtlas.path,[armAtlas.cell*armAtlas.columns,
     armAtlas.cell*armAtlas.phases*4*Object.keys(holds).length]);
@@ -37,6 +39,7 @@ export async function loadArt() {
       // Separate animation sheets pack the hand masks right below each body row.
       const clips = [];
       for (const clip of Object.values(facing.animations)) {
+        if (clip.front) continue;
         if (!clip.sheet) { clips.push(clip); continue; }
         paths.add(clip.sheet);
         const [width,height] = sheets.get(clip.sheet) || [0,0];
@@ -82,21 +85,24 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   const { facings } = manifest.heroes[id];
   const dir = facings[facing];
   const clip = id==='id-01' && weapon.category!=='D' && (action==='aimDown' || action==='aimRise') ? action+'Wide' : action;
-  const center = id==='black-lotus' && (action==='aimDown'||action==='aimRise');
-  if (center && action==='aimRise') frame=3;
-  const anim = center ? centeredPose(weapon,facing,frame) : dir.animations[clip];
+  const anim = dir.animations[clip];
+  ctx.imageSmoothingEnabled = false;
+  if (anim.front) {
+    const muzzle=drawFrontDeck(ctx,art,Math.round(x),Math.round(y),action==='aimRise'?3:frame,weapon);
+    if (flash>=0) drawFlash(ctx,art,weapon,flash,muzzle,1,Math.PI/2);
+    return muzzle;
+  }
   const [fw, fh] = manifest.frameSize;
   const [ax, ay] = dir.footAnchor || manifest.footAnchor;
   const sign = facing === 'left' ? -1 : 1;
   const left = Math.round(x) - ax, top = Math.round(y) - ay;
   const kick = flash === 0 ? weapon.kick : flash === 1 ? Math.floor(weapon.kick/2) : 0;
-  const posed = !center && holds[weapon.id] ? twoHanded(art,dir,action,frame,facing,anim.aim||aim,weapon,kick)
+  const posed = holds[weapon.id] ? twoHanded(art,dir,action,frame,facing,anim.aim||aim,weapon,kick)
     : aim && !anim.aim ? aimLayers(art,id,action,frame,facing,aim,flash,weapon) : null;
-  const [hx, hy] = posed?.grip || anim.grip || anim.grips[frame];
+  const [hx, hy] = posed?.grip || anim.grips[frame];
   const sx = posed ? 0 : frame * fw, sy = posed ? 0 : anim.row * fh;
   const body = posed?.body || images.get(anim.sheet || dir.body);
   const hands = posed?.hands || images.get(anim.sheet || dir.hands);
-  ctx.imageSmoothingEnabled = false;
   if (Math.abs(footShift) < .5) ctx.drawImage(body,sx,sy,fw,fh,left,top,fw,fh);
   else {
     // Let the ankle follow the planted sole, fading the correction up the shin.
@@ -115,7 +121,7 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   // local displacement for the shot origin and the flash in every direction.
   const ox = -weapon.grip[0]-kick, oy = -weapon.grip[1];
   const bx = weapon.muzzle[0]+ox, by = weapon.muzzle[1]+oy;
-  // ID and left-facing centered BL use an inward grip. Mirror across the barrel
+  // ID uses an inward grip. Mirror across the barrel
   // in local space, including its lateral muzzle offset, without changing aim.
   const across = anim.inboard ? -1 : 1;
   ctx.save();
@@ -137,19 +143,21 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   else ctx.drawImage(hands,sx,anim.sheet && !posed ? sy+fh : sy,fw,fh,left,top,fw,fh);
   const c = Math.cos(pose.angle), s = Math.sin(pose.angle);
   const muzzle = { x:gx+sign*(bx*c-by*across*s), y:gy+bx*s+by*across*c, dx:sign*c, dy:s };
-  if (flash >= 0) {
-    const effect = weapon.flash || manifest.effects.muzzle;
-    const [w, h] = effect.frameSize;
-    const s = weapon.flashScale;
-    ctx.save();
-    ctx.translate(muzzle.x,muzzle.y);
-    ctx.scale(sign,1);
-    ctx.rotate(pose.angle);
-    ctx.drawImage(images.get(effect.path), flash * w, 0, w, h,
-      -Math.round(effect.anchor[0]*s),-Math.round(effect.anchor[1]*s),Math.round(w*s),Math.round(h*s));
-    ctx.restore();
-  }
+  if (flash>=0) drawFlash(ctx,art,weapon,flash,muzzle,sign,pose.angle);
   return muzzle;
+}
+
+function drawFlash(ctx,art,weapon,flash,muzzle,sign,angle) {
+  const effect = weapon.flash || art.manifest.effects.muzzle;
+  const [w,h] = effect.frameSize;
+  const s = weapon.flashScale;
+  ctx.save();
+  ctx.translate(muzzle.x,muzzle.y);
+  ctx.scale(sign,1);
+  ctx.rotate(angle);
+  ctx.drawImage(art.images.get(effect.path), flash*w,0,w,h,
+    -Math.round(effect.anchor[0]*s),-Math.round(effect.anchor[1]*s),Math.round(w*s),Math.round(h*s));
+  ctx.restore();
 }
 
 export function fitCanvas(canvas, container, integer = true) {

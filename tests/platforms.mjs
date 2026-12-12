@@ -37,6 +37,43 @@ test('one player can drop and land while the other holds diagonal aim',()=>{
   assert.equal(first.state,'aimDown');
 });
 
+test('BL stands at full height on the first deck shot and remembers the entry direction',()=>{
+  const hero=heroes['black-lotus'];
+  for(const key of 'DMSE')for(const level of [1,2])for(const side of ['left','right']){
+    for(const hz of [25,30,60,120,144])for(const release of [[],['down'],['fire']]){
+      const p=new Fighter(hero.id,0,660,arena);
+      p.support=upper;p.y=upper.y;p.direction=side;
+      p.equip(key,level);
+      const tick=held=>step(p,held,1/hz);
+      for(let i=0;i<Math.ceil(.4*hz);i++)tick(['down']);
+      assert.equal(p.hitbox(hero).height,47);
+      let shots=0;
+      for(let i=0;i<2*hz;i++){
+        const fired=tick(['down','fire']);
+        if(!i){
+          assert.ok(fired);
+          assert.equal(p.sample(hero,hero.weapon.flash).action,'aimRise');
+        }
+        shots+=Number(fired);
+        assert.equal(p.hitbox(hero).height,71);
+        assert.equal(p.state,'aimDown');
+        assert.equal(p.direction,side);
+        assert.equal(p.x,660);
+        assert.equal(p.aim,2);
+      }
+      assert.equal(shots,p.getWeapon(hero).roundsPerSecond*2);
+      for(let i=0;i<Math.ceil(.5*hz);i++)tick(release);
+      assert.equal(p.direction,side);
+      assert.equal(p.aim,0);
+      assert.equal(p.hitbox(hero).height,release.includes('down')?47:71);
+      assert.equal(p.sample(hero,hero.weapon.flash).action,undefined);
+      tick([side]);
+      assert.equal(p.state,'run');
+      assert.ok(side==='left'?p.x<660:p.x>660);
+    }
+  }
+});
+
 for (const id of Object.keys(heroes)) {
   test(id+' grounded aim keeps the feet fixed and transitions can be interrupted',()=>{
     const hero=heroes[id], {height,width,crouchHeight}=hero.collision;
@@ -49,7 +86,8 @@ for (const id of Object.keys(heroes)) {
     assert.equal(sample().action,'aimRise');
     assert.equal(sample().flash,0);
     assert.equal(p.aim,2);
-    assert.deepEqual(p.hitbox(hero),{x:500-width/2,y:upper.y-height+5,width,height:height-5});
+    const verticalHeight=id==='black-lotus'?height:height-5;
+    assert.deepEqual(p.hitbox(hero),{x:500-width/2,y:upper.y-verticalHeight,width,height:verticalHeight});
     step(p,['down','fire','left']);
     assert.equal(sample().action,undefined);
     assert.equal(p.state,'aimDiagonal');

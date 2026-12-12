@@ -31,7 +31,15 @@ export async function instrument25(){
     const {actor,weapon:w,flash}=active;
     const c=this.getTransform();
     check(!this.imageSmoothingEnabled,'weapon smoothing');
-    if(src.endsWith('-trim.png')){
+    if(src.endsWith('/lotus-down.png')){
+      const index='DMSE'.indexOf(w.category);
+      check(actor.id==='black-lotus' && actor.state==='aimDown','front sprite scope');
+      check(actor.hitbox(manifest.heroes[actor.id]).height===71,'standing collision');
+      check(a[0]===(w.level-1)*16 && a[1]===index*48,'front weapon and level',a);
+      const p=c.transformPoint({x:a[4]+8,y:a[5]+12+w.muzzle[0]-w.grip[0]});
+      gun={x:p.x,y:p.y,dx:0,dy:1,src};
+      result.weaponDraws++;
+    }else if(src.endsWith('-trim.png')){
       check(src.endsWith(w.trim),'upgrade trim',[src,w.id,w.trim]); trim=c;
     }else{
       check(src.endsWith(w.path),'gun image',[src,w.id,w.path]);
@@ -91,7 +99,7 @@ export async function instrument25(){
   const n=this.shots.length,ret=launch.apply(this,arguments),sign=a.direction==='right'?1:-1,theta=a.aim*Math.PI/4;
   check(active.actor===a&&active.weapon===w,'equipped launch');
   check(active.flash===0 && !!flare,'missing flash',active.flash);
-  check(!!trim===!!w.trim,'trim presence');
+  check(!!trim===(!!w.trim && !gun.src.endsWith('/lotus-down.png')),'trim presence');
   check(this.shots.length-n===w.pellets,'launch count');
   close(gun.x,m.x,'muzzle x');close(gun.y,m.y,'muzzle y');
   close(gun.dx,m.dx,'muzzle dx');close(gun.dy,m.dy,'muzzle dy');

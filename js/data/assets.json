@@ -1,5 +1,5 @@
 {
-  "revision": 7,
+  "revision": 8,
   "resolution": [
     640,
     360
@@ -558,8 +558,7 @@
       "collision": {
         "width": 19,
         "height": 71,
-          "crouchHeight": 47,
-          "aimDownHeight": 66
+        "crouchHeight": 47
       },
       "weapon": {
         "name": "Custom .44 Magnum",
@@ -604,21 +603,13 @@
           "body": "assets/characters/black-lotus/right-body.png",
           "hands": "assets/characters/black-lotus/right-hands.png",
           "animations": {
-            "aimDown": {
-              "sheet": "assets/characters/black-lotus/ground-aim.png",
-              "row": 0, "count": 3, "fps": 12, "aim": 2,
-              "grips": [[71,69],[71,71],[71,72]]
-            },
+            "aimDown": { "front": true, "count": 3, "fps": 24, "aim": 2 },
             "aimDiagonal": {
               "sheet": "assets/characters/black-lotus/ground-aim.png",
               "row": 2, "count": 3, "fps": 12, "aim": 1,
               "grips": [[74,58],[75,59],[76,60]]
             },
-            "aimRise": {
-              "sheet": "assets/characters/black-lotus/ground-aim.png",
-              "row": 8, "count": 1, "fps": 30, "aim": 2,
-              "grips": [[71,75]]
-            },
+            "aimRise": { "front": true, "count": 1, "fps": 30, "aim": 2 },
             "aimReturn": {
               "sheet": "assets/characters/black-lotus/ground-aim.png",
               "row": 10, "count": 1, "fps": 25, "aim": 1,
@@ -787,21 +778,13 @@
           "body": "assets/characters/black-lotus/left-body.png",
           "hands": "assets/characters/black-lotus/left-hands.png",
           "animations": {
-            "aimDown": {
-              "sheet": "assets/characters/black-lotus/ground-aim.png",
-              "row": 4, "count": 3, "fps": 12, "aim": 2,
-              "grips": [[76,69],[76,71],[76,72]]
-            },
+            "aimDown": { "front": true, "count": 3, "fps": 24, "aim": 2 },
             "aimDiagonal": {
               "sheet": "assets/characters/black-lotus/ground-aim.png",
               "row": 6, "count": 3, "fps": 12, "aim": 1,
               "grips": [[73,58],[72,59],[71,60]]
             },
-            "aimRise": {
-              "sheet": "assets/characters/black-lotus/ground-aim.png",
-              "row": 12, "count": 1, "fps": 30, "aim": 2,
-              "grips": [[76,75]]
-            },
+            "aimRise": { "front": true, "count": 1, "fps": 30, "aim": 2 },
             "aimReturn": {
               "sheet": "assets/characters/black-lotus/ground-aim.png",
               "row": 14, "count": 1, "fps": 25, "aim": 1,

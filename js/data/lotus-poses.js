@@ -43,21 +43,17 @@ export function armCell(id,left,pose,kick) {
   const row=Object.keys(holds).indexOf(id)*2+Number(left);
   return [pose*cell,(row*phases+kick)*2*cell];
 }
-// Dedicated centered deck cells. Both facings keep the luminous right arm
-// on her anatomical right. The weapon's axis lies on the world foot anchor.
+
+// One front view for both travel directions. Body and glove rows are paired.
+// Columns are recoil, recovery, settled aim and the first shot from crouch.
 export const centered = {
   path:'assets/characters/black-lotus/center-down.png',
-  magnum:     {row:0, y:64, support:[58,66], elbow:[40,62], brace:[69,61]},
-  smg:        {row:2, y:69, support:[57,74], elbow:[39,63], brace:[68,63]},
-  'sawed-off':{row:4, y:65, support:[57,73], elbow:[40,61], brace:[69,62]},
-  rail:       {row:6, y:63, support:[56,74], elbow:[39,60], brace:[68,63]},
+  weapons:'assets/weapons/lotus-down.png',
+  cell:[16,48], pivot:[8,12],
+  grips:{
+    D:{index:0,y:59,lift:[-1, 0,0,1]},
+    M:{index:1,y:58,lift:[-1, 0,0,1]},
+    S:{index:2,y:57,lift:[-3,-1,0,0]},
+    E:{index:3,y:56,lift:[-2,-1,0,0]},
+  },
 };
-
-export function centeredPose(weapon,side,frame) {
-  const {row,y}=centered[weapon.id];
-  const left=side==='left', axis=left?92:55;
-  const offset=weapon.grip[1]-weapon.muzzle[1];
-  const lift=[-2,-1,0,3][frame];
-  return {sheet:centered.path, row:row+(left?8:0), inboard:left, aim:2,
-    grip:[axis-offset-Number(left),y+lift], lift};
-}

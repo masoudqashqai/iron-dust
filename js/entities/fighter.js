@@ -32,7 +32,7 @@ export class Fighter {
     this.sinceShot = Infinity;
   }
   hitbox(hero) {
-    const { width, height, crouchHeight, aimDownHeight } = hero.collision;
+    const { width, height, crouchHeight, aimDownHeight = height } = hero.collision;
     const h = this.onDeck && this.state === 'aimDown' ? aimDownHeight :
       Math.round(height + (crouchHeight - height) * this.duckDepth);
     return { x:this.x - width/2, y:this.y - h, width, height:h };
