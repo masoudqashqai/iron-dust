@@ -1,0 +1,827 @@
+{
+  "revision": 2,
+  "resolution": [
+    640,
+    360
+  ],
+  "frameSize": [
+    148,
+    112
+  ],
+  "footAnchor": [
+    55,
+    106
+  ],
+  "pixelScale": 1,
+  "alpha": "binary",
+  "effects": {
+    "muzzle": {
+      "path": "assets/effects/muzzle.png",
+      "frameSize": [
+        18,
+        12
+      ],
+      "count": 3,
+      "fps": 30,
+      "anchor": [
+        0,
+        6
+      ]
+    }
+  },
+  "heroes": {
+    "id-01": {
+      "name": "ID-01",
+      "height": 96,
+      "master": "assets/characters/id-01/master.png",
+      "collision": {
+        "width": 41,
+        "height": 83,
+        "crouchHeight": 58
+      },
+      "weapon": {
+        "name": "Industrial Gatling",
+        "path": "assets/weapons/rotary.png",
+        "size": [
+          73,
+          26
+        ],
+        "grip": [
+          16,
+          2
+        ],
+        "muzzle": [
+          72,
+          12
+        ],
+        "damage": 1,
+        "roundsPerSecond": 12,
+        "projectileSpeed": 960,
+        "flashScale": 1,
+        "flashFps": 60,
+        "projectile": {
+          "heavy": false,
+          "trail": 14,
+          "core": "#ffffdc",
+          "gold": "#ffdf45",
+          "edge": "#ed8d21",
+          "sparks": 4,
+          "sparkLife": 0.14,
+          "sparkSpeed": 126
+        }
+      },
+      "facings": {
+        "right": {
+          "body": "assets/characters/id-01/right-body.png",
+          "hands": "assets/characters/id-01/right-hands.png",
+          "animations": {
+            "slide": {
+              "sheet": "assets/characters/id-01/slide.png",
+              "row": 0, "count": 6, "fps": 13.333333333333332,
+              "grips": [[56,68],[55,68],[55,68],[55,68],[57,68],[58,69]]
+            },
+            "idle": {
+              "row": 0,
+              "count": 4,
+              "fps": 4,
+              "grips": [
+                [
+                  50,
+                  57
+                ],
+                [
+                  50,
+                  56
+                ],
+                [
+                  50,
+                  55
+                ],
+                [
+                  50,
+                  56
+                ]
+              ]
+            },
+            "run": {
+              "row": 1,
+              "count": 8,
+              "fps": 14.25,
+              "grips": [
+                [
+                  51,
+                  58
+                ],
+                [
+                  51,
+                  60
+                ],
+                [
+                  52,
+                  58
+                ],
+                [
+                  51,
+                  56
+                ],
+                [
+                  51,
+                  58
+                ],
+                [
+                  51,
+                  60
+                ],
+                [
+                  52,
+                  58
+                ],
+                [
+                  51,
+                  56
+                ]
+              ],
+              "stride": 96
+            },
+            "jump": {
+              "row": 2,
+              "count": 2,
+              "fps": 8,
+              "grips": [
+                [
+                  50,
+                  56
+                ],
+                [
+                  48,
+                  52
+                ]
+              ]
+            },
+            "fall": {
+              "row": 3,
+              "count": 2,
+              "fps": 6,
+              "grips": [
+                [
+                  48,
+                  53
+                ],
+                [
+                  51,
+                  57
+                ]
+              ]
+            },
+            "fire": {
+              "row": 4,
+              "count": 3,
+              "fps": 13,
+              "grips": [
+                [
+                  48,
+                  56
+                ],
+                [
+                  49,
+                  57
+                ],
+                [
+                  50,
+                  57
+                ]
+              ]
+            },
+            "duck": {
+              "row": 5,
+              "count": 3,
+              "fps": 23,
+              "grips": [
+                [
+                  51,
+                  60
+                ],
+                [
+                  52,
+                  64
+                ],
+                [
+                  53,
+                  68
+                ]
+              ]
+            },
+            "crouch": {
+              "row": 6,
+              "count": 4,
+              "fps": 4,
+              "grips": [
+                [
+                  54,
+                  71
+                ],
+                [
+                  54,
+                  70
+                ],
+                [
+                  54,
+                  71
+                ],
+                [
+                  54,
+                  71
+                ]
+              ]
+            },
+            "crouchFire": {
+              "row": 7,
+              "count": 3,
+              "fps": 13,
+              "grips": [
+                [
+                  51,
+                  70
+                ],
+                [
+                  53,
+                  71
+                ],
+                [
+                  54,
+                  71
+                ]
+              ]
+            }
+          }
+        },
+        "left": {
+          "body": "assets/characters/id-01/left-body.png",
+          "hands": "assets/characters/id-01/left-hands.png",
+          "animations": {
+            "slide": {
+              "sheet": "assets/characters/id-01/slide.png",
+              "row": 2, "count": 6, "fps": 13.333333333333332,
+              "grips": [[91,68],[92,68],[92,68],[92,68],[90,68],[89,69]]
+            },
+            "idle": {
+              "row": 0,
+              "count": 4,
+              "fps": 4,
+              "grips": [
+                [
+                  97,
+                  57
+                ],
+                [
+                  97,
+                  56
+                ],
+                [
+                  97,
+                  55
+                ],
+                [
+                  97,
+                  56
+                ]
+              ]
+            },
+            "run": {
+              "row": 1,
+              "count": 8,
+              "fps": 14.25,
+              "grips": [
+                [
+                  96,
+                  58
+                ],
+                [
+                  96,
+                  60
+                ],
+                [
+                  95,
+                  58
+                ],
+                [
+                  96,
+                  56
+                ],
+                [
+                  96,
+                  58
+                ],
+                [
+                  96,
+                  60
+                ],
+                [
+                  95,
+                  58
+                ],
+                [
+                  96,
+                  56
+                ]
+              ],
+              "stride": 96
+            },
+            "jump": {
+              "row": 2,
+              "count": 2,
+              "fps": 8,
+              "grips": [
+                [
+                  97,
+                  56
+                ],
+                [
+                  99,
+                  52
+                ]
+              ]
+            },
+            "fall": {
+              "row": 3,
+              "count": 2,
+              "fps": 6,
+              "grips": [
+                [
+                  99,
+                  53
+                ],
+                [
+                  96,
+                  57
+                ]
+              ]
+            },
+            "fire": {
+              "row": 4,
+              "count": 3,
+              "fps": 13,
+              "grips": [
+                [
+                  99,
+                  56
+                ],
+                [
+                  98,
+                  57
+                ],
+                [
+                  97,
+                  57
+                ]
+              ]
+            },
+            "duck": {
+              "row": 5,
+              "count": 3,
+              "fps": 23,
+              "grips": [
+                [
+                  96,
+                  60
+                ],
+                [
+                  95,
+                  64
+                ],
+                [
+                  94,
+                  68
+                ]
+              ]
+            },
+            "crouch": {
+              "row": 6,
+              "count": 4,
+              "fps": 4,
+              "grips": [
+                [
+                  93,
+                  71
+                ],
+                [
+                  93,
+                  70
+                ],
+                [
+                  93,
+                  71
+                ],
+                [
+                  93,
+                  71
+                ]
+              ]
+            },
+            "crouchFire": {
+              "row": 7,
+              "count": 3,
+              "fps": 13,
+              "grips": [
+                [
+                  96,
+                  70
+                ],
+                [
+                  94,
+                  71
+                ],
+                [
+                  93,
+                  71
+                ]
+              ]
+            }
+          },
+          "footAnchor": [
+            92,
+            106
+          ]
+        }
+      },
+      "selection": {
+        "path": "assets/characters/id-01/selection-idle.png",
+        "frameSize": [
+          294,
+          264
+        ],
+        "count": 4,
+        "fps": 4
+      }
+    },
+    "black-lotus": {
+      "name": "BLACK LOTUS",
+      "height": 80,
+      "master": "assets/characters/black-lotus/master.png",
+      "collision": {
+        "width": 19,
+        "height": 71,
+        "crouchHeight": 47
+      },
+      "weapon": {
+        "name": "Custom .44 Magnum",
+        "path": "assets/weapons/magnum.png",
+        "size": [
+          22,
+          10
+        ],
+        "grip": [
+          3,
+          7
+        ],
+        "muzzle": [
+          21,
+          3
+        ],
+        "damage": 2,
+        "roundsPerSecond": 6,
+        "projectileSpeed": 480,
+        "flash": {
+          "path": "assets/effects/lotus-flash.png",
+          "frameSize": [26,18],
+          "count": 3,
+          "anchor": [0,9]
+        },
+        "flashScale": 1,
+        "flashFps": 45,
+        "projectile": {
+          "heavy": true,
+          "trail": 10,
+          "core": "#fffaff",
+          "highlight": "#ffaec5",
+          "crimson": "#ff184b",
+          "edge": "#790c36",
+          "sparks": 5,
+          "sparkLife": 0.15,
+          "sparkSpeed": 156
+        }
+      },
+      "facings": {
+        "right": {
+          "body": "assets/characters/black-lotus/right-body.png",
+          "hands": "assets/characters/black-lotus/right-hands.png",
+          "animations": {
+            "slide": {
+              "sheet": "assets/characters/black-lotus/slide.png",
+              "row": 0, "count": 6, "fps": 15,
+              "grips": [[80,67],[73,72],[64,77],[65,76],[74,71],[82,68]]
+            },
+            "idle": {
+              "row": 0,
+              "count": 4,
+              "fps": 5,
+              "grips": [
+                [
+                  78,
+                  45
+                ],
+                [
+                  78,
+                  44
+                ],
+                [
+                  78,
+                  44
+                ],
+                [
+                  78,
+                  45
+                ]
+              ]
+            },
+            "run": {
+              "sheet": "assets/characters/black-lotus/run-v2.png",
+              "row": 0, "count": 16, "fps": 31.285714285714285,
+              "stride": 112, "planted": 5,
+              "grips": [
+                [82,45],[82,45],[82,46],[82,46],[82,45],[83,45],[83,44],[83,44],
+                [83,45],[83,45],[83,46],[83,46],[83,45],[82,45],[82,44],[82,44]
+              ]
+            },
+            "jump": {
+              "row": 2,
+              "count": 2,
+              "fps": 10,
+              "grips": [
+                [
+                  84,
+                  45
+                ],
+                [
+                  80,
+                  44
+                ]
+              ]
+            },
+            "fall": {
+              "row": 3,
+              "count": 2,
+              "fps": 7,
+              "grips": [
+                [
+                  80,
+                  45
+                ],
+                [
+                  80,
+                  46
+                ]
+              ]
+            },
+            "fire": {
+              "row": 4,
+              "count": 3,
+              "fps": 12,
+              "grips": [
+                [
+                  76,
+                  44
+                ],
+                [
+                  77,
+                  45
+                ],
+                [
+                  78,
+                  45
+                ]
+              ]
+            },
+            "duck": {
+              "row": 5,
+              "count": 3,
+              "fps": 27,
+              "grips": [
+                [
+                  79,
+                  50
+                ],
+                [
+                  80,
+                  58
+                ],
+                [
+                  81,
+                  65
+                ]
+              ]
+            },
+            "crouch": {
+              "row": 6,
+              "count": 4,
+              "fps": 4,
+              "grips": [
+                [
+                  82,
+                  69
+                ],
+                [
+                  82,
+                  68
+                ],
+                [
+                  82,
+                  69
+                ],
+                [
+                  82,
+                  69
+                ]
+              ]
+            },
+            "crouchFire": {
+              "row": 7,
+              "count": 3,
+              "fps": 12,
+              "grips": [
+                [
+                  80,
+                  68
+                ],
+                [
+                  81,
+                  69
+                ],
+                [
+                  82,
+                  69
+                ]
+              ]
+            }
+          }
+        },
+        "left": {
+          "body": "assets/characters/black-lotus/left-body.png",
+          "hands": "assets/characters/black-lotus/left-hands.png",
+          "animations": {
+            "slide": {
+              "sheet": "assets/characters/black-lotus/slide.png",
+              "row": 2, "count": 6, "fps": 15,
+              "grips": [[62,65],[69,70],[78,75],[77,74],[68,69],[60,66]]
+            },
+            "idle": {
+              "row": 0,
+              "count": 4,
+              "fps": 5,
+              "grips": [
+                [
+                  64,
+                  43
+                ],
+                [
+                  64,
+                  42
+                ],
+                [
+                  64,
+                  42
+                ],
+                [
+                  64,
+                  43
+                ]
+              ]
+            },
+            "run": {
+              "sheet": "assets/characters/black-lotus/run-v2.png",
+              "row": 2, "count": 16, "fps": 31.285714285714285,
+              "stride": 112, "planted": 5,
+              "grips": [
+                [60,43],[60,43],[60,44],[60,44],[60,43],[59,43],[59,42],[59,42],
+                [59,43],[59,43],[59,44],[59,44],[59,43],[60,43],[60,42],[60,42]
+              ]
+            },
+            "jump": {
+              "row": 2,
+              "count": 2,
+              "fps": 10,
+              "grips": [
+                [
+                  58,
+                  43
+                ],
+                [
+                  62,
+                  42
+                ]
+              ]
+            },
+            "fall": {
+              "row": 3,
+              "count": 2,
+              "fps": 7,
+              "grips": [
+                [
+                  62,
+                  43
+                ],
+                [
+                  62,
+                  44
+                ]
+              ]
+            },
+            "fire": {
+              "row": 4,
+              "count": 3,
+              "fps": 12,
+              "grips": [
+                [
+                  66,
+                  42
+                ],
+                [
+                  65,
+                  43
+                ],
+                [
+                  64,
+                  43
+                ]
+              ]
+            },
+            "duck": {
+              "row": 5,
+              "count": 3,
+              "fps": 27,
+              "grips": [
+                [
+                  63,
+                  48
+                ],
+                [
+                  62,
+                  56
+                ],
+                [
+                  61,
+                  63
+                ]
+              ]
+            },
+            "crouch": {
+              "row": 6,
+              "count": 4,
+              "fps": 4,
+              "grips": [
+                [
+                  60,
+                  67
+                ],
+                [
+                  60,
+                  66
+                ],
+                [
+                  60,
+                  67
+                ],
+                [
+                  60,
+                  67
+                ]
+              ]
+            },
+            "crouchFire": {
+              "row": 7,
+              "count": 3,
+              "fps": 12,
+              "grips": [
+                [
+                  62,
+                  66
+                ],
+                [
+                  61,
+                  67
+                ],
+                [
+                  60,
+                  67
+                ]
+              ]
+            }
+          },
+          "footAnchor": [
+            92,
+            106
+          ]
+        }
+      },
+      "selection": {
+        "path": "assets/characters/black-lotus/selection-idle.png",
+        "frameSize": [
+          294,
+          264
+        ],
+        "count": 4,
+        "fps": 4
+      }
+    }
+  }
+}

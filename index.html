@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101113">
+  <title>IRON DUST | Development Preview</title>
+  <meta name="description" content="Play the IRON DUST development preview. Try ID-01 and Black Lotus in the solo or local co-op Combat Sandbox.">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="./assets/ui/menu-keyart.png" as="image">
+  <link rel="preload" href="./assets/ui/type/BarlowCondensed-ExtraBoldItalic.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="./css/game.css">
+</head>
+<body>
+  <main id="cabinet" aria-label="Iron Dust arcade">
+    <div id="shell">
+      <div id="screen" aria-live="off"><section class="loading">Loading arcade…</section></div>
+      <footer id="console">
+        <div id="hints" aria-label="Controls"></div>
+        <button id="fullscreen" type="button" aria-label="Enter fullscreen (F)" title="Fullscreen (F)">
+          <span class="expand-icon" aria-hidden="true"></span><span id="full-label">Fullscreen</span><kbd>F</kbd>
+        </button>
+      </footer>
+    </div>
+  </main>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
