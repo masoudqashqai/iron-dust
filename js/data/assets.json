@@ -604,16 +604,6 @@
           "body": "assets/characters/black-lotus/right-body.png",
           "hands": "assets/characters/black-lotus/right-hands.png",
           "animations": {
-            "aimDownWide": {
-              "sheet": "assets/characters/black-lotus/wide-aim.png",
-              "row": 0, "count": 3, "fps": 12, "aim": 2,
-              "grips": [[79,68],[79,70],[79,71]]
-            },
-            "aimRiseWide": {
-              "sheet": "assets/characters/black-lotus/wide-aim.png",
-              "row": 2, "count": 1, "fps": 30, "aim": 2,
-              "grips": [[79,74]]
-            },
             "aimDown": {
               "sheet": "assets/characters/black-lotus/ground-aim.png",
               "row": 0, "count": 3, "fps": 12, "aim": 2,
@@ -797,16 +787,6 @@
           "body": "assets/characters/black-lotus/left-body.png",
           "hands": "assets/characters/black-lotus/left-hands.png",
           "animations": {
-            "aimDownWide": {
-              "sheet": "assets/characters/black-lotus/wide-aim.png",
-              "row": 4, "count": 3, "fps": 12, "aim": 2,
-              "grips": [[68,68],[68,70],[68,71]]
-            },
-            "aimRiseWide": {
-              "sheet": "assets/characters/black-lotus/wide-aim.png",
-              "row": 6, "count": 1, "fps": 30, "aim": 2,
-              "grips": [[68,74]]
-            },
             "aimDown": {
               "sheet": "assets/characters/black-lotus/ground-aim.png",
               "row": 4, "count": 3, "fps": 12, "aim": 2,

@@ -233,7 +233,6 @@ function lotus(body,hands,{idle,duck,bent,mask,diagonal},x,y,down,frame,left,act
   const palm=[x,y], support=[x-2,y-2];
   const elbow=down?(left?[68,60+lift+sink]:[59,63+lift+sink]):(left?[70,y-9]:[65,y-10]);
   const brace=down?(left?[56,65+lift+sink]:[68,60+lift+sink]):[63,y-3];
-  if (down && x>73) { elbow[0]+=2; brace[0]+=2; }
   if (!left) glove(body,far,brace,support);
   cyber(body,left?far:near,elbow,palm);
   if (left) glove(body,near,brace,support);
@@ -250,6 +249,7 @@ export async function buildGroundAim(save=true,wide=false) {
   const {heroes}=await (await fetch('./js/data/assets.json')).json();
   const results={};
   for(const [key,hero] of Object.entries(heroes)) {
+    if (wide && key!=='id-01') continue;
     const sheet=cell(W*3,H*(wide?8:16));
     for(const [side,dir] of Object.entries(hero.facings)) {
       const left=side==='left', clips=dir.animations;

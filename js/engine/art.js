@@ -1,3 +1,5 @@
+import {twoHanded} from './lotus.js';
+import {armAtlas,holds} from '../data/lotus-poses.js';
 import { aimLayers, weaponPose } from './aim.js';
 import { categories, weaponFor } from '../data/weapons.js';
 
@@ -12,10 +14,12 @@ export async function loadArt() {
     'assets/effects/blasts.png','assets/pickups/tokens.png']);
   const sheets = new Map([['assets/effects/ordnance.png',[48,16*13]],
     ['assets/effects/blasts.png',[112*15,112]]]);
+  paths.add(armAtlas.path);
+  sheets.set(armAtlas.path,[armAtlas.cell*armAtlas.columns,
+    armAtlas.cell*armAtlas.phases*4*Object.keys(holds).length]);
   for (const hero of Object.values(manifest.heroes)) {
     for (const category of categories) for (const level of [1,2]) {
       const weapon = weaponFor(hero,category,level);
-      if (weapon.fingers) paths.add(weapon.fingers);
       for (const path of [weapon.path,weapon.trim]) if (path) {
         paths.add(path);
         sheets.set(path,weapon.size);
@@ -75,13 +79,15 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   const { manifest, images } = art;
   const { facings } = manifest.heroes[id];
   const dir = facings[facing];
-  const clip = weapon.category!=='D' && (action==='aimDown' || action==='aimRise') ? action+'Wide' : action;
+  const clip = id==='id-01' && weapon.category!=='D' && (action==='aimDown' || action==='aimRise') ? action+'Wide' : action;
   const anim = dir.animations[clip];
   const [fw, fh] = manifest.frameSize;
   const [ax, ay] = dir.footAnchor || manifest.footAnchor;
   const sign = facing === 'left' ? -1 : 1;
   const left = Math.round(x) - ax, top = Math.round(y) - ay;
-  const posed = aim && !anim.aim ? aimLayers(art,id,action,frame,facing,aim,flash,weapon) : null;
+  const kick = flash === 0 ? weapon.kick : flash === 1 ? Math.floor(weapon.kick/2) : 0;
+  const posed = holds[weapon.id] ? twoHanded(art,dir,action,frame,facing,anim.aim||aim,weapon,kick)
+    : aim && !anim.aim ? aimLayers(art,id,action,frame,facing,aim,flash,weapon) : null;
   const [hx, hy] = posed?.grip || anim.grips[frame];
   const sx = posed ? 0 : frame * fw, sy = posed ? 0 : anim.row * fh;
   const body = posed?.body || images.get(anim.sheet || dir.body);
@@ -97,12 +103,12 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
     for (let row=shin; row<boot; row++) strip(row,1,Math.round(footShift*(row-shin)/(boot-shin)));
     strip(boot,fh-boot,Math.round(footShift));
   }
+  posed?.drawArms?.(ctx,left,top,false);
   // Authored aiming cells already contain the articulated arms at their final grips.
-  const pose = anim.aim || posed?.grip ? { x:0, y:0, angle:(anim.aim || aim)*Math.PI/4 } : weaponPose(id,aim,!!weapon.fingers);
+  const pose = anim.aim || posed?.grip ? { x:0, y:0, angle:(anim.aim || aim)*Math.PI/4 } : weaponPose(id,aim);
   const gx = left + hx + sign*pose.x + (sign < 0 ? 1 : 0), gy = top + hy + pose.y;
   // The receiver travels a few pixels within the braced hands. Use this same
   // local displacement for the shot origin and the flash in every direction.
-  const kick = flash === 0 ? weapon.kick : flash === 1 ? Math.floor(weapon.kick/2) : 0;
   const ox = -weapon.grip[0]-kick, oy = -weapon.grip[1];
   const bx = weapon.muzzle[0]+ox, by = weapon.muzzle[1]+oy;
   // ID braces the vertical grip against his chest. Mirror across the barrel
@@ -123,15 +129,8 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
     }
   }
   ctx.restore();
-  ctx.drawImage(hands,sx,anim.sheet && !posed ? sy+fh : sy,fw,fh,left,top,fw,fh);
-  if (weapon.fingers) {
-    ctx.save();
-    ctx.translate(gx,gy);
-    ctx.scale(sign,1);
-    ctx.rotate(pose.angle);
-    ctx.drawImage(images.get(weapon.fingers),sign>0 ? 0 : 7,0,7,6,-4,-3,7,6);
-    ctx.restore();
-  }
+  if (posed?.drawArms) posed.drawArms(ctx,left,top,true);
+  else ctx.drawImage(hands,sx,anim.sheet && !posed ? sy+fh : sy,fw,fh,left,top,fw,fh);
   const c = Math.cos(pose.angle), s = Math.sin(pose.angle);
   const muzzle = { x:gx+sign*(bx*c-by*across*s), y:gy+bx*s+by*across*c, dx:sign*c, dy:s };
   if (flash >= 0) {

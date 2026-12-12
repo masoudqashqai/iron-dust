@@ -282,10 +282,3 @@ for (const hero of Object.values(manifest.heroes)) for(const category of categor
     image.save(w.trim || w.path);
   }
 }
-
-// A narrow foreground knuckle plate for BL's wider sidearms. Right-facing
-// exposes the cybernetic hand. The other facing shows the supporting glove.
-const fingers=sprite(14,6);
-fingers.put(0,0,'..1431.','.186542','..31011','.16s432','..21110','...210.');
-fingers.put(7,0,'...21..','.155421','..21011','.143322','..21110','...110.');
-fingers.save('assets/characters/black-lotus/grip.png');
