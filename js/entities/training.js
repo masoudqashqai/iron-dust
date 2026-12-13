@@ -1,12 +1,12 @@
-// The three left-travelling test lanes share a wall panel. Keep all live
-// geometry clear of the starting lineup and the middle deck's target.
+// The three left-travelling test lanes share the Range 03 wall panel.
+export const station = { x:1930, end:1595 };
+const { x:wall, end } = station;
 export const trainingLanes = [
   { y:342, category:'projectile', radius:4, speed:250, delay:1.50, interval:3.8, warning:.50 },
   { y:461, category:'projectile', radius:4, speed:240, delay: .72, interval:3.8, warning:.50 },
   { y:496, category:'heavy',      radius:7, speed:172, delay:2.20, interval:3.8, warning:.85 },
 ];
-const wall = 1030, end = 695;
-const pad = { x:1030, y:516, width:38, height:10 };
+const pad = { x:wall, y:516, width:38, height:10 };
 
 // Intersect the live part of the flight with both axes in the moving
 // fighter's frame. The actual pose (including a fresh slide) sets the size.

@@ -1,24 +1,60 @@
 import { ground, oneWay } from '../engine/platforms.js';
 import { advanceShots, volley } from '../engine/projectiles.js';
+import { chooseSpawn } from '../engine/survival.js';
 
-const lower = oneWay(220,407,522);
-const upper = oneWay(400,288,576);
+export const viewport = { width:1152, height:648 };
+
+// Two stacked stations and a shorter transfer deck. Both fighters can
+// clear the gaps on the lower route without changing their jump arcs.
+const lower = oneWay(220,407,516);
+const upper = oneWay(400,288,450);
+const bridge = oneWay(848,407,340);
+const firingDeck = oneWay(1296,407,504);
+const gallery = oneWay(1408,288,448);
+const floor = ground(526);
 
 export const arena = {
-  width: 1152, height: 648, ground: ground(526),
+  width: 2304, height: 648, ground: floor,
   get floor() { return this.ground.y; },
   dummyHP: 10, respawnTime: 1.8, damageDuration: .5, recoveryTime: 6,
-  platforms: [lower, upper],
+  platforms: [lower, upper, bridge, firingDeck, gallery],
+  supplies: [
+    ['M',270,floor], ['S',260,lower], ['D',764,upper], ['E',1020,bridge],
+    ['H',1344,floor], ['1UP',1472,gallery], ['S',1536,firingDeck], ['H',2080,floor],
+  ],
+  // Keep landing points out of the three active lanes and off the shock pad.
+  spawns: [
+    ...[174,448,581,824,1016,1220,1472,2010,2160].map(x=>({x,support:floor})),
+    {x:480,support:lower}, {x:572,support:lower}, {x:436,support:upper}, {x:650,support:upper},
+    {x:924,support:bridge}, {x:1128,support:bridge}, {x:1376,support:firingDeck},
+    {x:1552,support:gallery}, {x:1818,support:gallery},
+  ],
 };
+
+export function rangeSpawn(actor, hero, camera, training, partner) {
+  const near = partner?.vitals.active ? partner : null;
+  const margin = camera.settings.edgeMargin;
+  const points = arena.spawns.filter(({x}) =>
+    x>=camera.x+margin && x<=camera.x+camera.width-margin &&
+    (!near || Math.abs(near.x-x)<=camera.maxSeparation));
+  // When nobody else is alive, return close to the fall on the same route.
+  if (!near) {
+    const distance = p => Math.hypot(p.x-actor.x,p.support.y-actor.y);
+    points.sort((a,b)=>distance(a)-distance(b));
+  }
+  return chooseSpawn(actor,hero,points,{
+    camera, near, hazards:training.hazards, hostiles:training.hostiles,
+  });
+}
 
 function targets() {
   const dummy = (x, y, {travel=0, maxHP=arena.dummyHP, cluster=false}={}) => ({
     x, y, home:x, travel, phase:0, hp:maxHP, maxHP, cluster, respawn:0, flash:0, spawned:0,
   });
-  const group = x => dummy(x,upper.y,{cluster:true});
-  return [dummy(102,arena.floor), group(875), dummy(850,arena.floor,{travel:154}),
-    dummy(338,arena.floor), dummy(660,lower.y), group(815), group(935),
-    dummy(1102,arena.floor,{maxHP:100})];
+  const group = x => dummy(x,gallery.y,{cluster:true});
+  return [dummy(102,arena.floor), group(1712), dummy(1104,arena.floor,{travel:154}),
+    dummy(338,arena.floor), dummy(660,lower.y), group(1652), group(1772),
+    dummy(2232,arena.floor,{maxHP:100})];
 }
 
 export class Range {

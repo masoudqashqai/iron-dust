@@ -119,19 +119,21 @@ export function collapseEffects(ctx,a,age,impactAge) {
 }
 
 const ranks=[['GOLD','#ffcf59'],['CRIMSON','#ff6078'],['INFERNO','#ff8a36']];
-export function reward(ctx,art,a,other) {
+export function reward(ctx,art,a,other,view) {
   const {age,tier,bonus}=a.vitals.crown;
   const [name,ink]=ranks[tier-1];
   const frame=Math.floor(12*age)%12;
   const head=a.y-(a.id==='id-01'?96:80);
   const offset=head<124 || a.aim===-2;
-  const center=offset ? a.x+(a.x<200 || (a.x<952 && a.direction==='left')?119:-119) : a.x;
+  const right=a.x<view.x+200 || (a.x<view.x+view.width-200 && a.direction==='left');
+  const center=offset ? a.x+(right?119:-119) : a.x;
   const half=84;
-  let x=Math.max(half,Math.min(a.world.width-half,snap(center)));
+  const fit=(x,pad)=>Math.max(view.x+pad,Math.min(view.x+view.width-pad,snap(x)));
+  let x=fit(center,half);
   const y=Math.max(115,snap(head-17+Math.max(0,8-60*age)));
   // Only separate simultaneous rewards as far as their labels need.
   if(other?.vitals.crown && Math.abs(a.y-other.y)<74 && Math.abs(a.x-other.x)<2*half) {
-    const midpoint=Math.max(2*half,Math.min(a.world.width-2*half,snap((a.x+other.x)/2)));
+    const midpoint=fit((a.x+other.x)/2,2*half);
     x=midpoint+(a.x<other.x || (a.x===other.x && !a.player)?-half:half);
   }
   ctx.save();

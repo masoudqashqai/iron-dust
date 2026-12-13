@@ -269,11 +269,11 @@ test('co-op goals and earned HP follow each player across worlds until their own
 
 test('dummy takedowns credit only the shooting life and can be disabled',()=>{
   const p = new Fighter('id-01',0,500,arena);
-  const shot = {x:180,y:480,dx:1,dy:0};
   p.equip('E',2);
   for(const mode of ['live','disabled','dead','respawn']) {
     const range = new Range();
     const target = range.targets[7];
+    const shot = {x:target.x-922,y:480,dx:1,dy:0};
     target.hp = 1;
     range.targets = [target];
     range.countStreak = mode!=='disabled';

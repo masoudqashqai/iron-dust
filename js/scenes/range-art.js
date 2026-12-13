@@ -22,17 +22,66 @@ function stripes(ctx,x,y,width,h,color) {
     for (let j=0;j<h;j++) box(color,x+i+h-j,y+j,h,1);
   }
 }
-function lamp(ctx,x,y,w) {
+function lamp(ctx,x,y,w,cool=false) {
   const box=paint(ctx);
   box('#10171e',x-6,y-5,w+12,14);
-  box('#8b593b',x-2,y-2,w+4,8);
-  box('#ffb15e',x,y,w,5); box('#fff0bc',x+2,y,w-4,2);
+  box(cool?'#376476':'#8b593b',x-2,y-2,w+4,8);
+  box(cool?'#79c1d9':'#ffb15e',x,y,w,5); box(cool?'#c9f6fc':'#fff0bc',x+2,y,w-4,2);
   const glow=ctx.createLinearGradient(0,y,0,y+178);
-  glow.addColorStop(0,'#ffb56e29');glow.addColorStop(1,'#ffca7900');
+  glow.addColorStop(0,cool?'#7ed8ff2b':'#ffb56e29');glow.addColorStop(1,'#ffca7900');
   poly(ctx,glow,[[x,y+5],[x+w,y+5],[x+w+84,y+179],[x-84,y+179]]);
 }
 
-// The static room is painted once at the same native resolution as the sprites.
+function rangeSign(ctx,x,number) {
+  const box=paint(ctx);
+  ctx.save();
+  ctx.translate(x,213);
+  box('#354451',-69,-46,138,121);
+  box('#43505b',-65,-42,130,113);
+  ctx.font='italic 800 94px "Barlow Arcade",sans-serif';
+  ctx.textAlign='center';ctx.fillStyle='#849097';ctx.fillText(number,-1,33);
+  ctx.font='bold 14px Consolas, monospace';ctx.fillText('R A N G E',0,56);
+  box('#43505b',-58,-3,116,3);
+  ctx.restore();
+}
+
+// One continuous service run behind the transfer deck and its center rib.
+function ventilation(ctx) {
+  const box=paint(ctx);
+  for (const y of [170,211,278]) {
+    box('#202d39',766,y,752,32);
+    box('#475866',766,y+3,752,21);
+    box('#61717b',766,y+6,752,4);
+    box('#354656',766,y+19,752,9);
+    for (let x=795;x<1490;x+=96) {
+      box('#25323e',x,y-4,16,40);
+      box('#52616e',x+3,y-2,10,35);
+      box('#78858b',x+3,y+4,10,5);
+    }
+  }
+  for (const x of [924,1334]) {
+    ctx.save();
+    ctx.translate(x,236);
+    box('#202b36',-88,-88,176,176);
+    box('#475764',-84,-84,168,168);
+    const disc=(r,ink)=>{
+      ctx.fillStyle=ink;
+      ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
+    };
+    disc(80,'#283542');disc(74,'#536371');disc(71,'#1e2a36');
+    for (let i=0;i<8;i++) {
+      ctx.rotate(Math.PI/4);
+      poly(ctx,'#344554',[[5,-9],[13,-60],[37,-52],[41,-38],[12,-5]]);
+      poly(ctx,'#445765',[[5,-9],[13,-60],[18,-58]]);
+    }
+    disc(20,'#202e3a');disc(15,'#52606a');disc(10,'#384552');
+    for (let y=-60;y<=60;y+=12) box('#202d39a1',-74,y,148,3);
+    for (const u of [-79,74]) for (const v of [-79,74]) box('#25323e',u,v,5,5);
+    ctx.restore();
+  }
+}
+
+// Cache the full facility once. All tile pitches and deck edges are in world pixels.
 export function hangar() {
   const canvas=document.createElement('canvas');
   const {width:w,height:h,floor}=arena;
@@ -49,9 +98,12 @@ export function hangar() {
       for(const bolt of [7,88])box('#141c2650',x+bolt,y+6,2,2);
     }
   }
-  for (let x=-40;x<w;x+=384) {
+  ventilation(ctx);
+  for (let x=-40,bay=0;x<w;x+=384,bay++) {
     // Recessed bays, load-bearing ribs and diagonal braces.
-    for(const dir of [1,-1]) {
+    const service=bay===2 || bay===3;
+    const split=bay===1 || bay===3 || bay===5;
+    if (!service) for(const dir of [1,-1]) {
       const u=x+(dir===1?52:376);
       poly(ctx,'#273340',[[u,329],[u,287],[u+dir*152,118],[u+dir*188,118]]);
       poly(ctx,'#506071',[[u,292],[u,287],[u+dir*152,118],[u+dir*156,118]]);
@@ -59,8 +111,17 @@ export function hangar() {
     box('#283441',x+48,341,333,185);
     box('#1c2633',x+57,351,315,175);
     box('#52616d',x+66,358,297,167);
-    for(let y=358;y<floor;y+=12) {
-      box('#465462',x+66,y,297,2); box('#5a6874',x+66,y+2,297,1);
+    if (split) {
+      box('#24313e',x+203,358,22,168);
+      for (const u of [x+74,x+227]) {
+        box('#384757',u,367,128,142);box('#475865',u+4,371,120,134);
+        for (const y of [379,440,488]) {
+          box('#324251',u+5,y,118,10);box('#586975',u+5,y+10,118,3);
+        }
+      }
+      stripes(ctx,x+173,410,82,10,'#946d49');
+    } else for(let y=358;y<floor;y+=12) {
+      box('#465462',x+66,y,297,2);box('#5a6874',x+66,y+2,297,1);
     }
     for(const u of [x+66,x+329]) {
       box('#1a263932',u,358,34,168);
@@ -77,7 +138,8 @@ export function hangar() {
       box('#2f3d4a',u,369,8,157); box('#a26b43',u,379,6,47);
       box('#f3b467',u+1,380,3,44);
     }
-    lamp(ctx,x+185,344,54);
+    if (split) for (const u of [x+102,x+287]) lamp(ctx,u,344,34,bay>=3);
+    else lamp(ctx,x+185,344,54,service);
   }
   for(const y of [114,122,130]) {
     box('#151d28',0,y,w,6); box('#425262',0,y,w,2);
@@ -89,20 +151,13 @@ export function hangar() {
     poly(ctx,'#19232f',[[x+65,88],[x+76,88],[x+14,58],[x+4,58]]);
   }
   box('#344251',0,88,w,4);box('#10171f',0,92,w,7);
-  for(let x=60;x<w;x+=192)lamp(ctx,x,96,72);
+  for(let x=60;x<w;x+=192)lamp(ctx,x,96,72,x>=1152);
   for(let x=8;x<w;x+=120) {
     box('#293744',x,508,108,16);box('#596673',x+2,508,104,2);
     for(let k=5;k<105;k+=6)box('#1e2935',x+k,513,3,8);
   }
-  ctx.save();
-  ctx.translate(167,213);
-  box('#354451',-69,-46,138,121);
-  box('#43505b',-65,-42,130,113);
-  ctx.font='italic 800 94px "Barlow Arcade",sans-serif';
-  ctx.textAlign='center';ctx.fillStyle='#849097';ctx.fillText('02',-1,33);
-  ctx.font='bold 14px Consolas, monospace';ctx.fillText('R A N G E',0,56);
-  box('#43505b',-58,-3,116,3);
-  ctx.restore();
+  rangeSign(ctx,167,'02');
+  rangeSign(ctx,2094,'03');
   const top=ctx.createLinearGradient(0,0,0,95);
   top.addColorStop(0,'#090d13');top.addColorStop(1,'#10151d00');
   box(top,0,0,w,95);

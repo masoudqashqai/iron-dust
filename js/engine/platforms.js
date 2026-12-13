@@ -20,6 +20,8 @@ function overlaps(p,x,halfWidth) {
 export function moveFighter(actor, travel, dt, box) {
   const {world, motion, y} = actor;
   const half = box.width/2;
+  // Resolve the shared-screen limit before checking edges and landings.
+  if (actor.limitTravel) travel = actor.limitTravel(travel);
   let x = Math.min(world.width-48, Math.max(48, actor.x + travel));
   // Only solid volumes have sides and undersides. One-way decks test feet only.
   for (const p of world.platforms) {

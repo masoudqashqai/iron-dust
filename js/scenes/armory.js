@@ -87,7 +87,7 @@ function recoveryFlash(ctx, { actor, category, age }) {
 function recoveryText(ctx, { x, y, age, category, actor, amount }, lift, plates) {
   ctx.save();
   const offset = Math.min(1,age*4)*12 + lift;
-  const px = Math.round(Math.max(49,Math.min(ctx.canvas.width-49,x)));
+  const px = Math.round(Math.max(49,Math.min(actor.world.width-49,x)));
   let py = Math.max(80,Math.round(y-170-offset));
   // Stack simultaneous drops without pushing the top plate under the toolbar.
   const step = py<160 ? 25 : -25;
@@ -246,12 +246,9 @@ function playerPanel(parent, controls, art, actor, index) {
 // These repeatable supply points and the developer controls belong only to the range.
 export function createArmory(stage,art,actors,arena) {
   const field = new PickupField(arena);
-  for (const [category,x,y] of [['D',170,arena.floor],['M',270,arena.floor],
-    ['S',260,arena.platforms[0].y],['E',365,arena.platforms[0].y]]) {
-    field.spawn(category,x,y,{ respawn:2 });
+  for (const [category,x,support] of arena.supplies) {
+    field.spawn(category,x,support.y,{ respawn:recovery.includes(category) ? arena.recoveryTime : 2 });
   }
-  field.spawn('H',393,arena.floor,{ respawn:arena.recoveryTime });
-  field.spawn('1UP',522,arena.platforms[1].y,{ respawn:arena.recoveryTime });
   const stats = stage.querySelector('.range-stats');
   stats.replaceChildren();
   stage.querySelector('.test-kit')?.remove();
@@ -263,7 +260,7 @@ export function createArmory(stage,art,actors,arena) {
   let time = 0;
   return {
     field,
-    update(ctx,dt,live) {
+    update(dt,live) {
       if (!live) { notices.clear(); return; }
       time += dt;
       for (const [key,event] of notices) {
@@ -277,6 +274,8 @@ export function createArmory(stage,art,actors,arena) {
         const name = event.level && actor.getWeapon(art.manifest.heroes[actor.id]).name;
         notices.set(actor.player+':'+(event.level ? 'weapon' : event.category),{ ...event, age:0, name });
       }
+    },
+    drawPickups(ctx) {
       for (const item of field.items) drawToken(ctx,art,item,time);
       for (const notice of notices.values()) {
         if (notice.level) collectFlash(ctx,notice);

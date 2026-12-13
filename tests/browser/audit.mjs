@@ -102,7 +102,8 @@ export async function instrument25(){
   check(active.flash===0 && !!flare,'missing flash',active.flash);
   check(!!trim===(!!w.trim && !gun.src.endsWith('/lotus-down.png')),'trim presence');
   check(this.shots.length-n===w.pellets,'launch count');
-  close(gun.x,m.x,'muzzle x');close(gun.y,m.y,'muzzle y');
+  const view=document.querySelector('#room-canvas').getContext('2d').getTransform();
+  close(gun.x,m.x+view.e,'muzzle x');close(gun.y,m.y,'muzzle y');
   close(gun.dx,m.dx,'muzzle dx');close(gun.dy,m.dy,'muzzle dy');
   if(a.id==='black-lotus' && a.state==='aimDown'){
     close(m.x,Math.round(a.x),'centered over the foot anchor');
