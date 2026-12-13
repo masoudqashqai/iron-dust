@@ -141,7 +141,7 @@ function confirmation(ctx, { type, x, y, age, category, actor, name, level }) {
   ctx.restore();
 }
 
-function playerPanel(parent, controls, art, actor, index) {
+function playerPanel(parent, controls, art, actor, index, feedback) {
   const tag = actor.player === null ? 'REF' : 'P'+(index+1);
   const hero = art.manifest.heroes[actor.id];
   const panel = document.createElement('div'), kit = document.createElement('div');
@@ -190,7 +190,11 @@ function playerPanel(parent, controls, art, actor, index) {
     button.textContent = isLevel ? 'L'+option : option;
     button.title = tag+' · '+(isLevel ? 'Level '+option : (option==='E' ? 'Experimental · ' : '')+weaponFor(hero,option).name);
     button.setAttribute('aria-label',button.title);
-    button.onclick = () => actor.equip(isLevel ? actor.category : option, isLevel ? option : actor.level);
+    button.onclick = () => {
+      const {category,level}=actor;
+      actor.equip(isLevel ? category : option, isLevel ? option : level);
+      if (actor.category!==category || actor.level!==level) feedback?.switched(actor);
+    };
     kit.append(button);
   }
   controls.append(kit);
@@ -244,7 +248,7 @@ function playerPanel(parent, controls, art, actor, index) {
 }
 
 // These repeatable supply points and the developer controls belong only to the range.
-export function createArmory(stage,art,actors,arena) {
+export function createArmory(stage,art,actors,arena,feedback) {
   const field = new PickupField(arena);
   for (const [category,x,support] of arena.supplies) {
     field.spawn(category,x,support.y,{ respawn:recovery.includes(category) ? arena.recoveryTime : 2 });
@@ -255,7 +259,7 @@ export function createArmory(stage,art,actors,arena) {
   stage.querySelector('.room-head h1').insertAdjacentHTML('afterend',
     '<div class="test-kit"><span title="Developer weapon selector">DEV</span></div>');
   const controls = stage.querySelector('.test-kit');
-  const panels = actors.map((a,i) => playerPanel(stats,controls,art,a,i));
+  const panels = actors.map((a,i) => playerPanel(stats,controls,art,a,i,feedback));
   const notices = new Map();
   let time = 0;
   return {
@@ -270,6 +274,7 @@ export function createArmory(stage,art,actors,arena) {
           (actor.category!==event.category || actor.level!==event.level))) notices.delete(key);
       }
       for (const event of field.update(dt,actors,art.manifest.heroes)) {
+        feedback?.pickup(event);
         const { actor } = event;
         const name = event.level && actor.getWeapon(art.manifest.heroes[actor.id]).name;
         notices.set(actor.player+':'+(event.level ? 'weapon' : event.category),{ ...event, age:0, name });

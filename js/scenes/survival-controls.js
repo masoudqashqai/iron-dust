@@ -3,7 +3,7 @@ import {buttonList,menuButton} from '../engine/ui.js';
 
 // Pointer controls belong to the development room only. No gameplay key
 // is reserved for damage, recovery, or advancing the streak.
-export function testPanel(stage,players,training,range,field) {
+export function testPanel(stage,players,training,range,field,audio) {
   const toggle=stage.querySelector('.survival-toggle');
   const panel=stage.querySelector('.survival-dev');
   const score=range.score;
@@ -91,7 +91,7 @@ export function testPanel(stage,players,training,range,field) {
       case 'streak': range.countStreak=!range.countStreak;break;
       case 'reset': reset(a);break;
       case 'crusher': case 'behemoth': case 'doomsday': case 'deathless': case 'finish':
-        score.practiceBonus(id,selected);
+        if (score.practiceBonus(id,selected)) audio?.ui('notice');
         break;
       case 'over':
         show(false);
@@ -110,7 +110,7 @@ export function testPanel(stage,players,training,range,field) {
   return {refresh,close:()=>show(false)};
 }
 
-export function gameOver(stage,players,score,retry,menu) {
+export function gameOver(stage,players,score,retry,menu,audio) {
   const scores=players.map((a,i)=>'<div><strong>P'+(i+1)+' · '+(a.id==='id-01'?'ID':'BL')+
     '</strong><span>'+a.kills+' TAKEDOWNS</span><span>'+a.damage+' DAMAGE</span><span>'+
     score.players[i].score+' PTS</span></div>').join('');
@@ -121,7 +121,11 @@ export function gameOver(stage,players,score,retry,menu) {
     <p class="final-score">Practice score · ${score.mode==='coop'?'Team ':''}${score.teamScore}</p>
     <div class="pause-list">${menuButton('Retry')}${menuButton('Main menu')}</div></article></div>`);
   const overlay=stage.querySelector('.game-over');
-  const list=buttonList(overlay,'.menu-item',i=>i===0?retry():menu());
+  const list=buttonList(overlay,'.menu-item',i=>{
+    audio?.ui(i===0?'confirm':'back');
+    if (i===0) retry();
+    else menu();
+  },0,()=>audio?.ui('nav'));
   overlay.querySelector('button').focus({preventScroll:true});
   return list;
 }

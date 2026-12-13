@@ -1,10 +1,10 @@
 # IRON DUST
 
-**Phase 2.6.7 · Arcade scoring and directional camera ready for local review**
+**Phase 2.7 · Combat sound effects ready for local review**
 
 Travel across two connected ranges, earn practice points and test streak rewards solo or in local co-op. The approved Phase 2.6.5 character art and recoil remain in place. The public development preview remains on Phase 2.3.
 
-[Play locally](http://127.0.0.1:8073/) · [Practice score](#practice-score) · [Camera settings](docs/GAME_DESIGN.md#directional-camera) · [Verification and rollback](docs/SURVIVAL_REVIEW.md#phase-267-review)
+[Play locally](http://127.0.0.1:8073/) · [Sound effects](#sound-effects) · [Practice score](#practice-score) · [Camera settings](docs/GAME_DESIGN.md#directional-camera) · [Survival review](docs/SURVIVAL_REVIEW.md#phase-267-review)
 
 Pick ID-01 or Black Lotus and try the 2304 × 648 Combat Sandbox solo or with a second player. The view stays at 1152 × 648.
 
@@ -16,7 +16,7 @@ Run the following command from the project directory on Windows. The larger queu
 py -c "from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer; ThreadingHTTPServer.request_queue_size=64; ThreadingHTTPServer(('127.0.0.1',8073),SimpleHTTPRequestHandler).serve_forever()"
 ```
 
-Open [the arcade](http://127.0.0.1:8073/). On systems with `python3`, substitute it for `py`. Any static HTTP host can serve the same directory. The browser loads the ES modules, font, and artwork locally with relative URLs.
+Open [the arcade](http://127.0.0.1:8073/). On systems with `python3`, substitute it for `py`. Any static HTTP host can serve the same directory. The browser loads the ES modules, font, artwork and sound bank locally with relative URLs.
 
 ## Play and inspect
 
@@ -33,6 +33,14 @@ Use the arrows to navigate, Enter to confirm, Esc to cancel or pause, and F for 
 | Slide / drop | ↓ + E | S + J | ↓ + Numpad 5 |
 
 In **Controls**, select a binding and press its replacement. **Laptop** restores the standard layouts with **K** for co-op P2 fire and **L** for jump. **Defaults** restores all three original Phase 2.2 layouts. Remaps are saved locally, independently of prior versions.
+
+### Sound effects
+
+Press a key or click to enable audio. In **Options**, adjust **Master Volume** (80% by default) and **Sound Effects Volume** (85%) with ← / → or drag the sliders. **Mute** silences all effects without changing either level. The browser saves all three settings locally when storage is available.
+
+For a quick listening check, try both heroes in co-op. Listen for footsteps on planted frames, one report per shotgun volley and a clean stop when you release automatic fire. Switch tabs while firing, then return and resume. The motor should stay quiet until you fire again. **R** resets the range. The sandbox has no weapon reload action.
+
+See the [sound bank and verification notes](docs/DEVELOPMENT_ROADMAP.md#phase-27--combat-sound-effects) for the audio sources and focused checks.
 
 ### Platform controls
 

@@ -6,17 +6,21 @@ const symbols = {
 };
 export const menuButton = (label, icon = '') => `<button class="menu-item" type="button"><span class="menu-inner">${icon ? `<svg class="menu-icon" viewBox="0 0 20 22" aria-hidden="true">${symbols[icon]}</svg>` : ''}<span class="menu-text">${label}</span></span></button>`;
 
-export function buttonList(parent, selector, activate, initial = 0) {
+export function buttonList(parent, selector, activate, initial = 0, onNavigate) {
   const buttons = [...parent.querySelectorAll(selector)];
+  // A setting can also be a label wrapping a native volume slider.
+  const controls = buttons.map(button => button.control ?? button);
   let index = initial;
   function set(n) {
+    const previous = index;
     index = (n + buttons.length) % buttons.length;
     buttons.forEach((button, i) => button.classList.toggle('active', i === index));
+    if (previous !== index) onNavigate?.();
   }
   buttons.forEach((button, i) => {
     button.addEventListener('pointerenter', () => set(i));
-    button.addEventListener('focus', () => set(i));
-    button.addEventListener('click', () => activate(i));
+    controls[i].addEventListener('focus', () => set(i));
+    if (controls[i] === button) button.addEventListener('click', () => activate(i));
   });
   set(initial);
   return {
@@ -24,11 +28,11 @@ export function buttonList(parent, selector, activate, initial = 0) {
       if (['ArrowDown', 'KeyS', 'ArrowUp', 'KeyW'].includes(event.code)) {
         const step = ['ArrowDown', 'KeyS'].includes(event.code) ? 1 : -1;
         set(index + step);
-        buttons[index].focus({ preventScroll: true });
+        controls[index].focus({ preventScroll: true });
         return true;
       }
       if (['Enter', 'NumpadEnter', 'Space', 'KeyJ'].includes(event.code)) {
-        if (!event.repeat) activate(index);
+        if (!event.repeat && controls[index] === buttons[index]) activate(index);
         return true;
       }
       return false;

@@ -54,10 +54,12 @@ export class Fighter {
     if (!this.grounded) return 'ignored';
     if (this.onDeck) {
       dropThrough(this);
+      this.onMotion?.('drop');
       return 'drop';
     }
     if (this.slideCooldown) return 'cooldown';
     this.slideRemaining = this.motion.slideDuration;
+    this.onMotion?.('slide');
     return 'slide';
   }
   pose(state) {
@@ -135,6 +137,7 @@ export class Fighter {
       this.vy = -this.motion.leap;
       this.jumpBuffer = this.grace = 0;
       this.support = null;
+      this.onMotion?.('jump');
     }
     this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
     // Split the final frame so slide travel and cooldown are independent of frame rate.
@@ -145,7 +148,9 @@ export class Fighter {
     const move = this.grounded && (down || slideDt) ? 0 : dx;
     const travel = sign * this.motion.slideFactor * slideDt + move * freeDt;
     if (slideDt) this.duckDepth = 1;
+    const airborne = !this.grounded;
     moveFighter(this, travel*this.motion.speed + push, dt, this.hitbox(hero));
+    if (airborne && this.grounded) this.onMotion?.('land');
     const distance = Math.abs(this.x - previousX);
     if (slideDt) {
       this.slideRemaining -= slideDt;

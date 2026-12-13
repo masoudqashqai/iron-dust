@@ -56,13 +56,14 @@ function targets() {
   const group = (x,key) => dummy(x,gallery.y,key,{cluster:true});
   return [dummy(102,arena.floor,'A'), group(1712,'E'), dummy(1104,arena.floor,'C',{travel:154}),
     dummy(338,arena.floor,'A'), dummy(660,lower.y,'B'), group(1652,'D'), group(1772,'F'),
-    dummy(2232,arena.floor,'F',{maxHP:100})];
+    {...dummy(2232,arena.floor,'F',{maxHP:100}),material:'armor'}];
 }
 
 export class Range {
-  constructor(score=null) {
+  constructor(score=null,feedback=null) {
     if (score && !score.practice) throw new Error('Sandbox requires a practice run');
     this.score=score;
+    this.feedback=feedback;
     this.countStreak = true;
     this.time = this.sequence = 0;
     this.targets = targets();
@@ -80,6 +81,7 @@ export class Range {
     const shots = volley(actor,muzzle,weapon,this.time,++this.sequence);
     for (const shot of shots) shot.life = actor.vitals?.life;
     this.shots.push(...shots);
+    this.feedback?.fired(actor,muzzle,weapon);
   }
   damage(shot,target,point,amount,penetrated,splash) {
     if (target.hp<=0) return;
@@ -103,6 +105,7 @@ export class Range {
     this.hits.push({ ...point, target, center:target.x, top:target.y-110, age:0, damage,
       weapon:shot.weapon, projectile:shot.projectile, volley:shot.volley, penetrated, splash,
       index:shot.owner.hits, player:shot.owner.player, destroyed:!target.hp });
+    this.feedback?.hit(shot,point,target,penetrated,splash);
   }
   update(dt) {
     this.time += dt;
@@ -130,6 +133,10 @@ export class Range {
     this.discharges = this.discharges.filter(fx => (fx.age += dt) < .16);
     this.blasts = this.blasts.filter(blast => (blast.age += dt) < .6);
     this.shots = advanceShots(this.shots,dt,arena,bodies,this.damage.bind(this),
-      (shot,{x,y})=>this.blasts.push({x,y,age:0,weapon:shot.weapon}));
+      (shot,{x,y})=>{
+        this.blasts.push({x,y,age:0,weapon:shot.weapon});
+        this.feedback?.blast(shot,{x,y});
+      },
+      (shot,point)=>this.feedback?.impact(shot,point,'metal'));
   }
 }

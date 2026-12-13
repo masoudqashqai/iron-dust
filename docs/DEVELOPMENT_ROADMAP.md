@@ -5,14 +5,14 @@
 3. **Phases 2.5 through 2.5.5 · Approved locally.** The full arsenal and BL refinements were manually approved at `49ffbaf`.
 4. **Phase 2.6 · Implemented locally.** Player survival, recovery, rewards and the HUD await manual approval.
 5. **Phase 2.6.5 · Implemented locally.** Both approved overhead masters are in the sandbox. BL has one rear view for both directions and four recoil cycles. The diagonal and downward artwork stays unchanged.
-6. **Phases 2.6.6 through 2.6.6.2 · Implemented locally.** Expanded Combat Sandbox, directional camera and slide stability. Awaiting manual approval.
+6. **Phases 2.6.6 through 2.6.6.2 · Implemented locally.** Expanded Combat Sandbox, directional camera and slide stability. The approved camera checkpoint is `831d471`.
 7. **Phase 2.6.7 · Implemented locally.** Arcade scoring, streak multipliers, practice HUD and run summaries. Awaiting manual approval.
+8. **Phase 2.7 · Implemented and verified locally.** Combat sound effects for solo and co-op. Listening and gameplay review remain with the developer.
 
 ## Next phases
 
 | Phase | Scope |
 | --- | --- |
-| 2.7 | Combat sound effects |
 | 3 | Dialogue system and character portraits |
 | 4 | Stage 1 · Dust Outpost |
 | 5 | Stage 2 · Iron Convoy |
@@ -32,6 +32,23 @@ The [expanded range](GAME_DESIGN.md#directional-camera) is 2304 × 648 with a 11
 - Start at ×1. Golden at 15 grants ×1.5, Crimson at 30 grants ×2 and Inferno at 50 grants ×3 for subsequent defeats. Preserve the +2, +2 and +3 health rewards. Death keeps the points and resets only that fighter's streak, multiplier and extra maximum HP. Carry run state across chapters and stages.
 - The deathless stage reward is 2,000. Finishing the campaign grants 5,000 plus 1,000 per remaining life. Fixed awards bypass multipliers. Track independent co-op totals, award shared bonuses once and require zero deaths across the team for a deathless stage.
 - Practice points stay in the sandbox. The [local controls](../README.md#practice-score) exercise scoring without campaign entities or online records. Review feedback, HUD readability and co-op ownership before moving on.
+
+## Phase 2.7 · Combat sound effects
+
+The local checkpoint is `checkpoint/phase-2.7-complete`. Use [Options](../README.md#sound-effects) to adjust the mix. Publication and music production remain separate.
+
+- All eight weapons play from actual launches. Each shotgun volley has one report and one grouped impact if pellets connect. Automatic fire follows the existing firing cadence. The Gatling adds a continuous motor. Level 2 adds an accent. Contacts distinguish metal, armor, rail penetration, explosions and target destruction.
+- Both fighters have distinct footsteps, jumps, landings, slides, deck drops, damage, death and respawn sounds. Steps follow the same half-stride boundaries as the planted animation frames. Pickups, upgrades, healing, extra lives, all three crowns, menu navigation, selection, pause, resume and Game Over also have cues.
+- The [mixer](../js/engine/audio.js) prepares the buffers once and creates playback nodes only when a sound starts. It pans world sounds, limits each cue per player, caps active voices at 20 by priority and softens overlapping peaks. [Combat events](../js/engine/combat-audio.js) stop the motor on release, weapon change or death. Pause, Game Over and scene exit clear combat audio. Losing focus stops playback and suspends the audio context.
+
+The [offline synthesizer](../audio-source/synth.mjs) and [bank builder](../audio-source/build.mjs) produce 53 original cues in 68 takes. The game loads one [local JSON file](../assets/audio/effects.json) containing 32 kHz, 16-bit mono PCM, about 1.40 MB with Base64 encoding. It needs no external audio service or separate WAV. Run `node audio-source/build.mjs` only when rebuilding the bank.
+
+### Phase 2.7 verification
+
+- All 68 decoded takes matched the original render at `c5d0f91` byte for byte, including the motor loop. The PCM payload totals 1,046,720 bytes.
+- `node --test tests/audio.mjs` passed all five tests for bank coverage, all eight firing reports, contacts, movement, pickups and survival events.
+- `node tests/browser/audio.mjs` passed in local Chrome with the [server](../README.md#launch) running. All 53 cues loaded. The check measured a co-op signal, stayed within the voice cap and verified both shotguns, release, pause, simulated window blur, resume, crown, damage, death with fire held, respawn and Game Over. Both volume settings and mute survived a page reload. Chrome reported no JavaScript or network errors.
+- Manual review covers sound quality, co-op balance and responsiveness during normal play.
 
 ## Phase 7 · Future access and Global Scoreboard
 

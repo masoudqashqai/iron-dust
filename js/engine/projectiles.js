@@ -94,7 +94,7 @@ function move(shot,t) {
 
 // Pass only eligible damage bodies, separately from scenery. On-hit callbacks
 // resolve HP immediately, so another projectile can pass a just-destroyed box.
-export function advanceShots(shots, dt, world, bodies, hit, blast) {
+export function advanceShots(shots, dt, world, bodies, hit, blast, surface) {
   const contacts=[];
   const solids=world.platforms.filter(p=>p.kind==='solid');
   solids.push({x:0,y:world.ground.y,width:world.width,height:Infinity});
@@ -120,6 +120,7 @@ export function advanceShots(shots, dt, world, bodies, hit, blast) {
     };
     const through=!!(target && shot.pierced && shot.pierced.size<shot.weapon.penetration);
     if (target) hit(shot,target,point,shot.damage,through,false);
+    else if (!shot.weapon.radius) surface?.(shot,point);
     if (through) {
       shot.pierced.add(target);
       continue;

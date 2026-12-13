@@ -36,16 +36,19 @@ export function select(app, count = 1) {
     confirmButton.textContent = picks.length + 1 === count ? 'Enter showcase ›' : 'Confirm fighter ›';
   };
   const choose = index => {
-    if (picks.includes(ids[index])) return;
+    if (index === cursor || picks.includes(ids[index])) return;
+    app.audio.ui('nav');
     cursor = index; refresh();
   };
   const confirm = () => {
     if (picks.includes(ids[cursor])) return;
+    app.audio.ui('select');
     picks.push(ids[cursor]);
     if (picks.length === count) app.go('room', [...picks]);
     else { cursor = 1 - cursor; refresh(); }
   };
   const back = () => {
+    app.audio.ui('back');
     if (!picks.length) { app.go('menu',count - 1); return; }
     cursor = ids.indexOf(picks.pop()); refresh();
   };

@@ -1,6 +1,7 @@
 import { Fighter } from '../entities/fighter.js';
 import { Range, arena, viewport, rangeSpawn } from '../entities/sandbox.js';
 import { HorizontalCamera } from '../engine/camera.js';
+import { CombatAudio } from '../engine/combat-audio.js';
 import { ScoreRun } from '../engine/scoring.js';
 import { drawHero } from '../engine/art.js';
 import { buttonList, menuButton } from '../engine/ui.js';
@@ -43,10 +44,12 @@ function controlsPanel(app, stage, resume) {
     }
   };
   for (const key of keys) key.onclick = () => {
+    app.audio.ui('select');
     pending = key;
     refresh('Press a new key or Esc to cancel.');
   };
   const preset = laptop => {
+    app.audio.ui('confirm');
     pending = null;
     app.input.preset(laptop);
     refresh(laptop ? 'Laptop layout selected. Co-op P2 uses K and L.' : 'Default bindings restored.');
@@ -64,6 +67,7 @@ function controlsPanel(app, stage, resume) {
       if (!e.repeat) {
         const { player, action } = pending.dataset;
         const error = e.code==='Escape' ? null : app.input.bind(Number(player),action,e.code);
+        app.audio.ui(e.code==='Escape' ? 'back' : error ? 'notice' : 'confirm');
         if (!error) pending = null;
         refresh(error || undefined);
       }
@@ -89,6 +93,7 @@ export function room(app, picks) {
   const stage = screen.querySelector('.room'), canvas = screen.querySelector('canvas'), ctx = canvas.getContext('2d');
   const environment = hangar();
   const camera = new HorizontalCamera(arena,viewport);
+  const feedback = new CombatAudio(app.audio,camera);
   const compareButton = screen.querySelector('.compare'), cycleButton = screen.querySelector('.cycle');
   const guidesButton = screen.querySelector('.guides');
   let compared = picks.length === 2, action = 0, actors = [], range, armory, pauseList = null;
@@ -119,7 +124,8 @@ export function room(app, picks) {
     });
     players = actors.filter(a=>a.player!==null);
     if (!lineup.length) score = new ScoreRun(players,{practice:true});
-    range = new Range(score);
+    feedback.bind(players);
+    range = new Range(score,feedback);
     training = new Training();
     for (const actor of players) {
       const partner = players[1-actor.player];
@@ -127,9 +133,9 @@ export function room(app, picks) {
         ? camera.limitTravel(actor.x,dx,partner.x) : dx;
       actor.findSpawn = () => rangeSpawn(actor,manifest.heroes[actor.id],camera,training,partner);
     }
-    armory = createArmory(stage,art,actors,arena);
+    armory = createArmory(stage,art,actors,arena,feedback);
     display = scoreDisplay(stage,score,camera);
-    dev = testPanel(stage,players,training,range,armory.field);
+    dev = testPanel(stage,players,training,range,armory.field,app.audio);
     labels();
   };
   const compare = () => {
@@ -139,6 +145,8 @@ export function room(app, picks) {
   };
   const cycle = (step = 1) => {
     if(players.some(a=>!a.vitals.active))return;
+    feedback.silence();
+    feedback.motion.clear();
     score.developerUsed=true;
     dev.close();
     training.reset();
@@ -166,11 +174,14 @@ export function room(app, picks) {
     app.hints(hints);
   };
   const resume = () => {
+    app.audio.ui('resume');
     screen.querySelector('.overlay')?.remove(); pauseList = null; app.input.clear(); roomHints();
     tools.forEach(el => { el.inert = false; });
   };
   const pause = (controls = false) => {
     if (pauseList) return;
+    feedback.silence();
+    app.audio.ui('pause');
     app.input.clear();
     actors.forEach(actor => actor.clearInput());
     tools.forEach(el => { el.inert = true; });
@@ -181,10 +192,11 @@ export function room(app, picks) {
     stage.insertAdjacentHTML('beforeend', `<div class="overlay" role="dialog" aria-modal="true" aria-label="Paused"><h2 class="section-title">Paused</h2><div class="pause-list">${['Resume','Character select','Main menu'].map(s=>menuButton(s)).join('')}</div></div>`);
     const overlay = stage.querySelector('.overlay');
     pauseList = buttonList(overlay,'.menu-item', i => {
+      if (i!==0) app.audio.ui('back');
       if (i === 0) resume();
       else if (i === 1) app.go('select',picks.length);
       else app.go('menu');
-    });
+    },0,()=>app.audio.ui('nav'));
     overlay.querySelector('button').focus({preventScroll:true});
     app.hints([[['↑','↓'],'Select'],[['Enter'],'Confirm'],[['Esc'],'Resume']]);
   };
@@ -193,13 +205,16 @@ export function room(app, picks) {
     app.input.clear();
     dev.close();
     tools.forEach(el=>{el.inert=true});
-    pauseList=gameOver(stage,players,score,()=>app.go('room',picks),()=>app.go('menu'));
+    feedback.silence();
+    app.audio.play('game-over');
+    pauseList=gameOver(stage,players,score,()=>app.go('room',picks),()=>app.go('menu'),app.audio);
     app.hints([[['↑','↓'],'Select'],[['Enter'],'Confirm']]);
   };
   screen.querySelector('.pause').onclick = () => pause();
   screen.querySelector('.keys-help').onclick = () => pause(true);
   arrange(); roomHints();
   return {
+    dispose:()=>feedback.dispose(),
     blur:() => pause(),
     get capturing() { return pauseList?.capturing; },
     key(e) {
@@ -237,6 +252,9 @@ export function room(app, picks) {
       const launches=actors.map(actor=>actor.update(dt,app.input,manifest.heroes[actor.id]));
       if (!action) training.update(dt,actors,manifest.heroes);
       camera.follow(dt,players.filter(a=>a.vitals.active));
+      if (!action) for (const actor of players) {
+        feedback.movement(actor,manifest.heroes[actor.id],app.input.down(actor.player,'fire'));
+      }
 
       // One native-pixel transform for the entire world. drawHero still
       // returns a world-space muzzle, independent of the canvas transform.

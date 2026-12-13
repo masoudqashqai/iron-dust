@@ -85,6 +85,8 @@ kbd { display:inline-flex; align-items:center; justify-content:center; min-width
 .setting { display:flex; justify-content:space-between; align-items:center; padding:1.35cqw .4cqw; border:0; border-bottom:1px solid #4d4643; text-align:left; background:transparent; color:var(--paper); font:italic 800 1.85cqw/1 var(--display); }
 .setting.active { color:var(--amber); background:linear-gradient(90deg,#ff9a4812,transparent) }
 .setting strong { font:700 1cqw var(--mono); text-transform:uppercase; letter-spacing:.08em; }
+.setting input[type=range] { width:24cqw; height:1.8cqw; margin:0 1.2cqw 0 auto; accent-color:var(--amber); cursor:pointer }
+.setting input+strong { width:5ch; text-align:right }
 .mapping { width:100%; border-collapse:collapse; color:#cfccca; font:500 .99cqw/1.4 var(--mono) }
 .mapping th,.mapping td { padding:.42cqw .45cqw; text-align:left; }
 .mapping th { font-size:.8cqw; color:#f8ad70; text-transform:uppercase; letter-spacing:.14em }
@@ -181,10 +183,10 @@ kbd { display:inline-flex; align-items:center; justify-content:center; min-width
   .range-metrics { font-size:1.04cqw }
 }
 /* Keep long pairs of co-op bindings from widening the game beyond the window. */
-#cabinet:has(.room) { grid-template-columns:minmax(0,1fr) }
-#screen:has(.room)+#console #hints { flex-wrap:wrap; row-gap:2px }
+#cabinet:has(.room,.settings) { grid-template-columns:minmax(0,1fr) }
+#screen:has(.room,.settings)+#console #hints { flex-wrap:wrap; row-gap:2px }
 @media(max-width:600px) {
-  #screen:has(.room)+#console #full-label { display:none }
+  #screen:has(.room,.settings)+#console #full-label { display:none }
 }
 .key-check { position:absolute; z-index:4; left:26cqw; top:.8cqw; width:55cqw; padding:.5cqw .8cqw; background:#10171ef5; border-left:.25cqw solid #7fe4f1; font:600 1.05cqw/1.5 var(--mono); color:#7fe4f1; white-space:pre-wrap; overflow-wrap:anywhere; pointer-events:none }
 .range-help .mapping { width:54cqw; margin:1.2cqw auto .8cqw; font-size:1.1cqw }

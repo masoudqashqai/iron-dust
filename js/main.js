@@ -1,4 +1,5 @@
 import { loadArt } from './engine/art.js';
+import { AudioManager } from './engine/audio.js';
 import { Keyboard } from './input/keyboard.js';
 import { menu, options, credits } from './scenes/menu.js';
 import { select } from './scenes/select.js';
@@ -8,20 +9,37 @@ const screens = { menu, options, credits, select, room };
 const screen = document.querySelector('#screen');
 const cabinet = document.querySelector('#cabinet');
 const fullscreen = document.querySelector('#fullscreen');
-const prefs = { integer:true, motion:!matchMedia('(prefers-reduced-motion: reduce)').matches, guides:false };
+const prefs = { integer:true, motion:!matchMedia('(prefers-reduced-motion: reduce)').matches, guides:false,
+  masterVolume:80, sfxVolume:85, mute:false };
 try {
   const saved = JSON.parse(localStorage.getItem('irondust.display.v1'));
-  for (const key of Object.keys(prefs)) if (typeof saved?.[key] === 'boolean') prefs[key] = saved[key];
+  for (const [key,value] of Object.entries(prefs)) {
+    const stored=saved?.[key];
+    if (typeof stored!==typeof value) continue;
+    if (typeof value==='boolean' || (Number.isInteger(stored) && stored>=0 && stored<=100)) prefs[key]=stored;
+  }
 } catch { /* Browser storage is optional. */ }
+
+const audio=new AudioManager(prefs);
+for (const type of ['keydown','pointerdown','touchend','click']) {
+  window.addEventListener(type,event=>{
+    if (event.isTrusted && !event.repeat) audio.unlock();
+  },{capture:true,passive:true});
+}
+window.addEventListener('blur',()=>audio.sleep());
+window.addEventListener('pagehide',()=>audio.sleep());
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) audio.sleep(); });
 
 let scene;
 const app = {
-  screen, prefs,
+  screen, prefs, audio,
   save() {
+    audio.applySettings();
     document.body.classList.toggle('calm',!prefs.motion);
     try { localStorage.setItem('irondust.display.v1',JSON.stringify(prefs)); } catch { /* Private session. */ }
   },
   go(name, ...args) {
+    scene?.dispose?.();
     app.input.clear();
     scene = screens[name](app,...args);
     screen.dataset.scene = name;
