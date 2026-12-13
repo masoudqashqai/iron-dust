@@ -64,7 +64,7 @@ In solo, stand still and hold **↑** to see BL turn away or ID lift his visor. 
 
 Jump twice from the starting lineup, landing between presses, to reach the upper deck. Aim down at the dummy on the middle deck, or fire diagonally at it from either side. Try dropping through while firing. The lower deck also has a stationary target beneath its left end. In co-op, one player can stay on a deck while the other drops.
 
-Run right from the safe Range 02 lineup. Jump across the transfer deck or follow the open floor underneath. The camera gives you about 70% of the screen ahead in either direction and holds that view when you stop. In co-op, travel together to look ahead. If you spread out, outward movement eases near the shared limit.
+Run right from the safe Range 02 lineup. Jump across the transfer deck or follow the open floor underneath. The camera gives you about 67% of the screen ahead in either direction and holds that view when you stop. In co-op, travel together to look ahead. If you spread out, outward movement eases near the shared limit.
 
 Seven targets have 10 HP, including the moving target under the transfer deck and three grouped on the Range 03 gallery. The far-right target has 100 HP. All respawn after 1.8 seconds. Hold Fire to keep shooting. The player panel shows HP, total lives including the active life, streak, weapon icon, category, name and level. The separate DEV line counts hits, damage dealt and takedowns.
 

@@ -9,6 +9,7 @@ async function observe() {
       const {a,d,e,f}=this.getTransform();
       if(a!==1 || d!==1 || f!==0 || !Number.isInteger(e) || e>0 || e< -1152)throw Error('World transform');
       window.leftEdge=-e;
+      window.slidePath?.push(leftEdge);
       for (const p of ps) {
         const status=document.querySelectorAll('.range-stats>div')[p.k].dataset.status;
         if(!['Down','Eliminated','Respawning'].includes(status) &&
@@ -23,6 +24,18 @@ async function observe() {
   });
 }
 const step=n=>frame(n,1000/30);
+async function slide(chord,sign) {
+  await ev('window.slidePath=[leftEdge]');
+  await keys(chord);
+  await step(1);
+  await keys(chord,false);
+  assert.equal(await ev('ps[0].s'),'slide');
+  await step(29);
+  const path=await ev('slidePath');
+  await ev('delete window.slidePath');
+  assert.ok(path.length>20 && sign*(path.at(-1)-path[0])>0);
+  assert.ok(path.slice(1).every((x,i)=>sign*(x-path[i])>=0),'slide camera reversed');
+}
 async function click(selector) {
   const point=await ev(`(()=>{const r=document.querySelector('${selector}').getBoundingClientRect();
     return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
@@ -42,12 +55,11 @@ try {
     await step(120);
     await keys(['ArrowRight','KeyW'],false);
     const right=await ev('Math.round(ps[0].x)-leftEdge');
-    assert.equal(right,346);
+    assert.equal(right,380);
     assert.ok(await ev('impacts.length>0 && fired.some(s=>s.x>1152)'));
-    const released=await ev('leftEdge');
-    await step(6);
+    await slide(['ArrowDown','KeyE'],1);
+    assert.equal(await ev('Math.round(ps[0].x)-leftEdge'),right);
     const idle=await ev('leftEdge');
-    assert.ok(idle>=released && idle-released<=20);
     await keys(['ArrowUp','KeyW']);
     await step(16);
     await keys(['ArrowUp','KeyW'],false);
@@ -60,16 +72,19 @@ try {
     await key('ArrowLeft');
     await step(bl?150:190);
     const left=await ev('Math.round(ps[0].x)-leftEdge');
-    assert.equal(left,806);
+    assert.equal(left,772);
+    await slide(['ArrowDown','KeyE'],-1);
+    assert.equal(await ev('Math.round(ps[0].x)-leftEdge'),left);
     await step(bl?170:220);
     await key('ArrowLeft',false);
     assert.deepEqual(await ev('[ps[0].x,leftEdge]'),[48,0]);
-    console.log(bl?'BL':'ID',right,left,'px, both ends, stationary aim, hits and HUD passed');
+    console.log(bl?'BL':'ID',right,left,'px, both ends, slides into aim and running, hits and HUD passed');
   }
   await room(true);
   await keys(['KeyD','ArrowRight']);
-  await step(100);
-  assert.equal(await ev('Math.round((ps[0].x+ps[1].x)/2)-leftEdge'),346);
+  await step(70);
+  await slide(['KeyS','KeyJ'],1);
+  assert.equal(await ev('Math.round((ps[0].x+ps[1].x)/2)-leftEdge'),380);
   await key('KeyD',false);
   await key('KeyA');
   await step(100);

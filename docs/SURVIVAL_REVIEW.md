@@ -2,9 +2,17 @@
 
 The [local Combat Sandbox](http://127.0.0.1:8073/) includes the approved Phase 2.6.5 character work, the expanded range, directional camera and practice scoring. The public preview remains at Phase 2.3.
 
-## Camera motion refinement
+## Camera refinement 2.6.6.2 · Local review
 
-The rollback baseline is `33edefb` on `checkpoint/phase-2.6.7-complete`. The refined camera is on `checkpoint/phase-2.6.7-camera`. Only [camera motion](GAME_DESIGN.md#directional-camera), its tests and these notes changed.
+The [camera](GAME_DESIGN.md#directional-camera) now places the runner at 380 px when traveling right and 772 px when traveling left, measured from the left edge. The previous columns were 346 and 806 px. The 410 px/s setting, 0.36–1.12 s pans and 20 px threshold are unchanged.
+
+At 30 Hz, ID's final half-frame of sliding looked like a new sustained speed to the camera. The view overshot and returned 12.55 px in a run-to-slide stop. Using the remaining physics time to brake eliminated that return. Six focused checks passed. Chrome verified both columns, slide exits into aim and running, world limits, co-op sliding, separation and respawn. Try a reverse slide from rest and a slide directly into running to judge comfort.
+
+The rollback baseline is `fbf0272`. From a clean tree, run `git switch --detach fbf0272` and reload the game. Return with `git switch experiment/phase-2.6-survival` and reload.
+
+## Previous camera motion refinement
+
+The first motion refinement moved from `33edefb` on `checkpoint/phase-2.6.7-complete` to `fbf0272` on `checkpoint/phase-2.6.7-camera`.
 
 The camera test compares the largest displayed movement in one frame at 60 Hz. Starting from the solo lineup, ID runs right for five seconds and BL for four, then each reverses for 1.6 seconds.
 
@@ -17,7 +25,7 @@ Five focused camera checks passed, including rapid turns at 30 and 60 Hz. Chrome
 
 ## Phase 2.6.7 review
 
-**Ready for manual gameplay approval.** Run right from Range 02 to Range 03, reverse mid-run and stop to aim. The runner should settle at about 30% from the left while traveling right and 70% while traveling left. Try a co-op split, let one partner fall and keep moving. Check that the return is visible. Open **Survival**, choose **Next crown** and try the boss and bonus buttons. Watch the multiplier reset independently on death. All points here are practice only.
+**Ready for manual gameplay approval.** Run right from Range 02 to Range 03, reverse mid-run and stop to aim. Check the current camera columns above. Try a co-op split, let one partner fall and keep moving. Check that the return is visible. Open **Survival**, choose **Next crown** and try the boss and bonus buttons. Watch the multiplier reset independently on death. All points here are practice only.
 
 The five camera and seven score tests passed. Ten targeted combat, return and hazard checks also passed. Chrome measured ID and BL at columns 346 and 806, traversed both ends, held the view during stationary aim and exercised shared movement, separation, pointer controls and respawn. The score smoke test verified a moving-target +300 stayed at its world location, the transfer-deck pickup, fixed HUD positions, independent crowns and bonuses, lineup, practice isolation and clean Retry. Both final browser checks finished without JavaScript or network errors.
 
@@ -116,6 +124,8 @@ Omit `--sheet` for a short live check without replaying the baseline or writing 
 | `b849804` | Defeat ownership and existing streak integration, `checkpoint/phase-2.6.7-multipliers` |
 | `8dea0b7` | Practice HUD, controls, score effects and co-op smoke test, `checkpoint/phase-2.6.7-practice` |
 | `checkpoint/phase-2.6.7-complete` | Local manual review build with documentation and essential verification |
+| `fbf0272` | Approved motion settings, `checkpoint/phase-2.6.7-camera` |
+| `checkpoint/phase-2.6.6.2-complete` | 33% and 67% composition and slide braking for manual review |
 
 To inspect the directional camera before practice scoring, start with a clean working tree and switch to its checkpoint. The experiment branch retains the later work.
 

@@ -25,8 +25,8 @@ test('opening and reversal peaks are at most half the 33edefb frame shifts, with
         if (i>=frames-12) assert.equal(Math.round(p.x)-c.x,column);
       }
     }
-    run(dx,seconds*60,opening,346);
-    run(-dx,96,turn,806);
+    run(dx,seconds*60,opening,380);
+    run(-dx,96,turn,772);
   }
 });
 
@@ -52,6 +52,64 @@ test('braking is monotone, then stationary aim and short corrections leave the c
   assert.equal(c.x,held);
 });
 
+test('slides brake into the real endpoint and retain the last travel direction while aiming',()=>{
+  function slide(hz,id,sign) {
+    const c=camera(), p=new Fighter(id,0,600,arena), dt=1/hz;
+    function tick(...keys) {
+      p.update(dt,{down:(_,action)=>keys.includes(action)},heroes[id]);
+      c.follow(dt,[p]);
+    }
+    tick();
+    for(let i=0;i<3*hz;i++)tick('right');
+    // Turn from a standstill for the backward slide, with no pending pan.
+    if (sign<0) for(let i=0;i<hz;i++)tick();
+    const start=p.x, path=[];
+    p.jumpPressed=true;
+    for(let i=0;i<2*hz;i++) {
+      const before=c.position;
+      if (i===0) tick('down',sign>0?'right':'left');
+      else tick('up','fire');
+      if (i===0) assert.equal(p.state,'slide');
+      assert.equal(c.direction,Math.abs(p.x-start)<20 ? 1 : sign);
+      assert.ok(sign*(c.position-before)>=-1e-6,'camera moved back after sliding');
+      if ((i+1)%(hz/30)===0) path.push(c.x);
+    }
+    assert.ok(Math.abs(p.x-c.position-(sign>0?380:772))<1e-6);
+    const held=c.x;
+    tick('down',sign>0?'left':'right');
+    assert.deepEqual([c.x,c.direction],[held,sign]);
+    return path;
+  }
+  // ID's final step uses half a tick at 30 Hz and a whole tick at 60 Hz.
+  for (const [id,sign] of [['id-01',1],['black-lotus',-1]]) {
+    const path=slide(30,id,sign);
+    slide(60,id,sign).forEach((x,i)=>assert.ok(Math.abs(x-path[i])<=1));
+  }
+});
+
+test('resuming a run or following a co-op partner after a slide never overshoots the column',()=>{
+  const idle={down:()=>false};
+  for (const [id,partnerInput] of [['black-lotus',null],['id-01',right],['black-lotus',idle]]) {
+    const c=camera(), p=new Fighter(id,0,500,arena), dt=1/30;
+    const q=new Fighter(id==='id-01'?'black-lotus':'id-01',1,780,arena);
+    const team=partnerInput ? [p,q] : [p];
+    c.follow(dt,team);
+    for(let i=-60;i<30;i++) {
+      const before=c.position;
+      if(i===0)p.jumpPressed=true;
+      p.update(dt,i<0 || !partnerInput ? right : idle,heroes[id]);
+      if(partnerInput)q.update(dt,partnerInput,heroes[q.id]);
+      c.follow(dt,team);
+      if(i<0)continue;
+      const center=team.length===1 ? p.x : (p.x+q.x)/2;
+      assert.ok(c.position>=before-1e-6);
+      assert.ok(center-c.position>=380-1e-6);
+      if(i===29)assert.equal(Math.round(center)-c.x,380);
+      for (const v of team) assert.ok(v.x>=c.x+95 && v.x<=c.x+c.width-95);
+    }
+  }
+});
+
 test('interrupted turns carry velocity, agree across frame rates and clamp at both ends',()=>{
   function traverse(hz) {
     const c=camera(), p={x:451}, dt=1/hz;
@@ -67,7 +125,7 @@ test('interrupted turns carry velocity, agree across frame rates and clamp at bo
         if(i%(hz/5)===0)turn.push(c.x);
       }
     }
-    assert.deepEqual([Math.round(p.x)-c.x,c.y],[806,0]);
+    assert.deepEqual([Math.round(p.x)-c.x,c.y],[772,0]);
     for(let i=0;i<4*hz;i++)step(-219*dt);
     assert.equal(c.x,0);
     for(let i=0;i<9*hz;i++)step(219*dt);
@@ -88,8 +146,15 @@ test('shared view favors travel until the player bounds take priority, with no p
   };
   step(0,0);
   for(let i=0;i<90;i++)step(3,3);
-  assert.equal((p.x+q.x)/2-c.x,346);
-  for(let i=0;i<90;i++)step(-3,3);
+  assert.equal((p.x+q.x)/2-c.x,380);
+  for(let i=0;i<90;i++) {
+    const before=c.x;
+    step(-3,3);
+    if(i>=18) {
+      assert.equal(c.direction,0);
+      assert.ok(c.x<=before);
+    }
+  }
   assert.equal(c.direction,0);
   const still=p.x;
   for(let i=0;i<150;i++)step(0,4);

@@ -1,6 +1,6 @@
 // Positions are native world pixels. Composition is measured from the left.
 const defaults = {
-  rightFraction:.30, leftFraction:.70, deadZone:20,
+  rightFraction:.33, leftFraction:.67, deadZone:20,
   minPan:.36, maxPan:1.12, panSpeed:410, rampTime:.16,
   edgeMargin:96, maxSeparation:896, softZone:96,
 };
@@ -92,15 +92,18 @@ export class HorizontalCamera {
     }
     if (dt<=0) return;
     let left = Infinity, right = -Infinity;
-    for (const {x} of subjects) {
-      left = Math.min(left,x);
-      right = Math.max(right,x);
+    const slides=[];
+    for (const actor of subjects) {
+      left = Math.min(left,actor.x);
+      right = Math.max(right,actor.x);
+      if (actor.slideRemaining>0) slides.push({actor,x:actor.x});
     }
     const {deadZone,rightFraction,leftFraction,edgeMargin,rampTime} = this.settings;
-    const changed = this.previous?.count!==subjects.length;
-    const dl = changed ? 0 : left-this.previous.left;
-    const dr = changed ? 0 : right-this.previous.right;
-    this.previous = {left,right,count:subjects.length};
+    const previous=this.previous;
+    const changed = previous?.count!==subjects.length;
+    const dl = changed ? 0 : left-previous.left;
+    const dr = changed ? 0 : right-previous.right;
+    this.previous = {left,right,count:subjects.length,slides};
     const distance = Math.max(Math.abs(dl),Math.abs(dr));
     const intent = distance===0 ? null : dl*dr<0 ? 0 : Math.sign(dl+dr);
     if (intent!==this.intent) {
@@ -121,11 +124,32 @@ export class HorizontalCamera {
     if (moving || changed) {
       const fraction = this.direction>0 ? rightFraction : this.direction<0 ? leftFraction : .5;
       target=(left+right)/2-Math.round(this.width*fraction);
+      const bound=target<low ? right : target>high ? left : null;
       speed=(target<low ? dr : target>high ? dl : (dl+dr)/2)/dt;
       target=clamp(target,low,high);
-      // Brake into a fixed world end instead of running into a hard stop.
       if (target===0 || target===this.end) speed=0;
-      else if (target+speed*rampTime/2<=0) { target=0; speed=0; }
+      else if (!reframe && previous.slides.length) {
+        // A ramp to rest covers velocity * rampTime/2. Begin braking at
+        // that exact point, even when it falls partway through this tick.
+        // Keep a running partner's share of the midpoint velocity intact.
+        const frame=dt;
+        const byEnd=(a,b)=>a.actor.slideRemaining-b.actor.slideRemaining;
+        for (const {actor,x} of previous.slides.sort(byEnd)) {
+          const remaining=actor.slideRemaining;
+          const braking=rampTime/2-remaining;
+          if (braking<=0 || (bound!==null && actor.x!==bound)) continue;
+          if (dt>braking) {
+            this.panTo(target-speed*braking,speed,dt-braking,false);
+            dt=braking;
+          }
+          // A partial final step contributes its real displacement only.
+          const velocity=(actor.x-x)/frame/(bound===null ? subjects.length : 1);
+          target+=velocity*remaining;
+          speed-=velocity;
+        }
+      }
+      // Brake into a fixed world end instead of running into a hard stop.
+      if (target+speed*rampTime/2<=0) { target=0; speed=0; }
       else if (target+speed*rampTime/2>=this.end) { target=this.end; speed=0; }
       if (moving && reframe) {
         // Finish the old motion up to the exact threshold crossing.

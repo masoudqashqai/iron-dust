@@ -5,7 +5,7 @@
 3. **Phases 2.5 through 2.5.5 · Approved locally.** The full arsenal and BL refinements were manually approved at `49ffbaf`.
 4. **Phase 2.6 · Implemented locally.** Player survival, recovery, rewards and the HUD await manual approval.
 5. **Phase 2.6.5 · Implemented locally.** Both approved overhead masters are in the sandbox. BL has one rear view for both directions and four recoil cycles. The diagonal and downward artwork stays unchanged.
-6. **Phase 2.6.6 and 2.6.6.1 · Implemented locally.** Expanded Combat Sandbox and directional camera. Awaiting manual approval.
+6. **Phases 2.6.6 through 2.6.6.2 · Implemented locally.** Expanded Combat Sandbox, directional camera and slide stability. Awaiting manual approval.
 7. **Phase 2.6.7 · Implemented locally.** Arcade scoring, streak multipliers, practice HUD and run summaries. Awaiting manual approval.
 
 ## Next phases
@@ -22,9 +22,9 @@
 
 Review each stage with its boss. Preserve the three stages, six chapters, six enemy types, two-phase final boss, seven music loops and the separate victory cue below.
 
-## Phase 2.6.6.1 · Directional camera
+## Phase 2.6.6.2 · Directional camera and slides
 
-The [expanded range](GAME_DESIGN.md#directional-camera) is 2304 × 648 with a 1152 × 648 view. Rightward travel places the runner near 30% from the left, leftward travel near 70%. Ease into each change and keep the last meaningful direction at rest. In co-op, prioritize both active players over forward bias. Only the world scrolls. Review turns, sliding, long shots and shared movement in the [local build](http://127.0.0.1:8073/).
+The [expanded range](GAME_DESIGN.md#directional-camera) is 2304 × 648 with a 1152 × 648 view. Rightward travel places the runner near 33% from the left, leftward travel near 67%. The camera eases into slide endings and keeps the last meaningful direction at rest. In co-op, visibility of both active players takes priority. Only the world scrolls. Review turns, sliding and shared movement in the [local build](http://127.0.0.1:8073/).
 
 ## Phase 2.6.7 · Arcade scoring
 
