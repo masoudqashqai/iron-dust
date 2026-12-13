@@ -1,12 +1,12 @@
 # IRON DUST
 
-**Phase 2.6.5 · Grounded overhead aim and recoil implemented locally**
+**Phase 2.6.6.1 · Expanded Combat Sandbox and directional camera**
 
 The local build includes ID-01’s approved helmet and Black Lotus’s approved rear pose, with separate recoil animations for all four loadouts. Her overhead pose stays the same from either direction. The public development preview remains on Phase 2.3.
 
 [Play locally](http://127.0.0.1:8073/) · [Watch recoil at half speed](http://127.0.0.1:8073/previews/upward-recoil-265.png) · [Compare upward poses](http://127.0.0.1:8073/previews/upward-aim-265.png) · [Verification and rollback](docs/SURVIVAL_REVIEW.md#phase-265-review)
 
-Pick ID-01 or Black Lotus and try the 1152 × 648 Combat Sandbox solo or with a second player.
+Pick ID-01 or Black Lotus and try the 2304 × 648 Combat Sandbox solo or with a second player. The view stays at 1152 × 648.
 
 ## Launch
 
@@ -64,15 +64,17 @@ In solo, stand still and hold **↑** to see BL turn away or ID lift his visor. 
 
 Jump twice from the starting lineup, landing between presses, to reach the upper deck. Aim down at the dummy on the middle deck, or fire diagonally at it from either side. Try dropping through while firing. The lower deck also has a stationary target beneath its left end. In co-op, one player can stay on a deck while the other drops.
 
-Seven targets have 10 HP. The far-right target has 100 HP. All respawn after 1.8 seconds. Hold Fire to keep shooting. The player panel shows HP, total lives including the active life, streak, weapon icon, category, name and level. The separate DEV line counts hits, damage dealt and takedowns.
+Run right from the safe Range 02 lineup. Jump across the transfer deck or follow the open floor underneath. The camera gives you about 70% of the screen ahead in either direction and holds that view when you stop. In co-op, travel together to look ahead. If you spread out, outward movement eases near the shared limit.
 
-Find **D** and **M** on the floor to the left, **S** and **E** on the lower deck. Collect the same category twice to upgrade. Changing categories starts at L1. Pickups return after two seconds. For quick comparisons, click a category and level in each player’s **DEV** controls. These buttons leave the other selection intact. **R** restores the starting loadouts.
+Seven targets have 10 HP, including the moving target under the transfer deck and three grouped on the Range 03 gallery. The far-right target has 100 HP. All respawn after 1.8 seconds. Hold Fire to keep shooting. The player panel shows HP, total lives including the active life, streak, weapon icon, category, name and level. The separate DEV line counts hits, damage dealt and takedowns.
+
+Find **M** on the left floor, **S** on both lower decks, **D** on the starting upper deck and **E** on the transfer deck. Collect the same category twice to upgrade. Changing categories starts at L1. Weapon pickups return after two seconds. For quick comparisons, click a category and level in each player’s **DEV** controls. These buttons leave the other selection intact. **R** restores the starting loadouts.
 
 ### Surviving the range
 
 ID starts with **12 HP** and BL with **10 HP**. Each has three lives and can carry up to five. Move right into **Live Fire**. Duck or slide below the violet high shot (1 HP), then jump over the low orange pulse (2 HP). The middle port tests hits on the lower deck and during a drop. The glowing floor pad marked **Shock** deals 1 HP on contact. After a hit, brackets at your boots show 1.2 seconds of protection. At 1 HP, the Critical indicator and intermittent sparks warn you without changing your abilities.
 
-Collect the teal **H** left of the lineup for up to 2 HP. Find the gold **1UP** on the upper deck for one life. Both return after six seconds. At full capacity, leave the module for a partner. The game credits the first eligible player in P1, P2 order.
+Collect a teal **H** on the floor on either side of Live Fire for up to 2 HP. Find the gold **1UP** on the Range 03 gallery for one life. Both return after six seconds. At full capacity, leave the module for a partner. The game credits the first eligible player in P1, P2 order.
 
 At **15 / 30 / 50** takedowns in one life, earn a Gold, Crimson or Inferno crown. Each adds **2 / 2 / 3** to current and maximum HP. A hit leaves your streak intact. Death resets only your own streak and bonus HP. With lives left, you return after 1.5 seconds at full base health with your weapon, its level and two seconds of protection. Release and press Fire again if you were holding it through the return.
 

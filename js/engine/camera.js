@@ -1,6 +1,7 @@
-// Distances are native world pixels. Smoothing is a time constant in seconds.
+// Positions are native world pixels. Composition is measured from the left.
 const defaults = {
-  deadZone:176, smoothing:.08, maxSpeed:540,
+  rightFraction:.30, leftFraction:.70, deadZone:20,
+  minPan:.18, maxPan:.56, panSpeed:820,
   edgeMargin:96, maxSeparation:896, softZone:96,
 };
 const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
@@ -19,6 +20,9 @@ export class HorizontalCamera {
     this.position = this.target = clamp(left,0,this.end);
     this.x = Math.round(this.position);
     this.y = 0;
+    this.previous = this.intent = null;
+    this.travel = this.direction = 0;
+    this.pan = null;
   }
 
   // Only reduce outward travel. The partner never moves as a side effect,
@@ -32,33 +36,59 @@ export class HorizontalCamera {
     return Math.sign(travel)*Math.min(room,Math.abs(travel)*scale);
   }
 
-  // Supply only active subjects. Hold the last view during a solo collapse.
+  // Only actual displacement counts. A facing change, a short correction
+  // or a hit cannot flip the view. Opposing travel requests a neutral view.
   follow(dt, subjects) {
-    if (!subjects.length || dt<=0) return;
+    if (!subjects.length) {
+      this.previous = this.intent = this.pan = null;
+      this.travel = 0;
+      return;
+    }
+    if (dt<=0) return;
     let left = Infinity, right = -Infinity;
     for (const {x} of subjects) {
       left = Math.min(left,x);
       right = Math.max(right,x);
     }
-    const {deadZone,smoothing,maxSpeed,edgeMargin} = this.settings;
-    const center = (left+right-this.width)/2;
-    const zone = Math.min(deadZone/2,(this.width-(right-left))/2-edgeMargin);
-    const previous = this.target;
-    this.target = clamp(clamp(previous,center-zone,center+zone),0,this.end);
+    const {deadZone,rightFraction,leftFraction,edgeMargin,minPan,maxPan,panSpeed} = this.settings;
+    const changed = this.previous?.count!==subjects.length;
+    const dl = changed ? 0 : left-this.previous.left;
+    const dr = changed ? 0 : right-this.previous.right;
+    this.previous = {left,right,count:subjects.length};
+    const distance = Math.max(Math.abs(dl),Math.abs(dr));
+    const intent = distance===0 ? null : dl*dr<0 ? 0 : Math.sign(dl+dr);
+    if (intent!==this.intent) {
+      this.intent = intent;
+      this.travel = 0;
+    }
+    const before = this.travel;
+    this.travel += distance;
+    const moving = distance>0 && this.travel>=deadZone;
+    if (moving) this.direction = intent;
 
-    // Integrate an exponential follower over the target's travel in this tick.
-    // Limit long pans when a widely separated partner drops out.
-    const blend = smoothing>0 ? -Math.expm1(-dt/smoothing) : 1;
-    const step = (previous-this.position)*blend +
-      (this.target-previous)*(1-blend*smoothing/dt);
-    const next = this.position + clamp(step,-maxSpeed*dt,maxSpeed*dt);
+    // Restrict the target and the in-flight pan to the interval in which
+    // both players fit. At either world end, clamping takes precedence.
     const low = clamp(right+edgeMargin-this.width,0,this.end);
     const high = clamp(left-edgeMargin,0,this.end);
+    if (moving || changed) {
+      const fraction = this.direction>0 ? rightFraction : this.direction<0 ? leftFraction : .5;
+      // Round the two anchors separately to keep a running sprite pixel-stable.
+      this.target = Math.round((left+right)/2)-Math.round(this.width*fraction);
+    }
+    this.target = clamp(this.target,low,high);
+    if (changed || (moving && before<deadZone)) {
+      const duration = clamp(Math.abs(this.target-this.position)/panSpeed,minPan,maxPan);
+      this.pan = {from:this.position,duration,age:0};
+      // Only the portion of the tick after crossing the travel threshold counts.
+      if (moving) dt *= (this.travel-deadZone)/distance;
+    }
+    let next = this.target;
+    if (this.pan) {
+      const t = Math.min(1,(this.pan.age+=dt)/this.pan.duration);
+      next = this.pan.from + (this.target-this.pan.from)*t*t*(3-2*t);
+      if (t===1) this.pan = null;
+    }
     this.position = clamp(next,low,high);
-
-    // Round the lag relative to the tracking edge. At steady speed this
-    // keeps the runner on one pixel column even at fractional world speeds.
-    const pixel = Math.round(this.target)-Math.round(this.target-this.position);
-    this.x = this.position>=this.x ? Math.max(this.x,pixel) : Math.min(this.x,pixel);
+    this.x = Math.round(this.position);
   }
 }

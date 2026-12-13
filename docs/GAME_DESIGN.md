@@ -6,6 +6,16 @@ The Phase 1 room gives ID-01 a slower stride and jump, and Black Lotus a quicker
 
 The Combat Sandbox supports health, lives, telegraphed hazards and cooperative play without friendly fire. Campaign checkpoints and stage transitions remain planned. Each stage will share an environment art family between its run-and-gun chapter and its boss chapter.
 
+## Directional camera
+
+The [sandbox layout](../js/entities/sandbox.js) doubles the world from 1152 × 648 to **2304 × 648**. The viewport remains **1152 × 648** at the original zoom. Five one-way decks, eight targets and eight supplies (previously six) span the two ranges. Range 02 is safe. Range 03 has a gallery above Live Fire and an endurance dummy beyond the shock pad.
+
+The [horizontal camera](../js/engine/camera.js) uses actual displacement. After 20 px of sustained travel it places the runner at 30% from the left when moving right, or 70% when moving left. The old centered dead zone held the runner at its leading edge. Subtracting the requested screen position from the world midpoint gives the new left edge. A time-based eased pan takes 0.18–0.56 s depending on the distance at 820 px/s. Stopping holds the last composition. Facing, aim, brief taps, recoil and vertical motion do not turn the view.
+
+Co-op uses the midpoint of the active players. Opposing travel requests a neutral view. A 96 px margin limits the pan so both stay visible, subject to the actual world ends. Outward movement slows over the last 96 px before the 896 px separation limit, before platform contacts resolve. A surviving player can continue alone. With nobody active the view holds. Safe anchors stay in view near a partner or the last fall.
+
+The constructor accepts viewport dimensions and overrides for the composition fractions, travel threshold, pan timing, edge margin and separation. The [room](../js/scenes/room.js) translates the world canvas once in whole pixels. Muzzles, hits, supplies, projectiles, collision and respawns use world coordinates throughout. The HTML controls and HUD stay fixed.
+
 ## Platform combat
 
 The [input table](../README.md#platform-controls) applies independently to each player. Both Jump bindings use the same action. A fresh Down + Jump press takes priority over firing. A held key, a slide on cooldown or an airborne Down + Jump cannot trigger another move. Opposite horizontal inputs cancel. Resolve aim after landing so continuous fire immediately follows the new surface rules.

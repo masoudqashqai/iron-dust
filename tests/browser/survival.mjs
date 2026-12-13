@@ -2,6 +2,7 @@
 // observes actors. No test hooks are needed in the shipped game.
 import assert from 'node:assert/strict';
 import {boot, ev, stop, room, key, keys, tap, frame} from './browser.mjs';
+import {station} from '../../js/entities/training.js';
 
 async function observe() {
   const {Fighter} = await import('./js/entities/fighter.js');
@@ -214,15 +215,24 @@ async function coop(hz,bl) {
   assert.equal(await ev('document.querySelector("#screen").dataset.scene'),'menu');
 }
 
+// Walk to the relocated station, then start a fresh warning cycle.
+async function approach(hz,bl,coop=false) {
+  const held=coop?['KeyD','ArrowRight']:['ArrowRight'];
+  await open();
+  await dev('training');
+  await keys(held);
+  await advance(hz,(station.x-254-(coop?581:451))/(bl?219:171));
+  await keys(held,false);
+  await dev('training');
+}
+
 async function lanes(hz,bl) {
   // Run into the active lanes, take both hits, then duck under the next
   // high bolt and jump over the low one. No actor is repositioned by the probe.
   await room(false,bl);
-  const {max} = fresh(bl), run = count(hz,(780-451)/(bl ? 219 : 171));
-  await key('ArrowRight');
-  await frame(run,1000/hz);
-  await key('ArrowRight',false);
-  await frame(count(hz,2.2)-run,1000/hz);
+  const {max} = fresh(bl);
+  await approach(hz,bl);
+  await advance(hz,2.2);
   await check(0,{hp:max-1,category:'projectile'});
   await advance(hz,1.9);
   await check(0,{hp:max-3,category:'heavy'});
@@ -238,18 +248,17 @@ async function lanes(hz,bl) {
 async function partnerLanes() {
   for (const dodge of [false,true]) {
     await room(true);
-    await key('ArrowRight');
-    await frame(53);
-    await key('ArrowRight',false);
+    await approach(60,true,true);
+    const start=await ev('ps[0].x');
     if (dodge) await key('ArrowDown');
-    await frame(79);
+    await frame(132);
     await check(1,{hp:dodge ? 10 : 9,state:dodge ? 'crouch' : 'idle'});
     if (dodge) await key('ArrowDown',false);
     await frame(60);
     if (dodge) await tap('Numpad5');
     await frame(45);
     await check(1,{hp:dodge ? 10 : 7,grounded:!dodge});
-    await check(0,{...fresh(false),x:448});
+    await check(0,{...fresh(false),x:start});
   }
 }
 
