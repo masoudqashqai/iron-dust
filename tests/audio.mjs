@@ -38,8 +38,42 @@ test('the bank covers the registry and each take is distinct, non-silent PCM',()
     const bytes=Buffer.from(key,'base64');
     assert.equal(bytes.length%2,0);
     assert.ok(bytes.some(x=>x));
+    for(let i=0;i<bytes.length;i+=2) assert.ok(Math.abs(bytes.readInt16LE(i))<=Math.round(32767*.88));
     assert.ok(!seen.has(key));
     seen.add(key);
+  }
+  const previous=JSON.parse(readFileSync(new URL('../previews/audio-271.json',import.meta.url)));
+  for (const name of ['heavy-shotgun','sawed-off','gatling','hmg','smg','rocket','explosion','magnum','rail']) {
+    for(const old of previous.index[name]) assert.ok(!seen.has(old),name+' still uses an old sample');
+  }
+});
+
+test('co-op reports match actual launches at both levels, with one rocket blast at contact',()=>{
+  for(const level of [1,2]) for(const category of ['M','S','E']) {
+    const players=[new Fighter(id,0,300,arena),new Fighter(bl,1,310,arena)];
+    const {events,range}=kit(...players);
+    const guns=players.map((p,i)=>{
+      p.equip(i && category==='E'?'M':category,level);
+      return p.getWeapon(heroes[p.id]);
+    });
+    const target=range.targets[0];
+    range.targets=[{...target,x:636,home:636,hp:100}];
+    for(let tick=0;tick<36;tick++) {
+      range.update(1/60);
+      players.forEach((p,i)=>{
+        const fired=p.update(1/60,{down:(_,action)=>action==='fire'},heroes[p.id]);
+        const before=events.length;
+        if(fired) range.launch(p,{x:300,y:i?210:480,dx:1,dy:0},guns[i]);
+        const report=fired?[guns[i].id]:[];
+        if(fired && level===2) report.push('boost');
+        assert.deepEqual(events.slice(before),report);
+      });
+      assert.equal(events.filter(e=>e==='explosion').length,range.blasts.length);
+    }
+    if(category==='E') {
+      assert.equal(events.filter(e=>e==='explosion').length,1);
+      assert.equal(range.blasts[0].x,615);
+    }
   }
 });
 

@@ -83,6 +83,23 @@ try {
   assert.deepEqual(await ev('[countSfx("heavy-shotgun"),countSfx("sawed-off"),peakVoices<=20]'),[1,1,true]);
   console.log('Co-op output signal, held fire, release, pause, blur, resume and both shotguns passed');
 
+  // Hold a single target still so both players can fire at the same time.
+  await ev(`rng.targets=[{...rng.targets[0],x:870,home:870,hp:100}];
+    chooseSlot(0,'E');chooseSlot(1,'M');
+    document.querySelectorAll('.test-kit [data-level="2"]').forEach(button=>button.click())`);
+  await frame(42);
+  const shots=await ev('fired.length'),smg=await ev('countSfx("smg")');
+  await keys(fire);
+  await frame(12);
+  await keys(fire,false);
+  assert.deepEqual(await ev('[countSfx("rocket"),countSfx("explosion"),rng.shots.find(s=>s.weapon.id==="rocket")?.speed]'),[1,0,630]);
+  const rounds=await ev('fired.length')-shots;
+  assert.ok(rounds>1);
+  assert.equal(await ev('countSfx("smg")')-smg,rounds-1);
+  await frame(27);
+  assert.deepEqual(await ev('[countSfx("explosion"),rng.blasts.length,rng.blasts[0]?.weapon.level]'),[1,1,2]);
+  console.log('Co-op rocket launch, SMG burst and one detonation on contact passed');
+
   await ev('chooseSlot(0,"D")');
   await keys(['KeyH']);
   await frame(7);

@@ -3,9 +3,9 @@
 const cue = (gain,priority,limit=1) => ({gain,priority,limit});
 export const voiceLimit=20;
 export const sounds={
-  gatling:cue(.39,4,2), rotor:cue(.095,4), 'spin-down':cue(.14,2),
-  hmg:cue(.54,4,2), 'heavy-shotgun':cue(.64,4), rocket:cue(.42,4),
-  magnum:cue(.50,4,2), smg:cue(.33,4,2), 'sawed-off':cue(.57,4), rail:cue(.47,4),
+  gatling:cue(.33,4,2), rotor:cue(.095,4), 'spin-down':cue(.14,2),
+  hmg:cue(.50,4,2), 'heavy-shotgun':cue(.60,4), rocket:cue(.46,4),
+  magnum:cue(.46,4,2), smg:cue(.33,4,2), 'sawed-off':cue(.62,4), rail:cue(.51,4),
   boost:cue(.094,1), charge:cue(.14,2),
 
   impact:cue(.16,1,2), 'heavy-hit':cue(.24,2,2), metal:cue(.16,1,2),

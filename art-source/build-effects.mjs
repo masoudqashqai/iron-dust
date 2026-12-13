@@ -21,6 +21,7 @@ function sheet(w, h) {
     });
   }
   function save(name) {
+    if (process.argv.includes('--ordnance-only') && name!=='ordnance') return;
     writeFileSync(new URL('../assets/effects/'+name+'.png',import.meta.url), png(w,h,data));
   }
   return {dot,cel,save};
@@ -496,45 +497,59 @@ round(11,-4,`
   .............uf....uff
   ............u.....ff
   ...........f`);
+// The three plumes share a fixed core and the same contact pixel at (47,8).
+// Dark fins bracket a cyan throat. A white bevel separates the amber
+// nose from the steel casing against both light and shadowed backgrounds.
+const jet={...metal,c:'39d7ff',i:'bcfcff',j:'20648c',v:'52647b',d:'a2b9c9',
+  a:'ff4815',e:'ff8421',w:'fffefa',u:'ffcf45'};
+const shell=`
+  .kkkk
+  .kaeekkk
+  ..kudvvkkkkkkkkkkkk
+  ..kvdmmkmmmmmmkuyyekk
+  .kkgkkdkdddddpkyeewookk
+  kcvkkivkssvkkvkueooheekk
+  kiwwkcckvmwccvkyeoooyymwwk
+  kcjkkjvkggvjjvkobbbbboekk
+  .kkgkgvkvvvvvgkbbrbbkkk
+  ..kkvddkggggggkkkkkk
+  ..kebvgkkkkkkkk
+  .krbbkk
+  .kkkk`;
 for (const [i,fire] of [
   `
-    ..............rroyyr
-    ..........ttooyyhhho
-    .....r...ooyhhmmlmmy
-    r..toyyhhmmllllllllh
-    ......ttooyyhhmmllmy
-    .............ooyhhhy
-    ...........r....rott`,
+    ..................aeea
+    ...........a..aeeeuuhh
+    ......e......eeuhmmwwm
+    .......aeeuuhhmmwwwwww
+    a.aaeuuhmmwwwwwwwwwiwi
+    .........aeeuhmmwwwwww
+    .......a...aeeuhhhmmwm
+    ................aaeuuh
+    .............e.....aae`,
   `
-    ..........r......rrt
-    ..............toyyho
-    .....r...tooyyhhmllh
-    ..tooyhhmlllllllmllm
-    .......r..tooyyhhllm
-    .............rtoohho
-    ..................tr`,
+    ...............a....ae
+    .............a...aeeuh
+    ........a...aeeuuummmw
+    ..........eeuhmmwwwwww
+    ...aeeuuhhmwwwwwwwwiwi
+    ....a...eeuuuhmmwwwwww
+    ..............aeuhhmwm
+    ...........e..a...aeuh
+    ....................ae`,
   `
-    ...............r.ort
-    .........rr...oyyhhy
-    .....ttoyyhhhmmlmlml
-    .tooyyyhhhhmmllllllm
-    .....tooyyyhhmmlllly
-    ............r.tooyyy
-    .................tot`,
+    ...........a.....aaeea
+    ..............aeuuuhhu
+    .........aeeuuuhmmwwww
+    ....e..aauuhmmmmwwwwww
+    .aeuuhhmmwwwwwwwwwwiwi
+    .......aeeuuhhmmwwwwww
+    ......e......eeuhhmmwm
+    ..............aeeuuhhh
+    ..................aaee`,
 ].entries()) {
-  projectiles.cel(metal,7,(i+4)*16+5,fire);
-  round(i+4,-5,`
-    .kkk
-    .kspkk........kkkk
-    .kgppkkkkkkkkkyhhkk
-    kskmpsmmmmmmmykpmmmk
-    kgklgkpsspkggokyhhoolk
-    kmmmpkmmmlmpphkmmyyyyo
-    kgkgskggtokkgokooobbkk
-    kskgkkggggkkkbkbkkk
-    .kgpskkkkkkkkkk
-    .kgkk
-    .kk`);
+  projectiles.cel(jet,0,(i+4)*16+4,fire);
+  projectiles.cel(jet,22,(i+4)*16+2,shell);
 }
 // Split the outside ribbons from the white pulse. Each point ends at the contact pixel.
 round(7,-5,`

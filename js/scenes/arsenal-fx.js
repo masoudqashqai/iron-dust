@@ -9,14 +9,14 @@ const brass = ['#ba552d','#ffae38','#ffe985','#fffef6'];
 
 function exhaust(ctx,atlas,s) {
   // Clouds stay where they were shed, then lift away from the flight path.
-  const phase=s.distance%9;
-  for(let i=0;i<5;i++) {
-    const back=phase+31+i*9;
+  const phase=s.distance%8;
+  for(let i=0;i<4;i++) {
+    const back=phase+44+i*8;
     if(back>s.distance) break;
-    const puff=Math.round((s.distance-back)/9);
+    const puff=Math.round((s.distance-back)/8);
     const x=Math.round(s.x-back*s.vx/s.speed);
     const y=Math.round(s.y-back*s.vy/s.speed-i+2*Math.sin(puff*2.7));
-    ctx.globalAlpha=.6-i*.12;
+    ctx.globalAlpha=.42-i*.10;
     ctx.drawImage(atlas,38,16*(8+(puff&1)),10,16,x-5,y-8,10,16);
   }
   ctx.globalAlpha=1;
@@ -34,6 +34,15 @@ export function paintRound(ctx,art,s) {
   const width=Math.min(48,Math.ceil(s.distance));
   ctx.translate(Math.round(s.x),Math.round(s.y));
   ctx.rotate(Math.atan2(s.vy,s.vx));
+  if (id==='rocket') {
+    // Let the hot streaks break away behind the nozzle in local flight space.
+    for (let i=0;i<3;i++) {
+      const d=39+i*7+Math.floor((s.distance+i*5)%11);
+      if (d>=s.distance) break;
+      ctx.fillStyle=gold[2-i];
+      ctx.fillRect(-d,(i-1)*3,7-2*i,1);
+    }
+  }
   ctx.drawImage(atlas,48-width,row*16,width,16,1-width,-8,width,16);
   if(id==='rail') {
     // Shed hot pinpoints behind the pulse at regular distances, even at 25 Hz.

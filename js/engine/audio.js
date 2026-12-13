@@ -4,7 +4,10 @@ async function loadBank() {
   const url=new URL('../../assets/audio/effects.json',import.meta.url);
   const response=await fetch(url,{cache:'no-cache'});
   if (!response.ok) throw new Error('Missing audio bank '+url);
-  const {rate,index}=await response.json();
+  return decodeBank(await response.json());
+}
+
+export async function decodeBank({rate,index}) {
   // Signed 16-bit little-endian PCM. Prepare each take once, before the
   // first gesture, without a media codec or opening an output device.
   const bank=new Map();

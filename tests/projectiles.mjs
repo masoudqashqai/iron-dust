@@ -23,7 +23,7 @@ function practice(...positions) {
 
 for (const [owner,get,category,speed,damages,counts=[1,1]] of [
   ['ID',id,'D',960,[1,1]], ['ID',id,'M',1050,[3,3]],
-  ['ID',id,'S',760,[1,1],[7,9]], ['ID',id,'E',420,[7,9]],
+  ['ID',id,'S',760,[1,1],[7,9]], ['ID',id,'E',630,[7,9]],
   ['BL',bl,'D',528,[2,3]], ['BL',bl,'M',800,[1,1]],
   ['BL',bl,'S',650,[2,2],[4,6]], ['BL',bl,'E',1400,[4,5]],
 ]) {
@@ -225,11 +225,11 @@ test('a two-pixel solid stops a rail pulse even inside a single long frame',()=>
   close(shot.y,302);
 });
 
-test('both shotgun fans reach exactly 110% of their old path lengths at unchanged speed',()=>{
-  for(const [get,base,speed,spread] of [[id,[244,270],760,[32,34]],[bl,[174,194],650,[25,25]]]) {
+test('both shotgun fans reach 110% of Phase 2.7.1 path lengths at unchanged speed',()=>{
+  for(const [get,base,speed,spread] of [[id,[268.4,297],760,[32,34]],[bl,[191.4,213.4],650,[25,25]]]) {
     for(const level of [1,2]) {
       const w=get('S',level), reach=base[level-1]*11/10;
-      assert.equal(w.range,reach);
+      close(w.range,reach);
       assert.equal(w.spread,spread[level-1]);
       close(w.lifetime,reach/speed);
       for(const hz of rates) {
@@ -241,15 +241,46 @@ test('both shotgun fans reach exactly 110% of their old path lengths at unchange
           close(s.distance,reach);
           close(Math.hypot(s.x-300,s.y-240),reach);
           const ux=s.vx/speed, uy=s.vy/speed;
-          for(const delta of [-.01,.01]) {
+          for(const distance of [base[level-1]+.01,reach-.01,reach+.01]) {
             const probe=volley(player,at(300,240),w,0,1).find(q=>q.vy===s.vy);
-            const box={x:300+ux*(reach+delta),y:240+uy*(reach+delta)-1,width:1,height:2,target:{hp:10}};
+            const box={x:300+ux*distance,y:240+uy*distance-1,width:1,height:2,target:{hp:10}};
             let hits=0;
             advanceShots([probe],1,arena,[box],()=>hits++,assert.fail);
-            assert.equal(hits,delta<0?1:0);
+            assert.equal(hits,distance<reach?1:0);
           }
         }
       }
     }
+  }
+});
+
+test('rocket flight to contact is time-based, with one blast and no detonation at world edges',()=>{
+  for(const level of [1,2]) {
+    const w=id('E',level);
+    assert.deepEqual([w.radius,w.splash,w.lifetime,w.roundsPerSecond],[level===1?88:106,5,3,1.5]);
+    for(const hz of rates) {
+      for(const distance of [126,315,630]) {
+        const range=practice(100+distance+21);
+        range.launch(hero(),at(100),w);
+        const [shot]=range.shots;
+        while(range.shots.length) range.update(1/hz);
+        close(shot.age,distance/630);
+        close(range.blasts[0].x,100+distance);
+        assert.equal(range.blasts.length,1);
+        assert.equal(range.hits.length,1);
+      }
+      for(const dx of [-1,1]) {
+        const range=practice();
+        range.launch(hero(),at(dx===1?arena.width-2:2,240,dx,0),w);
+        range.update(1/hz);
+        assert.equal(range.shots.length+range.blasts.length,0);
+      }
+    }
+    const range=practice();
+    range.launch(hero(),at(500,400,0,-1),w);
+    const world={...arena,platforms:[solid(300,300,400,2)]}, blasts=[];
+    assert.equal(advanceShots(range.shots,.2,world,[],assert.fail,(_,p)=>blasts.push(p)).length,0);
+    assert.equal(blasts.length,1);
+    close(blasts[0].y,302);
   }
 });

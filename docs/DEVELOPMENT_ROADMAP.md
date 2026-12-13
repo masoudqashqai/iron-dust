@@ -8,6 +8,7 @@
 6. **Phases 2.6.6 through 2.6.6.2 · Implemented locally.** Expanded Combat Sandbox, directional camera and slide stability. The approved camera checkpoint is `831d471`.
 7. **Phase 2.6.7 · Implemented locally.** Arcade scoring, streak multipliers, practice HUD and run summaries. Awaiting manual approval.
 8. **Phase 2.7 · Implemented and verified locally.** Combat sound effects for solo and co-op. Listening and gameplay review remain with the developer.
+9. **Phase 2.7.2 · Open for manual review.** Eight weapon sounds, rocket art and speed, and shotgun reach. Compare the [actual samples](http://127.0.0.1:8073/previews/audio.html) before approving the mix.
 
 ## Next phases
 
@@ -35,13 +36,13 @@ The [expanded range](GAME_DESIGN.md#directional-camera) is 2304 × 648 with a 11
 
 ## Phase 2.7 · Combat sound effects
 
-The original audio checkpoint is `checkpoint/phase-2.7-complete`. Use the [corrected local build](http://127.0.0.1:8073/?v=2.7.1) and [Options](../README.md#sound-effects) to adjust the mix. Publication and music production remain separate.
+The original audio checkpoint is `checkpoint/phase-2.7-complete`. Use the [current local build](http://127.0.0.1:8073/?v=2.7.2) and [Options](../README.md#sound-effects) to adjust the mix. Publication and music production remain separate.
 
 - All eight weapons play from actual launches. Each shotgun volley has one report and one grouped impact if pellets connect. Automatic fire follows the existing firing cadence. The Gatling adds a continuous motor. Level 2 adds an accent. Contacts distinguish metal, armor, rail penetration, explosions and target destruction.
 - Both fighters have distinct footsteps, jumps, landings, slides, deck drops, damage, death and respawn sounds. Steps follow the same half-stride boundaries as the planted animation frames. Pickups, upgrades, healing, extra lives, all three crowns, menu navigation, selection, pause, resume and Game Over also have cues.
 - The [mixer](../js/engine/audio.js) prepares the buffers once and creates playback nodes only when a sound starts. It pans world sounds, limits each cue per player, caps active voices at 20 by priority and softens overlapping peaks. [Combat events](../js/engine/combat-audio.js) stop the motor on release, weapon change or death. Pause, Game Over and scene exit clear combat audio. Losing focus stops playback and suspends the audio context.
 
-The [offline synthesizer](../audio-source/synth.mjs) and [bank builder](../audio-source/build.mjs) produce 53 original cues in 68 takes. The game loads one [local JSON file](../assets/audio/effects.json) containing 32 kHz, 16-bit mono PCM, about 1.40 MB with Base64 encoding. It needs no external audio service or separate WAV. Run `node audio-source/build.mjs` only when rebuilding the bank.
+The [offline synthesizer](../audio-source/synth.mjs) and [bank builder](../audio-source/build.mjs) originally produced 53 cues in 68 takes. The game loads one [local JSON file](../assets/audio/effects.json) containing 32 kHz, 16-bit mono PCM. It needs no external audio service or separate WAV. Run `node audio-source/build.mjs` only when rebuilding the bank.
 
 ### Phase 2.7 verification
 
@@ -57,6 +58,20 @@ Firefox reused the Phase 2.6 entry and selection scripts with the Phase 2.7 room
 The [entry page](../index.html) versions the changed modules together. Keep the import map and entry script in sync when changing their shared interfaces. Scenes can run without a mixer, and playback failures no longer interrupt selection.
 
 At `checkpoint/phase-2.7.1-sandbox-start`, Firefox rendered the environment, fighter and HUD for both solo launches. Each fighter moved and fired once. ID-01 loaded all 53 cues and Black Lotus ran with audio context creation blocked. Chrome also passed a replay of the mixed scripts without a mixer. Neither browser reported JavaScript or network errors after the fix.
+
+### Phase 2.7.2 · Weapon sound and projectile review
+
+The local checkpoint is `checkpoint/phase-2.7.2-weapon-review`. The [A/B preview](http://127.0.0.1:8073/previews/audio.html) plays 24 archived takes and their original gains from `c5af9c4` alongside samples from the live bank. Only the preview loads the archive. The game now has 53 cues and 76 takes in about 1.51 MB. The 43 cues outside the eight firing reports, motor and detonation are unchanged.
+
+- The [synthesis source](../audio-source/arsenal.mjs) layers short pressure pulses, filtered noise and early reflections. ID’s shotgun has a longer low body and a two-part metal return. BL’s has a shorter, brighter double attack in one sample. Both rotate through three takes.
+- The Gatling and SMG each cycle through five variations. The Gatling retains a continuous motor and release. The HMG has a slower, heavier pulse. The Magnum pairs a short crack with a ringing decay, and the rail sweeps through a brief electrical burst. The rocket’s rising propulsion sound and low detonation play on separate events.
+- Only rows 4–6 of the projectile atlas changed. Run `node art-source/build-effects.mjs --ordnance-only` to rebuild it. The rocket travels at 630 px/s and both shotgun levels gained 10% range. See the [measured values](GAME_DESIGN.md#arsenal).
+
+**Technical verification.** The audio, arsenal and projectile suites passed 46 tests. Three focused rocket checks in the camera and scoring suites also passed. Coverage includes both levels, 25–144 Hz flight, thin solids, world exits, offscreen impacts, splash, scoring and contacts just inside and outside the new pellet limits.
+
+Chrome verified co-op launch and impact timing, the Gatling motor, both shotguns, pause, simulated blur, death, respawn, Game Over and saved preferences. The old entry script still started the current room without a mixer in a separate replay. Firefox launched both fighters, including a run with audio blocked. Both browsers loaded and played the A/B samples without JavaScript or network errors.
+
+The highest stored sample was 0.880 of full scale. Four three-second offline L2 mixes at full volume and pans of ±0.25 peaked at or below −2.66 dBFS before the output guard. Folding to mono changed RMS by at most 0.18 dB. The pairs were both shotguns, HMG and SMG, Gatling and SMG, and rockets with impacts plus SMG. Listening on speakers and headphones, co-op clarity and gameplay feel await manual approval.
 
 ## Phase 7 · Future access and Global Scoreboard
 

@@ -45,12 +45,16 @@ When stationary on the floor or a deck, BL turns her back toward the camera to a
 
 The Phase 2.5.1 revision retired BL’s Grenade Launcher. Crimson Rail fires immediately on a clear cooldown, then repeats at 3.5 pulses/s with Fire held. Each pulse travels straight at 1,400 px/s with zero gravity. L1 does 4 HP to one target. L2 does 5 HP to each of up to two distinct targets. The L2 Heavy Machine Gun uses the same penetration rule. The original Rocket Launcher keeps its direct hit and distance-based splash, excluding the direct victim.
 
+Phase 2.7.2 adds 10% to the Phase 2.7.1 ranges, including the earlier Phase 2.5.1 increase.
+
 | Shotgun | L1 range before → after | L2 range before → after | Speed in px/s |
 | --- | --- | --- | --- |
-| Heavy | 244 → 268.4 | 270 → 297 | 760 |
-| Sawed-off | 174 → 191.4 | 194 → 213.4 | 650 |
+| Heavy | 268.4 → 295.24 | 297 → 326.7 | 760 |
+| Sawed-off | 191.4 → 210.54 | 213.4 → 234.74 | 650 |
 
 Each pellet travels 10% farther at its original speed. Lifetime is range divided by speed. An angled pellet’s horizontal displacement is shorter than its path. Counts, spread, damage and shot intervals stayed fixed. Other rounds last at most 2.5 seconds, except rockets at 3 seconds.
+
+ID’s rocket now travels at 630 px/s, up from 420 at both levels. Measured flight times to first contact over 126, 315 and 630 px are 0.20, 0.50 and 1.00 seconds. The 3-second lifetime allows up to 1,890 px of flight before world bounds or an earlier collision. Direct damage remains 7 / 9 HP, splash reaches 88 / 106 px for up to 5 HP, and firing stays at 1.5 shots/s. The animated nose sits on the projectile’s contact point. The casing, exhaust and smoke have no collision area.
 
 The [projectile simulation](../js/engine/projectiles.js) resolves swept contacts by time, including moving dummies. A round retains its launch definition after a pickup or upgrade. It cannot hit the same target twice or damage a player. The floor and solid surfaces stop flight. One-way decks let rounds through. The flash and the shot share the same muzzle position. The SMG’s spread and the shotgun fans remain centered around the selected direction.
 

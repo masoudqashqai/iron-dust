@@ -1,10 +1,10 @@
 # IRON DUST
 
-**Phase 2.7 · Combat sound effects ready for local review**
+**Phase 2.7.2 · Weapon audio, rocket flight and shotgun range ready for local review**
 
 Travel across two connected ranges, earn practice points and test streak rewards solo or in local co-op. The approved Phase 2.6.5 character art and recoil remain in place. The public development preview remains on Phase 2.3.
 
-[Play locally](http://127.0.0.1:8073/) · [Sound effects](#sound-effects) · [Practice score](#practice-score) · [Camera settings](docs/GAME_DESIGN.md#directional-camera) · [Survival review](docs/SURVIVAL_REVIEW.md#phase-267-review)
+[Play locally](http://127.0.0.1:8073/?v=2.7.2) · [A/B listening preview](http://127.0.0.1:8073/previews/audio.html) · [Sound effects](#sound-effects) · [Practice score](#practice-score) · [Camera settings](docs/GAME_DESIGN.md#directional-camera) · [Survival review](docs/SURVIVAL_REVIEW.md#phase-267-review)
 
 Pick ID-01 or Black Lotus and try the 2304 × 648 Combat Sandbox solo or with a second player. The view stays at 1152 × 648.
 
@@ -35,6 +35,8 @@ Use the arrows to navigate, Enter to confirm, Esc to cancel or pause, and F for 
 In **Controls**, select a binding and press its replacement. **Laptop** restores the standard layouts with **K** for co-op P2 fire and **L** for jump. **Defaults** restores all three original Phase 2.2 layouts. Remaps are saved locally, independently of prior versions.
 
 ### Sound effects
+
+Open the [weapon audio preview](http://127.0.0.1:8073/previews/audio.html) for the actual game samples. **A** plays the previous build and **B** plays the redesign. Use **A → B** for a pair. Switch levels to compare automatic bursts and upgrade accents. The two buttons below the weapon list compare the new shotguns and the two rocket impacts. Preview volume is independent of the game.
 
 Press a key or click to enable audio. In **Options**, adjust **Master Volume** (80% by default) and **Sound Effects Volume** (85%) with ← / → or drag the sliders. **Mute** silences all effects without changing either level. The browser saves all three settings locally when storage is available.
 
@@ -127,11 +129,11 @@ Read each pair from L1 to L2. A single value applies at both levels. Shotgun dam
 | --- | --- | --- | --- | --- | --- | --- |
 | ID | D | Industrial Gatling | 1 | 12 → 16 | 960 | Continuous fire |
 | ID | M | Heavy Machine Gun | 3 | 5 | 1,050 | L2 can hit two targets |
-| ID | S | Heavy Shotgun | 1 × 7 → 1 × 9 | 2 | 760 | 32° → 34° fan, range 268.4 → 297 |
-| ID | E | Rocket Launcher | 7 → 9 | 1.5 | 420 | Up to 5 splash HP, radius 88 → 106 px |
+| ID | S | Heavy Shotgun | 1 × 7 → 1 × 9 | 2 | 760 | 32° → 34° fan, range 295.24 → 326.7 |
+| ID | E | Rocket Launcher | 7 → 9 | 1.5 | 630 | Up to 5 splash HP, radius 88 → 106 px |
 | BL | D | Custom .44 Magnum | 2 → 3 | 6 | 528 | Original tracer and impact |
 | BL | M | Compact SMG | 1 | 15 → 18 | 800 | Spread 5° → 3° |
-| BL | S | Sawed-off Shotgun | 2 × 4 → 2 × 6 | 2 | 650 | 25° fan, range 191.4 → 213.4 |
+| BL | S | Sawed-off Shotgun | 2 × 4 → 2 × 6 | 2 | 650 | 25° fan, range 210.54 → 234.74 |
 | BL | E | Crimson Rail | 4 → 5 | 3.5 | 1,400 | Straight pulse, up to two distinct targets at L2 |
 
 **E means Experimental.** ID keeps his Rocket Launcher. BL’s two-handed rail carbine replaces her Grenade Launcher. The pulse launches immediately and travels across the screen. Regular weapons have unlimited ammunition and two levels.
