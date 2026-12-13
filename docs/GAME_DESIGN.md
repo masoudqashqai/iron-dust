@@ -4,13 +4,13 @@ IRON DUST is a single-player and local two-player run-and-gun set in a rebelliou
 
 The Phase 1 room gives ID-01 a slower stride and jump, and Black Lotus a quicker pace and higher jump. A flash and tracer show where each gun fires. Players can loop any pose side by side or switch to Live for input-driven transitions. Focus loss clears keyboard state and pauses the room.
 
-The Combat Sandbox supports health, lives, telegraphed hazards and cooperative play without friendly fire. Campaign checkpoints and stage transitions remain planned. Each stage will share an environment art family between its run-and-gun chapter and its boss chapter.
+The Combat Sandbox supports health, lives, practice scoring, telegraphed hazards and cooperative play without friendly fire. Campaign checkpoints and stage transitions remain planned. Each stage will share an environment art family between its run-and-gun chapter and its boss chapter.
 
 ## Directional camera
 
 The [sandbox layout](../js/entities/sandbox.js) doubles the world from 1152 × 648 to **2304 × 648**. The viewport remains **1152 × 648** at the original zoom. Five one-way decks, eight targets and eight supplies (previously six) span the two ranges. Range 02 is safe. Range 03 has a gallery above Live Fire and an endurance dummy beyond the shock pad.
 
-The [horizontal camera](../js/engine/camera.js) uses actual displacement. After 20 px of sustained travel it places the runner at 30% from the left when moving right, or 70% when moving left. The old centered dead zone held the runner at its leading edge. Subtracting the requested screen position from the world midpoint gives the new left edge. A time-based eased pan takes 0.18–0.56 s depending on the distance at 820 px/s. Stopping holds the last composition. Facing, aim, brief taps, recoil and vertical motion do not turn the view.
+The [horizontal camera](../js/engine/camera.js) uses actual displacement. After 20 px of sustained travel it places the runner at 30% from the left when moving right, or 70% when moving left. The old centered dead zone held the runner at its leading edge. Subtracting the requested screen position from the midpoint of the active players in world coordinates gives the new left edge. A time-based eased pan takes 0.18–0.56 s depending on the distance at 820 px/s. Stopping holds the last composition. Facing, aim, brief taps, recoil and vertical motion do not turn the view.
 
 Co-op uses the midpoint of the active players. Opposing travel requests a neutral view. A 96 px margin limits the pan so both stay visible, subject to the actual world ends. Outward movement slows over the last 96 px before the 896 px separation limit, before platform contacts resolve. A surviving player can continue alone. With nobody active the view holds. Safe anchors stay in view near a partner or the last fall.
 
@@ -62,11 +62,12 @@ The teal **H** restores up to 2 HP and the gold **1UP** adds one life. The first
 
 Each takedown counts toward the firing player’s current life. A late shot from a previous life can still count toward the DEV total. It cannot start a new streak. Each milestone adds its bonus to both current and maximum HP once per life, preserving any existing health deficit.
 
-| Winged crown | Takedowns | HP gained | ID max HP | BL max HP |
-| --- | ---: | ---: | ---: | ---: |
-| Gold | 15 | +2 | 14 | 12 |
-| Crimson | 30 | +2 | 16 | 14 |
-| Inferno | 50 | +3 | 19 | 17 |
+| Winged crown | Takedowns | HP gained | ID max HP | BL max HP | Next defeat |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Normal | 0 | — | 12 | 10 | ×1 |
+| Golden | 15 | +2 | 14 | 12 | ×1.5 |
+| Crimson | 30 | +2 | 16 | 14 | ×2 |
+| Inferno | 50 | +3 | 19 | 17 | ×3 |
 
 Tune the three ascending `{at, bonus}` entries in [`survival.tiers`](../js/engine/survival.js). Solo and co-op share these defaults. To balance co-op separately, set `survival.coopTiers` to its own ordered list. Leaving it `null` keeps the shared values.
 
@@ -80,6 +81,40 @@ A lethal hit spends one life immediately. The fighter collapses for 1.15 s. With
 
 An eliminated fighter stays out while a partner continues. The last elimination opens Game Over after the final collapse. Retry starts a fresh run with the selected lineup. See the [local review guide](SURVIVAL_REVIEW.md) for a short walkthrough.
 
+## Arcade scoring
+
+The [scoring configuration](../js/data/scoring.js) defines the initial balance, eligible sources, multipliers and rounding. An archetype keeps its value in every stage. These are campaign design values. The local game uses dummies for practice.
+
+| First appearance | Regular enemies | Boss | Boss points |
+| --- | --- | --- | ---: |
+| Dust Outpost | A 100 · B 200 | Outpost Crusher | 2,000 |
+| Iron Convoy | C 300 · D 400 | Iron Behemoth | 3,500 |
+| Black Furnace | E 500 · F 600 | Dr. Doomsday, after phase two | 5,000 |
+
+1. Only a final hit produces a defeat. The [run](../js/engine/scoring.js) requires an allowed source, explicit eligibility, a known archetype and a stable encounter ID. Each stage can pay each enemy ID once. Boss credit is unique across the run, including across phases. Scenery and unapproved repeat spawns have no value.
+2. Read the owner's current tier from the same `Vitals` that awards health. Multiply the base by that tier and round to the nearest whole point, with a positive half rounded up. Then advance the streak once. Defeat 15 uses ×1 and defeat 16 uses ×1.5. At Inferno, F pays 1,800. Boss defeats use the same ordering and multiplier. Track bosses separately from regular takedowns.
+3. Keep the final shooter's player and life identifiers on every round, pellet and explosion. Penetration can credit distinct victims. A late shot from a lost life pays its owner the base value without advancing any new streak. Damage never deducts points. Death retains the score and best streak, resets only that fighter to ×1 and clears their temporary HP bonuses.
+
+| Fixed reward | Solo | Local co-op |
+| --- | --- | --- |
+| Deathless stage | 2,000 | 2,000 once for the team if neither fighter died |
+| Remaining lives at campaign completion | 1,000 per life | 1,000 per remaining life credited to its owner |
+| Campaign complete | 5,000 | 5,000 once for the team |
+
+Fixed awards bypass all multipliers. **Team score equals both individual scores plus shared bonuses.** A partner's death leaves the survivor's score, health, multiplier and streak intact.
+
+### Run and summary interfaces
+
+Keep one `ScoreRun` through the entire campaign. It starts at stage 1. Retain the same bodies across chapters or call `replaceFighter` with a body built using its prior `Vitals`. The run restores its weapon and level. The same score, health, lives, streak and multiplier continue. Call `completeStage(number)` once per cleared stage, then `beginStage(next)` between stages. Call `completeCampaign()` after the final stage. Repeated completion events cannot add another reward.
+
+`result()` produces a serializable snapshot with a run ID, rules version, mode, character choices, loadouts, player and team scores, shared rewards, takedowns, boss counts, deaths per stage, current and best streaks, remaining lives, stage summaries and completion status. Practice, developer usage and local ranking eligibility accompany the data. A fresh run, Retry or range reset creates a new session. The in-memory state ends when the page closes. There is no submission or account tracking in this build.
+
+### Practice scoring
+
+The [sandbox](../js/entities/sandbox.js) accepts practice sessions only. Each replenished dummy gets a new practice ID. Both starting floor targets represent A, the lower target B, the moving target C, the gallery group D, E and F from left to right, and the endurance target F. **Dummy streak** controls streak credit. **Next crown** advances the existing streak without adding points. The Survival panel can simulate each boss and each fixed award once. A simulated finish uses the lives held at that moment and leaves the sandbox playable.
+
+The [score panels](../js/scenes/score.js) stay fixed with the survivability HUD. A short floating +points plate uses the defeat location and the tier that earned the award. Nearby rewards can merge. The same three-second winged crown announces maximum HP and the new multiplier. `onAward` exposes the scoring event for feedback and future audio. Practice remains unranked even with an authenticated host.
+
 ## Level design
 
 Each of the three stages has two chapters. Chapter 1 targets approximately 2–3 minutes of run-and-gun gameplay. Chapter 2 targets approximately 1–2 minutes of boss combat.
@@ -92,18 +127,22 @@ Each of the three stages has two chapters. Chapter 1 targets approximately 2–3
 
 Both players share a side-scrolling camera in co-op. Limit each combat section to three platform elevation levels at most. Combine placed enemies, controlled enemy waves, environmental hazards and checkpoints. Build encounters around jumping, crouching, sliding, dropping through platforms and shooting in eight directions. Raise difficulty gradually while keeping the game more forgiving than Contra.
 
+Plan finite enemy counts and stable scoring IDs per encounter. Repeated waves require explicit scoring limits. Reward riskier elevated routes and optional fights without requiring them to finish. Test reaction time for fast BL advances, slower ID approaches, backtracking and split co-op positions. Telegraph hazards before contact, make incoming fire readable and avoid unannounced spawns beside a player.
+
+After all stages exist, compare real enemy populations with the solo and co-op thresholds. Check how often each tier is reachable, whether Inferno's extra health and ×3 dominate the balance, and whether retries or backtracking enable farming.
+
 ## Stage Clear presentation
 
-This sequence is approved for future campaign production. The sandbox has no Stage Clear scene or scoring system.
+This sequence is approved for future campaign production. The sandbox exercises scoring without a Stage Clear scene.
 
 1. Let the final boss defeat animation for the stage finish.
 2. Cut to a brief Stage Clear presentation. Bring a pair of metal wings in from opposite sides on the opening hit of the [Mission Clear jingle](#mission-clear-victory-jingle). Lock the wings around a bold title such as **STAGE 1 CLEARED** on the final impact.
-3. As the sound decays, show a legible performance summary. Candidate fields are stage score, takedowns, best streak and remaining lives. Give each co-op character a separate readout. Leave scoring formulas for the scoring design pass.
+3. As the sound decays, show score earned this stage, campaign total, takedowns, boss reward, best streak, deathless bonus and remaining lives. Give each co-op character a separate readout and distinguish shared rewards.
 4. For Stages 1 and 2, announce the next stage, then enter it. After Stage 3, continue to Dr. Doomsday's conspiracy reveal, the explosion, the open ending and game completion. There is no Stage 4 announcement.
 
 Use original 32-bit arcade artwork with angular industrial lettering, dark steel framing, gold and restrained amber highlights. Keep the motion short and the summary steady for reading. Let the winged emblem echo the Gold, Crimson and Inferno rewards. Anchor it to the title and leave the crown silhouette and player markers unique to streak rewards.
 
-Apply the [campaign carryover rules](#streaks-and-chapter-transitions) at every chapter and stage boundary. Preserve current HP, remaining lives, equipped weapon, its upgrade level, current streak and temporary maximum-HP bonuses for each player independently. The summary grants no automatic refill or repeat bonus. A streak and its bonus HP last until that player dies.
+Apply the [campaign carryover rules](#streaks-and-chapter-transitions) at every chapter and stage boundary. Preserve score, multiplier, current HP, remaining lives, equipped weapon, its upgrade level, current streak and temporary maximum-HP bonuses for each player independently. The summary grants no automatic refill or repeat bonus. A streak and its bonus HP last until that player dies.
 
 ## Enemy progression
 
@@ -114,6 +153,38 @@ The campaign features six regular enemy archetypes and three unique bosses. Reus
 | 1 · Dust Outpost | Two, one easier than the other | None | Outpost Crusher |
 | 2 · Iron Convoy | Two harder types | Both Stage 1 types | Iron Behemoth |
 | 3 · Black Furnace | Two advanced types | Both types introduced in Stage 2 only. No Stage 1 enemies. | Dr. Doomsday, two phases |
+
+## Global Scoreboard and access · Phase 7
+
+This is the future production design. Keep the public GitHub repository, GitHub Pages frontend and vanilla HTML, CSS and JavaScript. Use hosted Supabase Auth with Google OAuth and Supabase PostgreSQL. There is no planned GitHub Pro requirement or dedicated game server. The local development menu stays available for testing.
+
+### Production menu and access
+
+Preserve [the official menu artwork](../assets/ui/menu-keyart.png) and industrial arcade styling. Use the entries in this order.
+
+| Entry | Guest | Google-authenticated player |
+| --- | --- | --- |
+| SINGLE PLAYER | Visibly locked | Campaign |
+| LOCAL CO-OP | Visibly locked | Campaign under one authenticated host |
+| SCOREBOARD | Visibly locked, no reads or submissions | Separate boards, personal bests and eligible submissions |
+| COMBAT SANDBOX | Public demo and local practice | Same unranked practice |
+| OPTIONS | Available | Available |
+
+Offer **Sign in with Google** to guests and display **SIGN IN TO UNLOCK THE FULL CAMPAIGN AND SCOREBOARD**. After sign-in, show the selected nickname, relevant personal best and **SIGN OUT**. Guests cannot access private records. The second local player needs no account. Credit a valid team result to the signed-in host.
+
+### Boards, records and privacy
+
+- **SOLO** displays rank, chosen nickname, character, highest valid campaign score, best streak and completion status where useful.
+- **CO-OP** displays team rank, host nickname, partner nickname or Guest, character combination, combined score and relevant team performance.
+- Keep the boards and personal bests separate. Specify a deterministic tie order before launch, with a stable final tie-breaker. Show only validated records. Do not populate development boards with invented results.
+- Keep account IDs, Google names, email addresses and session details private. Use player-selected display names. Store only necessary profile fields, including authenticated ID, nickname, creation and last login times. Track explicit logout separately from a closed tab. If session duration is needed, estimate it with a heartbeat and inactivity timeout.
+- Derive campaign attempts, completions, solo and co-op bests, best streak and character preferences from eligible records. Phase 2.6.7 collects none of this personal or session data.
+
+### Validation boundary
+
+Keep privileged Supabase credentials, service-role keys, OAuth client secrets and private database credentials out of the public client and repository. Separate any public client configuration. Enforce authenticated reads and account ownership in the hosted service with Row Level Security. Deny anonymous reads and writes through the database API. Route submissions through backend-controlled validation and restrict direct writes.
+
+The public client can be modified. Menu locks express the intended access rules but cannot secure distributed campaign code. Google authentication identifies the host without proving the submitted result. Treat all local flags and scores as untrusted. Bind records to the authenticated account, reject sandbox and developer activity, prevent duplicate submissions by run ID, rate-limit abuse and check score plausibility against rules versions, stage populations, unique defeats, streaks and completion rewards. Evaluate server-authoritative gameplay or other hosted verification separately if stronger guarantees become necessary.
 
 ## Music direction
 

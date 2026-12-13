@@ -5,11 +5,43 @@
 3. **Phases 2.5 through 2.5.5 · Approved locally.** The full arsenal and BL refinements were manually approved at `49ffbaf`.
 4. **Phase 2.6 · Implemented locally.** Player survival, recovery, rewards and the HUD await manual approval.
 5. **Phase 2.6.5 · Implemented locally.** Both approved overhead masters are in the sandbox. BL has one rear view for both directions and four recoil cycles. The diagonal and downward artwork stays unchanged.
-6. **Stage production · Planned.** Develop Dust Outpost first, once the movement, combat and level design decisions below are settled. Follow it with Iron Convoy and Black Furnace, reviewing each stage and its boss together.
+6. **Phase 2.6.6 and 2.6.6.1 · Implemented locally.** Expanded Combat Sandbox and directional camera. Awaiting manual approval.
+7. **Phase 2.6.7 · Implemented locally.** Arcade scoring, streak multipliers, practice HUD and run summaries. Awaiting manual approval.
+
+## Next phases
+
+| Phase | Scope |
+| --- | --- |
+| 2.7 | Combat sound effects |
+| 3 | Dialogue system and character portraits |
+| 4 | Stage 1 · Dust Outpost |
+| 5 | Stage 2 · Iron Convoy |
+| 6 | Stage 3 · Black Furnace |
+| 7 | Google authentication, Supabase and Global Scoreboard |
+| 8 | Final balancing, security review and release |
+
+Review each stage with its boss. Preserve the three stages, six chapters, six enemy types, two-phase final boss, seven music loops and the separate victory cue below.
+
+## Phase 2.6.6.1 · Directional camera
+
+The [expanded range](GAME_DESIGN.md#directional-camera) is 2304 × 648 with a 1152 × 648 view. Rightward travel places the runner near 30% from the left, leftward travel near 70%. Ease into each change and keep the last meaningful direction at rest. In co-op, prioritize both active players over forward bias. Only the world scrolls. Review turns, sliding, long shots and shared movement in the [local build](http://127.0.0.1:8073/).
+
+## Phase 2.6.7 · Arcade scoring
+
+- [Enemy A–F](GAME_DESIGN.md#arcade-scoring) pay 100, 200, 300, 400, 500 and 600 points wherever they appear. Bosses pay 2,000, 3,500 and 5,000 once on final defeat.
+- Start at ×1. Golden at 15 grants ×1.5, Crimson at 30 grants ×2 and Inferno at 50 grants ×3 for subsequent defeats. Preserve the +2, +2 and +3 health rewards. Death keeps the points and resets only that fighter's streak, multiplier and extra maximum HP. Carry run state across chapters and stages.
+- The deathless stage reward is 2,000. Finishing the campaign grants 5,000 plus 1,000 per remaining life. Fixed awards bypass multipliers. Track independent co-op totals, award shared bonuses once and require zero deaths across the team for a deathless stage.
+- Practice points stay in the sandbox. The [local controls](../README.md#practice-score) exercise scoring without campaign entities or online records. Review feedback, HUD readability and co-op ownership before moving on.
+
+## Phase 7 · Future access and Global Scoreboard
+
+Keep the GitHub Pages frontend and use hosted Supabase Auth, Google OAuth and PostgreSQL. Guests can sign in, play the Combat Sandbox or open Options. Only authenticated players can access the campaign, read the scoreboard, view personal records or submit eligible scores. One signed-in host covers both local players. Keep Solo and Co-op leaderboards independent.
+
+Follow the [menu, profile and security plan](GAME_DESIGN.md#global-scoreboard-and-access--phase-7). Protect private account data, show nicknames, enforce database policies and validate submissions on the backend. A modified public client can bypass menu locks and falsify scores. Exclude sandbox and developer activity. Authentication and live records remain future work.
 
 ## Phase 2.4 · Platform mechanics verified
 
-- The Combat Sandbox has two overlapping one-way decks, a solid floor and targets on all three levels. Each fighter tracks support independently.
+- The original Combat Sandbox had two overlapping one-way decks, a solid floor and targets on all three levels. Each fighter tracks support independently.
 - **Down + Jump** drops through one deck or slides on solid ground. A drop takes priority over firing. Holding Jump cannot chain drops.
 - **Down + Fire** aims straight down on a deck. Add Left or Right to aim diagonally without moving. On solid ground these combinations fire horizontally from a crouch.
 - ID and BL have dedicated downward aiming and recoil poses in both directions. The original airborne leg animation continues during a drop.
@@ -54,7 +86,9 @@ Prioritize implementation, responsive play and polished, consistent artwork. Pre
 
 Apply the approved level design principles below. Review platform and movement behavior, then finalize platform use, combat layouts and enemy placement rules before building Dust Outpost. Solid ledges have a collision model for future use. Environmental projectile blocking and stage geometry remain future work. Keep core mechanics settled during stage production and revisit them only when a stage genuinely requires it.
 
-The public Combat Sandbox is a development preview for testing the current build.
+Design encounters around [forward visibility and scoring](GAME_DESIGN.md#level-design). Allow reaction time at both heroes’ speeds, during backtracking and at co-op separation limits. Assign finite eligible populations, reward optional harder routes and prevent farming. After Stage 3, reassess solo and co-op tier reachability, extra HP and the ×3 multiplier against actual enemy counts.
+
+The public Combat Sandbox is the planned demo. Publication remains separate from local review.
 
 ## Approved level design and enemy progression
 
@@ -76,9 +110,9 @@ Plan seven original, seamlessly looping tracks in the [32-bit arcade style](GAME
 
 Plan a separate **2.5–3 second victory jingle** in addition to the seven loops. A distorted guitar and industrial drum hit lead into an original non-lyrical Mongolian-style throat-singing phrase over a short metal riff. A final metallic impact resolves into the summary. Keep the dark arcade synth palette and clear the music for public GitHub Pages distribution. A restrained vocal texture in Dr. Doomsday's final phase remains an optional experiment.
 
-After each boss defeat sequence, bring in metallic wings from both sides and land the industrial stage title on the jingle. Show the performance summary, announce the next stage and carry each player's health, lives, weapon, level, streak and temporary maximum HP forward independently. Only that player's death resets their streak and bonuses. Stage 3 leads to the open ending and game completion.
+After each boss defeat sequence, bring in metallic wings from both sides and land the industrial stage title on the jingle. Show the performance summary, announce the next stage and carry each player's score, multiplier, health, lives, weapon, level, streak and temporary maximum HP forward independently. Only that player's death resets their streak and bonuses. Stage 3 leads to the open ending and game completion.
 
-Follow the [Stage Clear sequence](GAME_DESIGN.md#stage-clear-presentation) and [Mission Clear music brief](GAME_DESIGN.md#mission-clear-victory-jingle) when campaign work begins. Scoring rules remain open. Phase 2.6.4 covers design notes only.
+Follow the [Stage Clear sequence](GAME_DESIGN.md#stage-clear-presentation) and [Mission Clear music brief](GAME_DESIGN.md#mission-clear-victory-jingle) when campaign work begins. Use the Phase 2.6.7 summary data when the audiovisual sequence enters production.
 
 ## Approved narrative and visual direction
 

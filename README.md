@@ -1,19 +1,19 @@
 # IRON DUST
 
-**Phase 2.6.6.1 · Expanded Combat Sandbox and directional camera**
+**Phase 2.6.7 · Arcade scoring and directional camera ready for local review**
 
-The local build includes ID-01’s approved helmet and Black Lotus’s approved rear pose, with separate recoil animations for all four loadouts. Her overhead pose stays the same from either direction. The public development preview remains on Phase 2.3.
+Travel across two connected ranges, earn practice points and test streak rewards solo or in local co-op. The approved Phase 2.6.5 character art and recoil remain in place. The public development preview remains on Phase 2.3.
 
-[Play locally](http://127.0.0.1:8073/) · [Watch recoil at half speed](http://127.0.0.1:8073/previews/upward-recoil-265.png) · [Compare upward poses](http://127.0.0.1:8073/previews/upward-aim-265.png) · [Verification and rollback](docs/SURVIVAL_REVIEW.md#phase-265-review)
+[Play locally](http://127.0.0.1:8073/) · [Practice score](#practice-score) · [Camera settings](docs/GAME_DESIGN.md#directional-camera) · [Verification and rollback](docs/SURVIVAL_REVIEW.md#phase-267-review)
 
 Pick ID-01 or Black Lotus and try the 2304 × 648 Combat Sandbox solo or with a second player. The view stays at 1152 × 648.
 
 ## Launch
 
-From the project directory on Windows, run:
+Run the following command from the project directory on Windows. The larger queue accommodates the initial burst of module requests.
 
 ```powershell
-py -m http.server 8073 --bind 127.0.0.1
+py -c "from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer; ThreadingHTTPServer.request_queue_size=64; ThreadingHTTPServer(('127.0.0.1',8073),SimpleHTTPRequestHandler).serve_forever()"
 ```
 
 Open [the arcade](http://127.0.0.1:8073/). On systems with `python3`, substitute it for `py`. Any static HTTP host can serve the same directory. The browser loads the ES modules, font, and artwork locally with relative URLs.
@@ -76,11 +76,19 @@ ID starts with **12 HP** and BL with **10 HP**. Each has three lives and can car
 
 Collect a teal **H** on the floor on either side of Live Fire for up to 2 HP. Find the gold **1UP** on the Range 03 gallery for one life. Both return after six seconds. At full capacity, leave the module for a partner. The game credits the first eligible player in P1, P2 order.
 
-At **15 / 30 / 50** takedowns in one life, earn a Gold, Crimson or Inferno crown. Each adds **2 / 2 / 3** to current and maximum HP. A hit leaves your streak intact. Death resets only your own streak and bonus HP. With lives left, you return after 1.5 seconds at full base health with your weapon, its level and two seconds of protection. Release and press Fire again if you were holding it through the return.
+At **15 / 30 / 50** takedowns in one life, earn a Golden, Crimson or Inferno crown. Each adds **2 / 2 / 3** to current and maximum HP. A hit leaves your streak intact. Death resets only your own streak and bonus HP. With lives left, you return after 1.5 seconds at full base health with your weapon, its level and two seconds of protection. Release and press Fire again if you were holding it through the return.
 
 An eliminated partner stays out. When the last fighter finishes their final collapse, choose **Retry** for a fresh lineup or **Main menu**. No lives are shared.
 
 **C** keeps player progress and loadouts, including an eliminated partner's status. Future chapters and stages must carry each player's streak and extra maximum HP forward. See [survival settings](docs/GAME_DESIGN.md#streaks-and-chapter-transitions) for co-op tuning.
+
+### Practice score
+
+Score stays local to the current run. The two floor targets near the start pay **100** each, the lower target **200** and the moving target **300**. The gallery group pays **400 / 500 / 600** from left to right. The endurance dummy pays **600**.
+
+The final hit earns points. Defeats 15, 30 and 50 unlock **×1.5**, **×2** and **×3** for the next defeat. Death keeps your points and returns your multiplier to ×1. In co-op the team total includes both scores plus shared bonuses. **C** keeps scores and lives. **R** or Retry starts a fresh practice run.
+
+Open **Survival** to test a crown, then simulate a boss or a fixed award. Bosses use the selected player's multiplier. Deathless and campaign completion pay once for the team. Life bonuses go to their owners. See [scoring rules](docs/GAME_DESIGN.md#arcade-scoring) and the [future access plan](docs/GAME_DESIGN.md#global-scoreboard-and-access--phase-7). No sandbox score qualifies for ranking.
 
 ### Developer controls
 
@@ -94,6 +102,9 @@ In the Live animation mode, click **Survival** at bottom right. The panel works 
 | − Life / + Life / Lives ×3 | Adjust lives between one and five or restore the starting count |
 | Drop H / Drop 1UP | Drop a collectible above the selected player. Ordinary collection rules apply |
 | Next crown | Advance the selected streak to the next milestone without changing dummy statistics |
+| Boss 1 / Boss 2 / DD final | Simulate one completed boss defeat for 2,000 / 3,500 / 5,000 base points, each once per run |
+| Deathless stage | Add 2,000 if no player has died |
+| Finish + lives | Add 5,000 plus 1,000 per remaining life once, then keep practicing |
 | Live fire / Dummy streak | Toggle hostile shots and the pad together, or change whether defeated dummies grant streak credit |
 | Reset P1 / Reset P2 | Restart that fighter’s health, lives and streak test, retaining the loadout |
 | Game over | Trigger final deaths for the participants still in the run |
@@ -152,4 +163,4 @@ Open the [local review viewer](http://127.0.0.1:8073/previews/arsenal.html) for 
 
 The scene modules live in `js/scenes`. The draw order and asset loader live in `js/engine/art.js`. Physical key bindings live in `js/input/keyboard.js`. Display preferences use local browser storage.
 
-Follow the [essential testing policy](docs/DEVELOPMENT_ROADMAP.md#development-policy-for-future-sessions). Run `node --test tests/*.mjs` with Node.js 24 for the simulation tests. With the local server running, use `node tests/browser/survival.mjs --smoke` for player state and `node tests/browser/gaze.mjs` for directional play. See [Game design](docs/GAME_DESIGN.md#platform-combat) for the collision rules.
+Follow the [essential testing policy](docs/DEVELOPMENT_ROADMAP.md#development-policy-for-future-sessions). The [current review guide](docs/SURVIVAL_REVIEW.md#phase-267-review) lists focused camera and scoring checks. Run `node --test tests/*.mjs` with Node.js 24 when the full simulation suite is needed. See [game design](docs/GAME_DESIGN.md#platform-combat) for the collision rules.

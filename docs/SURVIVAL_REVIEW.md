@@ -1,6 +1,22 @@
 # IRON DUST · Survival review
 
-Phase 2.6 is implemented in the [local Combat Sandbox](http://127.0.0.1:8073/). Both downward stances and the Phase 2.6.3 upward diagonals are approved. Phase 2.6.5 adds the approved overhead masters and live recoil. The public preview remains at Phase 2.3.
+The [local Combat Sandbox](http://127.0.0.1:8073/) includes the approved Phase 2.6.5 character work, the expanded range, directional camera and practice scoring. The public preview remains at Phase 2.3.
+
+## Phase 2.6.7 review
+
+**Ready for manual gameplay approval.** Run right from Range 02 to Range 03, reverse mid-run and stop to aim. The runner should settle at about 30% from the left while traveling right and 70% while traveling left. Try a co-op split, let one partner fall and keep moving. Check that the return is visible. Open **Survival**, choose **Next crown** and try the boss and bonus buttons. Watch the multiplier reset independently on death. All points here are practice only.
+
+The five camera and seven score tests passed. Ten targeted combat, return and hazard checks also passed. Chrome measured ID and BL at columns 346 and 806, traversed both ends, held the view during stationary aim and exercised shared movement, separation, pointer controls and respawn. The score smoke test verified a moving-target +300 stayed at its world location, the transfer-deck pickup, fixed HUD positions, independent crowns and bonuses, lineup, practice isolation and clean Retry. Both final browser checks finished without JavaScript or network errors.
+
+Use the [local launch command](../README.md#launch) before the browser checks. The larger queue handles the initial burst of module requests. No additional packages are needed.
+
+```powershell
+node --test tests/camera.mjs tests/scoring.mjs
+node tests/browser/camera.mjs
+node tests/browser/scoring.mjs
+```
+
+The [essential testing policy](DEVELOPMENT_ROADMAP.md#development-policy-for-future-sessions) leaves camera feel and visual approval to manual play. Campaign balance depends on the future encounter counts. No public deployment, authentication, online submission or Phase 2.7 work is included.
 
 ## Manual review
 
@@ -11,7 +27,7 @@ Use **Live** animation mode. The [Survival panel](../README.md#developer-control
 3. **Return to play.** Equip an L2 weapon and use **Death**. Check the collapse, safe landing and brief protection. The fighter returns with the same loadout and base HP. Press Fire again if you held it through the return.
 4. **Try co-op.** Give P2 a crown, then spend P1’s last life. P2 should keep moving and firing with their own health, lives and streak. Use **Game over**, wait for the final collapse and choose **Retry** to restart with the same heroes.
 
-See the [survival rules](GAME_DESIGN.md#player-survival) for timing, configuration and the intended carryover through future chapters and stages. For the current changes, see the [overhead review](#phase-265-review).
+See the [survival rules](GAME_DESIGN.md#player-survival) for timing, configuration and the intended carryover through future chapters and stages. For the current changes, see the [camera and scoring review](#phase-267-review).
 
 ## Recovered materials and verification history
 
@@ -80,13 +96,19 @@ Omit `--sheet` for a short live check without replaying the baseline or writing 
 | `477692e` | Quick-release fix, focused tests and gameplay comparison |
 | `checkpoint/phase-2.6.4-review` | Local review build and approved future Mission Clear notes |
 | `a123779` | Approved rear A revision 03 and ID candidate, before integration. Also named `checkpoint/phase-2.6.5-before-live` |
-| `checkpoint/phase-2.6.5-complete` | Local build with the approved poses, recoil, motion clip and gameplay comparison |
+| `171c8c2` | Approved Phase 2.6.5 baseline, also `checkpoint/phase-2.6.6-before` |
+| `15931d4` | Recovered expanded sandbox before directional tracking, `checkpoint/phase-2.6.6-recovered` |
+| `8aea8c5` | Directional camera and world checks, `checkpoint/phase-2.6.6.1-complete` |
+| `a0a92b0` | Reusable scoring and stage records, `checkpoint/phase-2.6.7-scoring` |
+| `b849804` | Defeat ownership and existing streak integration, `checkpoint/phase-2.6.7-multipliers` |
+| `8dea0b7` | Practice HUD, controls, score effects and co-op smoke test, `checkpoint/phase-2.6.7-practice` |
+| `checkpoint/phase-2.6.7-complete` | Local manual review build with documentation and essential verification |
 
-With a clean working tree, switch to the prior local checkpoint to play the build from before integration. This leaves development history intact.
+To inspect the directional camera before practice scoring, start with a clean working tree and switch to its checkpoint. The experiment branch retains the later work.
 
 ```powershell
 git status --short
-git switch --detach checkpoint/phase-2.6.5-before-live
+git switch --detach checkpoint/phase-2.6.6.1-complete
 ```
 
 Reload the [local game](http://127.0.0.1:8073/) after switching. Return with `git switch experiment/phase-2.6-survival` and reload again. The development branch retains the later work.
