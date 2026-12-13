@@ -1,10 +1,10 @@
 # IRON DUST
 
-**Phase 2.6.3 · Upward aiming ready for manual review**
+**Phase 2.6.4 · Grounded overhead aim ready for manual review**
 
 The approved local baseline is Phase 2.5.5 at `49ffbaf`, including Black Lotus’s vertical recoil and the complete arsenal. The public development preview remains on Phase 2.3.
 
-[Play locally](http://127.0.0.1:8073/) · [Compare upward poses](http://127.0.0.1:8073/previews/upward-aim-263.png) · [Watch the survival comparisons](http://127.0.0.1:8073/previews/survival.html) · [Verification and rollback](docs/SURVIVAL_REVIEW.md)
+[Play locally](http://127.0.0.1:8073/) · [Compare upward poses](http://127.0.0.1:8073/previews/upward-aim-264.png) · [Watch the survival comparisons](http://127.0.0.1:8073/previews/survival.html) · [Verification and rollback](docs/SURVIVAL_REVIEW.md#phase-264-review)
 
 Pick ID-01 or Black Lotus and try the 1152 × 648 Combat Sandbox solo or with a second player.
 
@@ -58,7 +58,7 @@ Tune slides in [fighter.js](js/entities/fighter.js). The dedicated [ID-01](asset
 
 Combine a vertical direction with left or right for diagonal fire. **R** resets the range. **G** shows collision boxes and foot anchors. **C** compares both heroes in solo or restores the co-op lineup. **[** and **]** cycle through Live, Idle, Run, Jump, Fall, Fire, Crouch, Crouch Fire and Slide.
 
-In solo, hold **W** and add **↑** to aim overhead. Add **←** or **→** to run while aiming diagonally, then jump with **E**. Watch BL's chin and eye line or ID's visor as the direction changes. From a deck, try **↓ + W** to compare ID's lowered visor with BL's approved downward stance.
+In solo, stand still and hold **↑** to see BL turn away or ID lift his visor. Hold **W** to fire. Watch BL's shoulders, hair and planted feet as you change weapons with the DEV buttons. Add **←** or **→** for diagonal running fire, release the direction to return overhead, then jump with **E**. From a deck, try **↓ + W** to compare the approved downward stances.
 
 ## Combat Sandbox
 
@@ -119,7 +119,9 @@ Tune the starting weapons in [assets.json](js/data/assets.json) and the other we
 
 ## Review files
 
-The [Phase 2.6.3 comparison](previews/upward-aim-263.png) pairs the previous and current upward poses at native size and 4×. The [art notes](docs/ART_DIRECTION.md#phase-263--upward-aim) explain how the heads follow recoil. The [2.6.1 sheet](previews/directional-aim.png) preserves ID's approved downward poses and the earlier upward versions.
+The [Phase 2.6.4 comparison](previews/upward-aim-264.png) pairs live overhead poses from 2.6.3 and 2.6.4 at native size and 4×. The lower row shows BL's four grips and a sample of shotgun recoil at 3×. See the [art notes](docs/ART_DIRECTION.md#phase-264--grounded-overhead-aim), [previous upward poses](previews/upward-aim-263.png) and [approved ID downward poses](previews/directional-aim.png).
+
+The [Mission Clear brief](docs/DEVELOPMENT_ROADMAP.md#mission-clear--approved-for-future-production) records the future victory cue and stage transition. Both remain in design.
 
 The [Phase 2.6 viewer](http://127.0.0.1:8073/previews/survival.html) includes game-speed clips, [hurt poses](previews/survival-hurt-D-1x.png), [collapse timing](previews/survival-death-D-1x.png), [HUD states](previews/survival-hud.png) and [Game Over](previews/survival-end.png). Use 1× for native pixels or zoom for the enlarged views.
 

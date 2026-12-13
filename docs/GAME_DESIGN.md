@@ -23,6 +23,8 @@ Dropping clears jump buffering and edge grace. Only the dropping fighter ignores
 
 BL stands upright when firing straight down from a one-way deck. She turns partway toward the camera while retaining her travel direction. Only the artwork changes during the turn. The brief release uses her upright diagonal cel. Her collision box is 19 × 71 px, including the first shot from a crouch. Ordinary crouching stays at 47 px high. ID keeps his 78 px deck pose and 83 px standing height. Directional input immediately selects diagonal aim, and a drop immediately restores the airborne pose.
 
+When stationary on the floor or a deck, BL turns her back toward the camera to aim straight up. She keeps her last travel direction, her standing collision box and her firing clock. A weapon-specific arm pose and body reaction follow each shot. The vertical muzzle moves with the raised hands. Existing spread and pellet patterns stay centered on straight up. Releasing all inputs briefly lowers her arms through diagonal aim. Movement, firing, jumping and deck input interrupt that drawing immediately.
+
 ## Arsenal
 
 [All sixteen configurations](../README.md#weapon-statistics) share the same controls. D selects a signature weapon, M an automatic weapon, S a shotgun, and E an Experimental weapon. The HUD and the selected loadout belong to each player. A different pickup equips L1, a matching pickup upgrades it, and a further match shows MAX. At simultaneous contact the lower player number gets the pickup. The range replaces each pickup after two seconds. Its DEV buttons can change the category or level independently.
@@ -80,6 +82,19 @@ Each of the three stages has two chapters. Chapter 1 targets approximately 2–3
 
 Both players share a side-scrolling camera in co-op. Limit each combat section to three platform elevation levels at most. Combine placed enemies, controlled enemy waves, environmental hazards and checkpoints. Build encounters around jumping, crouching, sliding, dropping through platforms and shooting in eight directions. Raise difficulty gradually while keeping the game more forgiving than Contra.
 
+## Stage Clear presentation
+
+This sequence is approved for future campaign production. The sandbox has no Stage Clear scene or scoring system.
+
+1. Let the final boss defeat animation for the stage finish.
+2. Cut to a brief Stage Clear presentation. Bring a pair of metal wings in from opposite sides on the opening hit of the [Mission Clear jingle](#mission-clear-victory-jingle). Lock the wings around a bold title such as **STAGE 1 CLEARED** on the final impact.
+3. As the sound decays, show a legible performance summary. Candidate fields are stage score, takedowns, best streak and remaining lives. Give each co-op character a separate readout. Leave scoring formulas for the scoring design pass.
+4. For Stages 1 and 2, announce the next stage, then enter it. After Stage 3, continue to Dr. Doomsday's conspiracy reveal, the explosion, the open ending and game completion. There is no Stage 4 announcement.
+
+Use original 32-bit arcade artwork with angular industrial lettering, dark steel framing, gold and restrained amber highlights. Keep the motion short and the summary steady for reading. Let the winged emblem echo the Gold, Crimson and Inferno rewards. Anchor it to the title and leave the crown silhouette and player markers unique to streak rewards.
+
+Apply the [campaign carryover rules](#streaks-and-chapter-transitions) at every chapter and stage boundary. Preserve current HP, remaining lives, equipped weapon, its upgrade level, current streak and temporary maximum-HP bonuses for each player independently. The summary grants no automatic refill or repeat bonus. A streak and its bonus HP last until that player dies.
+
 ## Enemy progression
 
 The campaign features six regular enemy archetypes and three unique bosses. Reuse the original assets for each returning enemy type.
@@ -103,3 +118,17 @@ All seven core tracks must loop seamlessly.
 | Black Furnace | One stage track | Two distinct tracks, one per Dr. Doomsday phase |
 
 Menu and ending music will be designed later.
+
+### Mission Clear victory jingle
+
+Write an original **2.5–3 second** cue that plays once on a successful stage clear. Keep all seven looping tracks. Give IRON DUST a recognizable industrial-metal victory sound through the same dark synth and retro arcade production as the score. Avoid orchestral fanfare and UI notification sounds.
+
+| Moment | Sound | Picture |
+| --- | --- | --- |
+| Opening beat | A distorted guitar attack and a heavy industrial percussion hit establish victory immediately. | The wings enter from both sides. |
+| Middle | Layer a deep Mongolian-style throat-singing texture into a short, aggressive metal riff and metallic rhythm. Keep the vocal brief and the riff distinct. | The wings converge around the title. |
+| Final beat | Resolve the riff on a heavy metallic impact. Leave a short natural decay and a clean end. | The title lands, then the performance summary appears. |
+
+Use an original short, non-lyrical vocalization. Do not copy a song, melody, recording or identifiable artist's performance. Use original music and recordings or assets licensed for public GitHub Pages distribution.
+
+The approved use for throat singing is Mission Clear. A restrained texture during Dr. Doomsday's final phase is an optional idea for a later listening test.

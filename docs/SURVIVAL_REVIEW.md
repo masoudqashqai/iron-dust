@@ -1,6 +1,6 @@
 # IRON DUST · Survival review
 
-Phase 2.6 is implemented in the [local Combat Sandbox](http://127.0.0.1:8073/). ID's downward aim was approved at Phase 2.6.1. Phase 2.6.3 revises upward aim for manual review. The public preview remains at Phase 2.3.
+Phase 2.6 is implemented in the [local Combat Sandbox](http://127.0.0.1:8073/). Both downward stances and the Phase 2.6.3 upward diagonals are approved. Phase 2.6.4 revises stationary overhead aim for manual review. The public preview remains at Phase 2.3.
 
 ## Manual review
 
@@ -11,7 +11,7 @@ Use **Live** animation mode. The [Survival panel](../README.md#developer-control
 3. **Return to play.** Equip an L2 weapon and use **Death**. Check the collapse, safe landing and brief protection. The fighter returns with the same loadout and base HP. Press Fire again if you held it through the return.
 4. **Try co-op.** Give P2 a crown, then spend P1’s last life. P2 should keep moving and firing with their own health, lives and streak. Use **Game over**, wait for the final collapse and choose **Retry** to restart with the same heroes.
 
-See the [survival rules](GAME_DESIGN.md#player-survival) for timing, configuration and the intended carryover through future chapters and stages. For the Phase 2.6.3 changes, compare horizontal and upward fire in the current game.
+See the [survival rules](GAME_DESIGN.md#player-survival) for timing, configuration and the intended carryover through future chapters and stages. For the current changes, see the [overhead review](#phase-264-review).
 
 ## Recovered materials and verification history
 
@@ -38,9 +38,20 @@ The [new comparison](../previews/upward-aim.png) uses the same inputs with the P
 
 The [four upward poses](../previews/upward-aim-263.png) use the same gameplay frames as the prior build. In the short co-op check against `394819f`, the 15 shots, sampled poses and flashes matched. Both players' horizontal and downward samples remained identical.
 
-Use `node tests/browser/gaze.mjs` for the short gameplay check. Add `--sheet` to regenerate the Phase 2.6.3 comparison. See the [development policy](DEVELOPMENT_ROADMAP.md#development-policy-for-future-sessions) for when to expand coverage.
+## Phase 2.6.4 review
 
-Check expressions, sustained fire, transitions, recoil feel and survival balance in the [game](http://127.0.0.1:8073/) before approval. The sandbox has no campaign transitions yet. The Node test verifies that the same player state can be carried into another world.
+Start with the [compact comparison](../previews/upward-aim-264.png). In the [game](http://127.0.0.1:8073/), try BL from both directions with D, M, S and E at both levels. Hold Up before firing, then try pressing both together. Compare a single tap with held fire. Watch the chin, hair, hand spacing and planted feet. Release to standing or interrupt with movement, a jump or downward fire on a deck. Compare ID's vertical visor with his approved diagonal. Artistic and gameplay approval remains with the developer.
+
+The arsenal, platform and overhead suites passed 34 focused tests. The short Chrome check loaded the new atlas and exercised the Magnum L1, SMG L2, sawed-off L1 and Crimson Rail L2. Each showed torso motion, steady boot pixels and a vertical launch aligned with the drawn muzzle and flash. A quick-release check covers the late flash that could reappear at waist height.
+
+The co-op replay against `1088554` preserved all 15 shot times and headings. BL's grounded overhead origin follows the new grip. Both fighters' sampled horizontal, upward running diagonal, airborne vertical, deck and drop crops matched the previous build. These checks cover representative samples under the [essential testing policy](DEVELOPMENT_ROADMAP.md#development-policy-for-future-sessions).
+
+```powershell
+node --test tests/arsenal.mjs tests/platforms.mjs tests/overhead.mjs
+node tests/browser/gaze.mjs --sheet
+```
+
+Omit `--sheet` for a short live check without replaying the baseline or writing the preview.
 
 ## Local recovery
 
@@ -53,13 +64,18 @@ Check expressions, sustained fire, transitions, recoil feel and survival balance
 | `ecc82f3` | Complete Phase 2.6 before the directional refinements. Also named `checkpoint/phase-2.6-complete` |
 | `d384abe` | Approved ID downward artwork and previous upward poses. Also named `checkpoint/phase-2.6.2-before` |
 | `394819f` | Phase 2.6.2 before the subtle head adjustments. Also named `checkpoint/phase-2.6.3-before` |
-| `checkpoint/phase-2.6.3-review` | Four updated upward poses, pending manual approval |
+| `1088554` | Phase 2.6.3 review and clean `checkpoint/phase-2.6.4-before` |
+| `5fa75aa` | Rear Magnum study and native master for both turns |
+| `f8f87e9` | Four static grips and vertical weapon registration |
+| `164e68a` | First animated turn, four recoil tracks and ID's visor |
+| `477692e` | Quick-release fix, focused tests and gameplay comparison |
+| `checkpoint/phase-2.6.4-review` | Local review build and approved future Mission Clear notes |
 
-With a clean working tree, use a temporary branch to play the recovered build. Substitute `ecc82f3` to keep the survival fixes and inspect the earlier aiming poses, or `49ffbaf` for the approved baseline.
+With a clean working tree, switch to the prior local checkpoint to play the pre-2.6.4 build. This leaves development history intact.
 
 ```powershell
 git status --short
-git switch -c review/recovered-survival cdde95f
+git switch --detach checkpoint/phase-2.6.4-before
 ```
 
 Reload the [local game](http://127.0.0.1:8073/) after switching. Return with `git switch experiment/phase-2.6-survival` and reload again. The development branch retains the later work.

@@ -4,7 +4,7 @@
 2. **Phase 2.4.1 · Approved locally.** Grounded aim and platform combat were accepted at `389f03f`.
 3. **Phases 2.5 through 2.5.5 · Approved locally.** The full arsenal and BL refinements were manually approved at `49ffbaf`.
 4. **Phase 2.6 · Implemented locally.** Player survival, recovery, rewards and the HUD await manual approval.
-5. **Phase 2.6.3 · Local review.** ID's downward aim is approved. The revised upward poses await manual review.
+5. **Phase 2.6.4 · Local review.** The new grounded overhead poses await manual artistic and gameplay approval. Keep the approved diagonal and downward artwork.
 6. **Stage production · Planned.** Develop Dust Outpost first, once the movement, combat and level design decisions below are settled. Follow it with Iron Convoy and Black Furnace, reviewing each stage and its boss together.
 
 ## Phase 2.4 · Platform mechanics verified
@@ -33,12 +33,13 @@ The [arsenal viewer](http://127.0.0.1:8073/previews/arsenal.html) and [verificat
 - The [local game](http://127.0.0.1:8073/) includes test lanes, a shock pad and Survival controls. Review the [clips](http://127.0.0.1:8073/previews/survival.html) and [verification notes](SURVIVAL_REVIEW.md) before approving the character art and gameplay.
 - The public preview remains at Phase 2.3. Publication, actual enemy encounters, stage checkpoints, campaign transitions, final audio and stage production remain future work. Revisit streak pacing when encounters have real enemy counts.
 
-## Phases 2.6.1 through 2.6.3 · Directional artwork
+## Phases 2.6.1 through 2.6.4 · Directional artwork
 
 - **2.6.1** established the [approved downward visor and stance](../previews/directional-aim.png) for ID at `d384abe`. Preserve these and BL's 2.5.5 downward animations. The upward poses required revision.
 - **2.6.2** used [larger head drawings](../previews/upward-aim.png) that were rejected in manual review.
-- **2.6.3** keeps the original side profiles and uses [small changes to the eyes, visor and chin](ART_DIRECTION.md#phase-263--upward-aim).
-- Compare the [four upward poses](../previews/upward-aim-263.png) and play the [local build](http://127.0.0.1:8073/). Await manual artistic and gameplay approval. Publication and Phase 2.7 remain on hold.
+- **2.6.3** kept the original side profiles and used [small changes to the eyes, visor and chin](ART_DIRECTION.md#phase-263--upward-aim). Manual review accepted both upward diagonals. BL's side profile still obscured her upward gaze.
+- **2.6.4** gives BL a rear three-quarter turn for stationary grounded upward aim. The four grips and body reactions share her planted stance. ID's overhead visor and jaw incline slightly toward the target.
+- Compare the [gameplay samples](../previews/upward-aim-264.png) and play the [local build](http://127.0.0.1:8073/). Await manual artistic and gameplay approval. Publication and Phase 2.7 remain on hold.
 
 ## Development policy for future sessions
 
@@ -70,6 +71,14 @@ Introduce six regular enemy archetypes across three stages and reuse their asset
 ## Approved music direction
 
 Plan seven original, seamlessly looping tracks in the [32-bit arcade style](GAME_DESIGN.md#music-direction). Use one gameplay track per stage, one boss track each for Stages 1 and 2, and a distinct track for each of Dr. Doomsday’s two phases. Defer menu and ending music until later.
+
+## Mission Clear · Approved for future production
+
+Plan a separate **2.5–3 second victory jingle** in addition to the seven loops. A distorted guitar and industrial drum hit lead into an original non-lyrical Mongolian-style throat-singing phrase over a short metal riff. A final metallic impact resolves into the summary. Keep the dark arcade synth palette and clear the music for public GitHub Pages distribution. A restrained vocal texture in Dr. Doomsday's final phase remains an optional experiment.
+
+After each boss defeat sequence, bring in metallic wings from both sides and land the industrial stage title on the jingle. Show the performance summary, announce the next stage and carry each player's health, lives, weapon, level, streak and temporary maximum HP forward independently. Only that player's death resets their streak and bonuses. Stage 3 leads to the open ending and game completion.
+
+Follow the [Stage Clear sequence](GAME_DESIGN.md#stage-clear-presentation) and [Mission Clear music brief](GAME_DESIGN.md#mission-clear-victory-jingle) when campaign work begins. Scoring rules remain open. Phase 2.6.4 covers design notes only.
 
 ## Approved narrative and visual direction
 
