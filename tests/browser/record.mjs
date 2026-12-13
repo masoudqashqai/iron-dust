@@ -9,7 +9,7 @@ function chunk(t,...body){
  const data=Buffer.concat([Buffer.from(t),...body])
  return Buffer.concat([ints(data.length-4),data,ints(crc32(data))])
 }
-export function apng(name,frames){
+export function apng(name,frames,prefix='arsenal'){
  let seq=0,all=[],seconds=0
  for(const [i,{x,y,w,h,d,png}] of frames.entries()){
    const file=Buffer.from(png,'base64'), parts=[]
@@ -29,7 +29,7 @@ export function apng(name,frames){
  }
  all.push(chunk('IEND'))
  const data=Buffer.concat(all)
- fs.writeFileSync('previews/arsenal-'+name+'.png',data)
+ fs.writeFileSync('previews/'+prefix+'-'+name+'.png',data)
  console.log(name,frames.length,seconds.toFixed(2)+'s',data.length)
 }
 export function recorder(crop,stride,grid=false){

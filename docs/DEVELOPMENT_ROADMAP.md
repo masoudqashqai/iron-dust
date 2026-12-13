@@ -2,8 +2,9 @@
 
 1. **Through Phase 2.3 · Approved baseline.** Both heroes have directional artwork, distinct movement and firing, and local co-op controls. Preserve foot contact, grips during recoil and Black Lotus’s mechanical right arm in each direction.
 2. **Phase 2.4.1 · Approved locally.** Grounded aim and platform combat were accepted at `389f03f`.
-3. **Phases 2.5 through 2.5.5 · Local review.** The three-quarter deck pose is approved. The new upper-body recoil awaits manual review.
-4. **Stage production · Planned.** Develop Dust Outpost first, once the movement, combat and level design decisions below are settled. Follow it with Iron Convoy and Black Furnace, reviewing each stage and its boss together.
+3. **Phases 2.5 through 2.5.5 · Approved locally.** The full arsenal and BL refinements were manually approved at `49ffbaf`.
+4. **Phase 2.6 · Local review.** Test player survival, recovery, rewards and the HUD in the Combat Sandbox.
+5. **Stage production · Planned.** Develop Dust Outpost first, once the movement, combat and level design decisions below are settled. Follow it with Iron Convoy and Black Furnace, reviewing each stage and its boss together.
 
 ## Phase 2.4 · Platform mechanics verified
 
@@ -12,7 +13,7 @@
 - **Down + Fire** aims straight down on a deck. Add Left or Right to aim diagonally without moving. On solid ground these combinations fire horizontally from a crouch.
 - ID and BL have dedicated downward aiming and recoil poses in both directions. The original airborne leg animation continues during a drop.
 
-## Phases 2.5 through 2.5.5 · Awaiting manual approval
+## Phases 2.5 through 2.5.5 · Approved
 
 - **2.5** completed the character-specific arsenal with four categories per fighter, two levels, pickups, independent co-op loadouts and range controls.
 - **2.5.1** introduced Crimson Rail in BL’s Experimental slot, individual grips, distinct shotgun effects and 10% more shotgun range at both levels. ID keeps the Rocket Launcher.
@@ -21,7 +22,14 @@
 - **2.5.4** refines only the facial pixels during vertical deck fire. The [face comparison](../previews/arsenal-face.png) shows the approved horizontal reference, previous face and proposed face in both directions.
 - **2.5.5** adds [weapon-specific upper-body recoil](../previews/arsenal-reaction.png) to BL’s vertical deck fire and keeps the face from `29bc443`.
 
-Review the [game](http://127.0.0.1:8073/) and [comparison viewer](http://127.0.0.1:8073/previews/arsenal.html). See [test results and local checkpoints](ARSENAL_REVIEW.md). The public preview remains at Phase 2.3. Publishing, Phase 2.6 and stage production are on hold for manual approval.
+The [arsenal viewer](http://127.0.0.1:8073/previews/arsenal.html) and [verification history](ARSENAL_REVIEW.md) remain available for comparison.
+
+## Phase 2.6 · Awaiting manual approval
+
+- Independent HP, guard, knockback, lives, collapse, safe return and elimination are integrated in solo and local co-op. The last elimination opens Game Over with Retry and Main menu.
+- Teal repairs, gold lives and the 15 / 30 / 50 streak awards extend the sandbox. The new HUD keeps player information above the separate development counters.
+- The [local game](http://127.0.0.1:8073/) includes test lanes, a shock pad and Survival controls. Review the [clips](http://127.0.0.1:8073/previews/survival.html) and [verification notes](SURVIVAL_REVIEW.md) before approving the character art and gameplay.
+- The public preview remains at Phase 2.3. Publication, actual enemy encounters, stage checkpoints, campaign transitions, final audio and stage production remain future work. Revisit streak pacing when encounters have real enemy counts.
 
 ## Before Stage 1
 

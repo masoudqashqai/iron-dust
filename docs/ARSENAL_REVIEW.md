@@ -1,6 +1,6 @@
 # IRON DUST · Local arsenal review
 
-Phase 2.5.5 is ready for manual review of Black Lotus’s vertical firing recoil. The three-quarter stance, planted legs and 2.5.4 face are preserved. Publication and Phase 2.6 remain on hold.
+Phase 2.5.5 was manually approved at `49ffbaf`, including Black Lotus’s vertical recoil, three-quarter stance, planted legs and 2.5.4 face. This document archives the earlier review. See [Phase 2.6](SURVIVAL_REVIEW.md) for the current local build and rollback.
 
 ## Manual review
 
@@ -93,4 +93,4 @@ git status --short
 git switch -c review/restore-2.5.4 29bc443
 ```
 
-For the approved baseline use a different branch name and `389f03f`. To return, run `git switch experiment/phase-2.5-arsenal` and reload the browser. No reset or force operation is needed.
+For the earlier Phase 2.4.1 baseline use a different branch name and `389f03f`. The approved Phase 2.5.5 branch is `experiment/phase-2.5-arsenal`. Return to the current review with `git switch experiment/phase-2.6-survival` and reload the browser.

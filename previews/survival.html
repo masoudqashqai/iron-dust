@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IRON DUST | Survival review</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Arcade;src:url(../assets/ui/type/BarlowCondensed-ExtraBoldItalic.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#0e1118;color:#f8eedc;font:14px/1.5 system-ui,sans-serif}
+main{width:min(100%,1500px);padding:clamp(12px,3vw,40px);margin:auto}
+header,nav,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,nav{justify-content:space-between}
+header{margin-bottom:20px;border-left:5px solid #ffab4a;padding:0 16px}
+h1{font:clamp(26px,4vw,48px)/1 Arcade;text-transform:uppercase;margin:0}
+a{color:#ffbc71;text-underline-offset:5px}
+button,select{background:#1b2633;border:1px solid #506277;padding:9px 14px;color:#f6ecda;font:700 14px Consolas,monospace;cursor:pointer}
+select{max-width:100%;font-size:16px}
+button:hover,select:hover{border-color:#ffab4a}
+button[aria-pressed=true]{color:#1b1721;border-color:#ffc471;background:#ffc471}
+button:focus-visible,select:focus-visible{outline:2px solid #83e3ee}
+#viewer{margin:15px 0 0;overflow:auto;display:flex;min-height:min(50vh,420px);max-height:calc(100dvh - 242px);background:repeating-linear-gradient(135deg,#18212d 0 10px,#1b2430 10px 20px);border:1px solid #364758}
+img{image-rendering:pixelated;display:block;margin:auto;flex:none}
+p{margin:.65rem 0;color:#dbe0e6}
+footer{color:#93b7c8;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:13px/1.4 Consolas,monospace}
+@media(max-width:700px){button{padding:9px}#viewer{max-height:65vh;min-height:220px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Iron Dust &nbsp; / &nbsp; Survival review</h1><a href="../">Play the sandbox</a></header>
+<nav aria-label="Review controls">
+<select aria-label="Choose a comparison"></select>
+<div class="tools">
+<button id="prev" aria-label="Previous comparison">←</button><button id="next" aria-label="Next comparison">→</button>
+<button data-zoom="0">Fit</button><button data-zoom="1">1×</button><button data-zoom="2">2×</button><button data-zoom="3">3×</button>
+<a id="file" href="survival-return.png">Open PNG</a>
+</div>
+</nav>
+<div id="viewer" tabindex="0"><img alt=""></div>
+<p id="caption"></p>
+<footer><span id="size"></span><span>PHASE 2.6 &nbsp; / &nbsp; LOCAL REVIEW</span></footer>
+</main>
+<script type="module">
+const entries=[
+  ['return','Defeat and return · Right','ID powers down and BL falls to one knee. Watch the visor and trailing hair, then the separate amber and crimson restarts.'],
+  ['left','Defeat and return · Left','Both heroes face left with their Level 2 Experimental weapons. Their loadouts survive the restart.'],
+  ['hits','Standard and heavy hits','BL takes a high violet bolt and a low heavy pulse. The brackets at her boots mark the recovery window.'],
+  ['avoid','Duck and jump','The same two attacks pass over the crouch and under the jump.'],
+  ['recovery','Repair and 1UP','BL collects H after a heavy hit, then takes the gold module on the upper deck.'],
+  ['coop','Co-op under fire','P2 keeps firing Crimson Rail and jumps to a new deck. ID returns beside her and rejoins the fight.'],
+  ['crowns','Three streak awards','Each crown stays for three seconds. The sandbox advances BL to 15, 30 and 50 takedowns.'],
+  ['last','Last lives and Retry','Both players lose their final life. Game Over follows the last collapse. Retry restores the initial lineup and supplies.'],
+  ['hurt-D-1x','Hurt poses · Native','Idle and running references, peak impact, catch, settle and ready. Each hero faces both ways.'],
+  ['hurt-D-3x','Hurt poses · Detail','Three times native size. Follow the helmet, shoulder, hair tips and feet through the impact.'],
+  ['death-D-1x','Collapse · Native','Read across each row from the initial hit to the inactive hold. Times are milliseconds after the hit.'],
+  ['death-D-2x','Collapse · Detail','Twice native size. Use the horizontal scroll bar to follow both directional grips and the knee contacts.'],
+  ['live','Sandbox at launch','Full co-op view at 1152 × 648. The right-hand training rail covers two heights and one deck.'],
+  ['hud','HUD states','From top to bottom, full health, injury and critical health, streak rewards, respawning, guard and elimination.'],
+  ['pair','Co-op rewards','ID and BL receive different streak awards with separate health, loadouts and lives.'],
+  ['tools','Survival controls','P1 continues after P2 runs out of lives. Reset P2 is a developer control for a new test.'],
+  ['end','Game Over','The last active fighter has fallen. Retry starts a fresh session with the selected lineup.'],
+];
+const select=document.querySelector('select'),img=document.querySelector('img'),viewer=document.querySelector('#viewer');
+for(const [id,title] of entries)select.add(new Option(title,id));
+const zooms=[...document.querySelectorAll('[data-zoom]')];
+let zoom=1;
+function scale(){
+  img.style.width=zoom?img.naturalWidth*zoom+'px':'100%';
+  img.style.maxWidth=zoom?'none':img.naturalWidth+'px';
+  zooms.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.zoom===zoom)));
+  viewer.scrollTo(0,0);
+}
+function show(){
+  const index=Math.max(0,entries.findIndex(([id])=>'#'+id===location.hash));
+  const [id,title,caption]=entries[index];
+  select.value=id;
+  img.alt=caption;
+  document.querySelector('#caption').textContent=caption;
+  img.onload=()=>{
+    document.querySelector('#size').textContent=(index<8?'ANIMATED PNG · GAME SPEED':'PNG')+'   /   '+img.naturalWidth+' × '+img.naturalHeight;
+    scale();
+  };
+  img.src='survival-'+id+'.png';
+  document.querySelector('#file').href=img.src;
+}
+select.onchange=()=>location.hash=select.value;
+function move(n){location.hash=entries[(select.selectedIndex+n+entries.length)%entries.length][0]}
+document.querySelector('#prev').onclick=()=>move(-1);
+document.querySelector('#next').onclick=()=>move(1);
+zooms.forEach(b=>b.onclick=()=>{zoom=+b.dataset.zoom;scale()});
+addEventListener('hashchange',show);
+show();
+</script>
+</body>
+</html>

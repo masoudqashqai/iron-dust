@@ -1,8 +1,10 @@
 # IRON DUST
 
-**Phase 2.5.5 · Black Lotus vertical firing recoil ready for manual review**
+**Phase 2.6 · Health, lives and streak rewards ready for manual review**
 
-The public development preview remains on Phase 2.3. The last manually approved local build is Phase 2.4.1.
+The approved local baseline is Phase 2.5.5 at `49ffbaf`, including Black Lotus’s vertical recoil and the complete arsenal. The public development preview remains on Phase 2.3.
+
+[Play locally](http://127.0.0.1:8073/) · [Watch the survival comparisons](http://127.0.0.1:8073/previews/survival.html) · [Verification and rollback](docs/SURVIVAL_REVIEW.md)
 
 Pick ID-01 or Black Lotus and try the 1152 × 648 Combat Sandbox solo or with a second player.
 
@@ -60,9 +62,37 @@ Combine a vertical direction with left or right for diagonal fire. **R** resets 
 
 Jump twice from the starting lineup, landing between presses, to reach the upper deck. Aim down at the dummy on the middle deck, or fire diagonally at it from either side. Try dropping through while firing. The lower deck also has a stationary target beneath its left end. In co-op, one player can stay on a deck while the other drops.
 
-Seven targets have 10 HP. The far-right target has 100 HP. All respawn after 1.8 seconds. Hold Fire to keep shooting. The HUD shows the current category, weapon, level, hits, damage and KOs for each player.
+Seven targets have 10 HP. The far-right target has 100 HP. All respawn after 1.8 seconds. Hold Fire to keep shooting. The player panel shows HP, total lives including the active life, streak, weapon icon, category, name and level. The separate DEV line counts hits, damage dealt and takedowns.
 
 Find **D** and **M** on the floor to the left, **S** and **E** on the lower deck. Collect the same category twice to upgrade. Changing categories starts at L1. Pickups return after two seconds. For quick comparisons, click a category and level in each player’s **DEV** controls. These buttons leave the other selection intact. **R** restores the starting loadouts.
+
+### Surviving the range
+
+ID starts with **12 HP** and BL with **10 HP**. Each has three lives and can carry up to five. Move right into **Live Fire**. Duck or slide below the violet high shot (1 HP), then jump over the low orange pulse (2 HP). The middle port tests hits on the lower deck and during a drop. The glowing floor pad marked **Shock** deals 1 HP on contact. After a hit, brackets at your boots show 1.2 seconds of protection. At 1 HP, the Critical indicator and intermittent sparks warn you without changing your abilities.
+
+Collect the teal **H** left of the lineup for up to 2 HP. Find the gold **1UP** on the upper deck for one life. Both return after six seconds. At full capacity, leave the module for a partner. The game credits the first eligible player in P1, P2 order.
+
+At **15 / 30 / 50** takedowns in one life, earn a Gold, Crimson or Inferno crown. Each adds **2 / 2 / 3** to current and maximum HP. A hit leaves your streak intact. Death resets only your own streak and bonus HP. With lives left, you return after 1.5 seconds at full base health with your weapon, its level and two seconds of protection. Release and press Fire again if you were holding it through the return.
+
+An eliminated partner stays out. When the last fighter finishes their final collapse, choose **Retry** for a fresh lineup or **Main menu**. No lives are shared.
+
+### Developer controls
+
+In the Live animation mode, click **Survival** at bottom right. The panel works while the game runs. These are sandbox buttons and leave keyboard bindings untouched.
+
+| Button | What to check |
+| --- | --- |
+| P1 / P2 | Select a participant independently of the weapon selectors |
+| −1 HP / −2 HP | Apply a standard or heavy hit. Both respect protection |
+| Set 1 HP / Full HP / Death | Force a critical hit, heal to the current maximum or spend a life. Critical and Death bypass protection |
+| − Life / + Life / Lives ×3 | Adjust lives between one and five or restore the starting count |
+| Drop H / Drop 1UP | Drop a collectible above the selected player. Ordinary collection rules apply |
+| Next crown | Advance the selected streak to the next milestone without changing dummy statistics |
+| Live fire / Dummy streak | Toggle hostile shots and the pad together, or change whether defeated dummies grant streak credit |
+| Reset P1 / Reset P2 | Restart that fighter’s health, lives and streak test, retaining the loadout |
+| Game over | Trigger final deaths for the participants still in the run |
+
+Use **R** for a full range reset. **F8** still shows keyboard diagnostics. More detail is in [game design](docs/GAME_DESIGN.md#player-survival) and [the manual review guide](docs/SURVIVAL_REVIEW.md).
 
 ### Weapon statistics
 
@@ -84,6 +114,10 @@ Read each pair from L1 to L2. A single value applies at both levels. Shotgun dam
 Tune the starting weapons in [assets.json](js/data/assets.json) and the other weapons and upgrades in [weapons.js](js/data/weapons.js). See [game design](docs/GAME_DESIGN.md#arsenal) for range changes and collision rules.
 
 ## Review files
+
+The [Phase 2.6 viewer](http://127.0.0.1:8073/previews/survival.html) includes game-speed clips, [hurt poses](previews/survival-hurt-D-1x.png), [collapse timing](previews/survival-death-D-1x.png), [HUD states](previews/survival-hud.png) and [Game Over](previews/survival-end.png). Use 1× for native pixels or zoom for the enlarged views.
+
+### Approved Phase 2.5.5 archive
 
 Open the [local review viewer](http://127.0.0.1:8073/previews/arsenal.html) for 14 animations and the comparison sheets. Choose **1×** to see a file at its stored pixel size. The [verification and recovery notes](docs/ARSENAL_REVIEW.md) include test commands, checkpoints and rollback instructions.
 
