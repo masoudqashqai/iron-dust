@@ -9,7 +9,8 @@
 7. **Phase 2.6.7 · Implemented locally.** Arcade scoring, streak multipliers, practice HUD and run summaries. Awaiting manual approval.
 8. **Phase 2.7 · Implemented and verified locally.** Combat sound effects for solo and co-op. Listening and gameplay review remain with the developer.
 9. **Phase 2.7.2 · Manually tested.** The player liked the general sound quality and requested changes to both shotgun endings, the Magnum and L2 readability.
-10. **Phase 2.7.3 · Open for manual review.** Compare [three firing sounds](http://127.0.0.1:8073/previews/audio.html?v=2.7.3) and [all eight weapon tiers](http://127.0.0.1:8073/previews/levels.html?v=2.7.3).
+10. **Phase 2.7.3 · Manually reviewed.** The player approved both shotguns, the other weapon sounds and the general L1/L2 progression. Further work is confined to the Magnum.
+11. **Phase 2.7.3.1 · Open for player review.** Compare the [Magnum reports](http://127.0.0.1:8073/previews/audio.html?v=2.7.3.1) and [three flight lanes](http://127.0.0.1:8073/previews/levels.html?v=2.7.3.1).
 
 ## Next phases
 
@@ -37,7 +38,7 @@ The [expanded range](GAME_DESIGN.md#directional-camera) is 2304 × 648 with a 11
 
 ## Phase 2.7 · Combat sound effects
 
-The original audio checkpoint is `checkpoint/phase-2.7-complete`. Use the [current local build](http://127.0.0.1:8073/?v=2.7.3) and [Options](../README.md#sound-effects) to adjust the mix. Publication and music production remain separate.
+The original audio checkpoint is `checkpoint/phase-2.7-complete`. Use the [current local build](http://127.0.0.1:8073/?v=2.7.3.1) and [Options](../README.md#sound-effects) to adjust the mix. Publication and music production remain separate.
 
 - All eight weapons play from actual launches. Each shotgun volley has one report and one grouped impact if pellets connect. Automatic fire follows the existing firing cadence. The Gatling adds a continuous motor. Level 2 adds an accent. Contacts distinguish metal, armor, rail penetration, explosions and target destruction.
 - Both fighters have distinct footsteps, jumps, landings, slides, deck drops, damage, death and respawn sounds. Steps follow the same half-stride boundaries as the planted animation frames. Pickups, upgrades, healing, extra lives, all three crowns, menu navigation, selection, pause, resume and Game Over also have cues.
@@ -76,13 +77,21 @@ The highest stored sample was 0.880 of full scale. Four three-second offline L2 
 
 ### Phase 2.7.3 · Shotgun decay, Magnum and Level 2 effects
 
-The recovery branch is `checkpoint/phase-2.7.3-effects-review`. The [listening preview](http://127.0.0.1:8073/previews/audio.html?v=2.7.3) uses nine archived takes from `7a3a3bb` for A and the current game bank for B. **Builds** retains the older comparison. Only three of the 53 cues changed. The new bank has 77 takes. All gains and the other 50 cues are unchanged.
+The recovery branch is `checkpoint/phase-2.7.3-effects-review`. Select **2.7.2 → 2.7.3** under **Builds** in the [listening preview](http://127.0.0.1:8073/previews/audio.html?v=2.7.3.1) to compare nine archived takes from `7a3a3bb` against `3db3e2a`. Only three of the 53 cues changed. The bank has 77 takes. All gains and the other 50 cues stayed the same.
 
 - Both shotguns keep their original pressure and bass layers. The late noise swell and two delayed metallic strikes were removed from each. A short resonance now starts within the first 9 ms. Heavy takes run 254 ms and sawed-off takes run 194 ms.
 - Four new Custom .44 Magnum takes combine a short air crack, a low-mid pulse with a third harmonic and a pair of closely spaced alloy resonances. Each lasts 158 ms, leaving a gap at six shots per second.
 - The [projectile viewer](http://127.0.0.1:8073/previews/levels.html?v=2.7.3) runs two synchronized firing lanes using the actual fighters, launch logic, collision simulation and renderer. It supports both directions, two range backgrounds and frame stepping. See the [per-weapon visual cues](GAME_DESIGN.md#arsenal).
 
-**Essential checks.** All 35 focused audio and projectile tests passed. The nine A samples matched the checkpoint exactly. In 20 ms windows averaged across takes, both shotgun tails decayed without a second peak. The revised samples peaked at 88% of full scale. Chrome and Firefox exercised both previews without script or network errors. Chrome also checked both directions during co-op fire and camera movement at native scale. The developer’s listening and visual assessment is pending.
+**Essential checks.** All 35 focused audio and projectile tests passed. The nine A samples matched the checkpoint exactly. In 20 ms windows averaged across takes, both shotgun tails decayed without a second peak. The revised samples peaked at 88% of full scale. Chrome and Firefox exercised both previews without script or network errors. Chrome also checked both directions during co-op fire and camera movement at native scale.
+
+### Phase 2.7.3.1 · Black Lotus Custom .44 Magnum
+
+The local recovery branch is `checkpoint/phase-2.7.3.1-magnum-review`. Player listening and gameplay approval are pending.
+
+- Both levels fire at 5.4 shots/s with the original recoil timing. Four new 160 ms takes layer a sharp crack, a broader low-mid punch, a brief mechanical texture and metallic resonance under a smooth fade. The other 52 cues match `3db3e2a` byte for byte.
+- Only the Magnum L2 flight pixels changed. The new white core pulses inside a crimson rim with two short rose streaks. The previews preserve the previous four takes and three flight frames from `3db3e2a`. Both versions run at the new cadence for comparison.
+- All 13 focused tests passed. Both levels produced 27 shots in five seconds at 25, 30, 60, 120 and 144 Hz. Chrome and Firefox ran the game and both previews without script or network errors. Chrome recorded seven complete game reports with no early stops. Of 72 L2 effect frames compared, only the three Magnum flight frames changed.
 
 ## Phase 7 · Future access and Global Scoreboard
 

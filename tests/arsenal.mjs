@@ -11,7 +11,7 @@ const input={down:(_,action)=>action==='fire'};
 const muzzle={x:550,y:480,dx:1,dy:0};
 const expected={
   'id-01': { D:[12,16], M:[5,5], S:[2,2], E:[1.5,1.5] },
-  'black-lotus': { D:[6,6], M:[15,18], S:[2,2], E:[3.5,3.5] },
+  'black-lotus': { D:[5.4,5.4], M:[15,18], S:[2,2], E:[3.5,3.5] },
 };
 
 for (const [id,hero] of Object.entries(heroes)) {
@@ -21,7 +21,9 @@ for (const [id,hero] of Object.entries(heroes)) {
         const actor=new Fighter(id,0,500,arena);
         actor.equip(key,i+1);
         const shots=[];
-        for (let tick=0;tick<4*hz;tick++) {
+        const duration=actor.getWeapon(hero).id==='magnum' ? 5 : 4;
+        assert.equal(actor.getWeapon(hero).roundsPerSecond,rps);
+        for (let tick=0;tick<duration*hz;tick++) {
           const fired=actor.update(1/hz,input,hero);
           const {frame,flash}=actor.sample(hero,effects.muzzle);
           if (!fired) continue;
@@ -31,7 +33,7 @@ for (const [id,hero] of Object.entries(heroes)) {
           assert.ok(error>=-1e-8 && error<1/hz+1e-8, 'cadence drift at '+hz+' Hz');
           shots.push(tick);
         }
-        assert.equal(shots.length,4*rps);
+        assert.equal(shots.length,duration*rps);
       }
     });
   }

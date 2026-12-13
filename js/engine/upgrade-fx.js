@@ -26,8 +26,49 @@ function cel(draw,id,frame) {
   return image;
 }
 
-// Tip at x=0. Leave the original center and nose visible between the traces.
+// The Magnum has a blunt, stepped nose at the contact pixel. Its bright
+// center pulses inside a fixed crimson rim as the two slipstreams break up.
+function magnumWake(f,bar,line) {
+  const shell='#690d36', ruby='#cc104b', pink='#ff5188', white='#fffaff';
+  const length=[7,10,8][f];
+  for(const y of [-1,1]) {
+    const gap=(y>0?f:2-f)*2;
+    // Stagger the short wakes. The dark spaces keep successive rounds distinct.
+    bar(-39+gap,2*y,3,red);
+    bar(-34+gap,2*y,8,red);
+    bar(-30+gap,2*y,5,blush);
+    line(-25,2*y,-16,4*y,pink);
+    line(-22,2*y,-16,3*y,white);
+    bar(-23+gap,5*y,4,ruby);
+    bar(-20+gap,5*y,3,blush);
+    // Rose shoulder and a narrow reflective band at the heel.
+    bar(-15,4*y,10,shell);
+    bar(-13,4*y,6,red);
+    bar(-16,3*y,14,ruby);
+    bar(-14,3*y,10,pink);
+    bar(-14,2*y,14,shell);
+    bar(-13,2*y,12,red);
+    bar(-13,y,14,red);
+    bar(-12,y,10,blush);
+    bar(-3-length,y,length,white);
+    bar(-16,2*y,2,white);
+    bar(-18,y,3,red);
+  }
+  bar(-27,0,13,ruby);
+  bar(-22-f,0,10,blush);
+  bar(-17,0,18,red);
+  bar(-14,0,14,white);
+  bar(-13,-3,6,blush);
+  bar(-11,-2,7,white);
+  bar(-14,-2,1,shell,5);
+  bar(-16,-1,1,white,3);
+  bar(-6,2,3,blush);
+  bar(-2,-1,2,white);
+}
+
+// Tip at x=0. Clip the wake to the actual distance traveled.
 function wake(id,f,bar,line) {
+  if(id==='magnum') return magnumWake(f,bar,line);
   const shift=f*2;
   for(const side of [-1,1]) {
     const y=side, p=side===1?shift:4-shift;
@@ -68,16 +109,6 @@ function wake(id,f,bar,line) {
         line(-47-f,2*y,-52-shift,0,blue);
         bar(-42+p,5*y,6,amber);
         bar(-51+p,6*y,3,ember);
-        break;
-      case 'magnum':
-        // Crimson lozenge with a broken outer rim and twin rose ribbons.
-        line(-3,y,-11,5*y,red);
-        line(-11,5*y,-24,2*y,red);
-        line(-5,y,-12,4*y,hot);
-        line(-12,4*y,-21,2*y,blush);
-        bar(-34+p,2*y,11,red);
-        bar(-28+p,2*y,6,blush);
-        bar(-15,6*y,4,blush);
         break;
       case 'smg':
         // Alternating swept cuts stay narrow even at 18 shots/s.

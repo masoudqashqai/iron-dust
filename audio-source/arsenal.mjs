@@ -166,28 +166,38 @@ const rocket=takes(2,1401,.438,(s,k)=>{
   finish(s,.92);
 });
 
-// Lotus .44. A clipped air crack over a much slower low-mid pressure
-// wave. The short third harmonic keeps the punch audible on small speakers.
-const magnum=takes(4,2501,.158,(s,k)=>{
-  const width=.00126*k;
-  s.layer(0,.006,1.84,t=>(1-t/width)*exp(-1.85*t/width),{attack:.00009,decay:0})
-    .noise(0,.009,1.88,1730,7190,{attack:.00011,decay:3.2})
-    .noise(.00065,.033,1.73,594,3230*k,{attack:.00028,decay:3.7})
-    .noise(.002,.079,1.48,182,873,{attack:.0011,decay:3.8})
-    .tone(.0009,.116,.83,154*k,96*k,{attack:.0016,decay:4.9,bend:8,
-      wave:(p,t)=>sin(p)+.48*sin(2*p+.28)+.32*exp(-57*t)*sin(3*p)})
-    .noise(.003,.106,1.44,78,376,{attack:.002,decay:4})
-    .noise(.006,.047,1.01,812,2310,{attack:.0017,decay:3.7});
-  // Two close, fixed modes beat together, with a much shorter upper edge.
-  // Leave the last few milliseconds clear before the next 6 Hz report.
-  const alloy=1+(k-1)*.23;
-  for(const [hz,gain,len] of [[927,.22,.123],[961,.15,.097],[2156,.115,.065],[3541,.063,.031]]) {
-    s.tone(.002,len,gain,hz*alloy,hz*alloy,{attack:.0008,decay:4.1});
+// Lotus .44. One abrupt pressure front over a wide low-mid bloom.
+// 160 ms fits even the shortest four-frame interval at 25 Hz.
+const magnum=takes(4,4401,.160,(s,k)=>{
+  const width=.00182*k;
+  s.layer(0,.009,2.1,t=>(1-t/width)*exp(-1.36*t/width),{attack:.00009,decay:0})
+    .noise(0,.012,2.03,1610,6820,{attack:.00012,decay:3.3})
+    .noise(.00045,.042,1.81,660,3610*k,{attack:.0003,decay:3.6})
+    .noise(.001,.074,1.82,252,1310,{attack:.0006,decay:3.35});
+
+  // Keep the chest of the sound audible on small speakers. The partials
+  // fade into a rough band of pressure instead of a pitched drum tail.
+  s.tone(.0007,.142,1.02,148*k,81*k,{attack:.00125,bend:12,decay:3.75,
+      wave:(p,t)=>sin(p)+.51*sin(2*p+.38)+.36*exp(-20*t)*sin(3*p-.25)})
+    .noise(.002,.145,2.04,65,344*k,{attack:.0028,decay:3.4})
+    .noise(.005,.126,1.86,138,662,{attack:.004,decay:3.15})
+    .noise(.008,.113,1.45,409,1920,{attack:.003,decay:3.6})
+    .noise(.015,.104,1.12,208,1093,{attack:.007,decay:3.8})
+    .noise(.026,.092,.68,851,3010,{attack:.008,decay:4.3});
+
+  // A fixed alloy chord rings through the blast. Its upper modes die
+  // first. The mechanism sits under the attack with no separate strike.
+  const metal=1+(k-1)*.19;
+  for(const [hz,gain,len] of [[718,.31,.130],[749,.19,.108],[1567,.21,.076],[2683,.135,.054]]) {
+    s.tone(.0018,len,gain,hz*metal,hz*metal,{attack:.0007,decay:3.6});
   }
-  s.noise(.014,.046,.53,430,1680,{attack:.002,decay:4})
-    .noise(.027,.065,.51,186,738,{attack:.006,decay:4.3});
-  room(s,.0078,.103);
-  finish(s,.99);
+  s.noise(.004*k,.029,.87,1290,4210,{attack:.0007,decay:3.7})
+    .noise(.012,.049,.79,482,1850,{attack:.002,decay:3.6});
+  room(s,.009,.121);
+  finish(s,1.09);
+  // Taper the last diffuse returns smoothly to silence before the next shot.
+  const tail=Math.round(rate*.036);
+  for(let i=0;i<tail;i++)s.data[s.data.length-1-i]*=.5-.5*cos(Math.PI*i/tail);
 });
 
 const arc=(p,t)=>sin(p+2.8*exp(-22*t)*sin(2.37*p));

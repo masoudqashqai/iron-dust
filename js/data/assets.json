@@ -576,7 +576,8 @@
           3
         ],
         "damage": 2,
-        "roundsPerSecond": 6,
+        "roundsPerSecond": 5.4,
+        "recoilRate": 6,
         "projectileSpeed": 528,
         "flash": {
           "path": "assets/effects/lotus-flash.png",

@@ -7,12 +7,27 @@ import {hangar,paintCombat,paintTarget} from '../js/scenes/range-art.js';
 
 const $=id=>document.getElementById(id);
 const art=await loadArt(), environment=hangar(), {heroes,effects}=art.manifest;
+const archived=new Image();
+archived.src='./magnum-273.png';
+await archived.decode();
 const step=1/60;
 let lanes,selection,reverse=false,paused=false,frame=0,carry=0;
 
-// Both lanes use real firing intervals, muzzle positions, volleys and swept
-// contacts. The only preview fixtures are the stationary target and start mark.
-function lane(level) {
+// Three complete tracer frames captured from 3db3e2a, tip at (63,10).
+// Only the middle lane substitutes these pixels. All lanes share live timing.
+function priorFlight(ctx,shots) {
+  for(const s of shots) {
+    if(!s.distance) continue;
+    const w=Math.min(64,Math.ceil(s.distance)), row=Math.floor(s.age*36)%3;
+    ctx.save();
+    ctx.translate(Math.round(s.x),Math.round(s.y));
+    ctx.rotate(Math.atan2(s.vy,s.vx));
+    ctx.drawImage(archived,64-w,20*row,w,20,1-w,-10,w,20);
+    ctx.restore();
+  }
+}
+
+function lane(level,prior=false) {
   const {id,slot}=selection, hero=heroes[id], gun=weaponFor(hero,slot,level);
   const gap=slot==='S' ? (id==='id-01'?320:239) : 798;
   const dir=reverse?-1:1, x=576-dir*gap/2, home=576+dir*gap/2;
@@ -20,19 +35,22 @@ function lane(level) {
   fighter.direction=reverse?'left':'right';
   fighter.equip(slot,level);
   range.targets=[{...range.targets.at(-1),x:home,home}];
-  const ctx=$('l'+level).getContext('2d');
+  const canvas=$(prior?'old':'l'+level), top=gun.id==='magnum'?392:361;
+  canvas.height=gun.id==='magnum'?156:196;
+  const ctx=canvas.getContext('2d');
   ctx.imageSmoothingEnabled=false;
-  ctx.setTransform(1,0,0,1,0,-361);
+  ctx.setTransform(1,0,0,1,0,-top);
   const input={down:(_,action)=>action==='fire' && frame<60};
   return ()=>{
     range.update(step);
     const fire=fighter.update(step,input,hero);
     const {action=fighter.state,frame:cel,flash,footShift}=fighter.sample(hero,effects.muzzle);
-    ctx.drawImage(environment,Number($('scene').value),361,1152,196,0,361,1152,196);
+    ctx.drawImage(environment,Number($('scene').value),top,1152,canvas.height,0,top,1152,canvas.height);
     paintTarget(ctx,range.targets[0]);
     const muzzle=drawHero(ctx,art,id,fighter.x,fighter.y,action,cel,flash,fighter.direction,footShift,0,gun);
     if(fire) range.launch(fighter,muzzle,gun);
-    paintCombat(ctx,range,art);
+    if(prior) priorFlight(ctx,range.shots);
+    paintCombat(ctx,prior?{...range,shots:[]}:range,art);
   };
 }
 
@@ -45,7 +63,10 @@ function advance() {
 }
 function restart() {
   frame=carry=0;
-  lanes=[lane(1),lane(2)];
+  const magnum=selection.id==='black-lotus' && selection.slot==='D';
+  $('prior').hidden=$('sync').hidden=!magnum;
+  $('l2label').textContent=magnum?'L2 · 2.7.3.1':'L2';
+  lanes=magnum?[lane(1),lane(2,true),lane(2)]:[lane(1),lane(2)];
   advance();
 }
 function pause(value) {

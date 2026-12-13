@@ -97,7 +97,7 @@ test('BL stands at full height on the first deck shot and remembers the entry di
         assert.equal(p.x,660);
         assert.equal(p.aim,2);
       }
-      assert.equal(shots,p.getWeapon(hero).roundsPerSecond*2);
+      assert.equal(shots,Math.ceil(p.getWeapon(hero).roundsPerSecond*2));
       for(let i=0;i<Math.ceil(.5*hz);i++)tick(release);
       assert.equal(p.direction,side);
       assert.equal(p.aim,0);
@@ -157,7 +157,7 @@ for (const id of Object.keys(heroes)) {
       assert.equal(p.x,500);
       assert.equal(p.support,upper);
     }
-    assert.equal(shots.length,2*heroes[id].weapon.roundsPerSecond);
+    assert.equal(shots.length,Math.ceil(2*heroes[id].weapon.roundsPerSecond));
     for (const next of [lower,arena.ground]) {
       p.jumpPressed=true;
       tick('fire','down','right');

@@ -231,7 +231,9 @@ export class Fighter {
     const age = firing && this.preview ? this.time % period : this.sinceShot;
     const loop = this.preview || !['jump','fall'].includes(this.state);
     // Complete the drawn recoil between rounds, even at the Gatling's cadence.
-    const recoil = this.preview ? 1 : Math.max(1, clip.count * weapon.roundsPerSecond / clip.fps);
+    // The Magnum keeps its original recoil frames during the longer interval.
+    const recoilRate = weapon.recoilRate ?? weapon.roundsPerSecond;
+    const recoil = this.preview ? 1 : Math.max(1, clip.count * recoilRate / clip.fps);
     let frame = firing ? frameAt(clip,age * recoil,false) : frameAt(clip,this.time,loop);
     // Pivoting into deck aim during another shot's cooldown must not start
     // a new body impulse. Flash timing and gameplay still use the shot clock.

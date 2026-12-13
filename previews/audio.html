@@ -45,10 +45,10 @@ footer { margin-top:10px }
 }
 </style>
 <main>
-<header><h1>Iron Dust &nbsp; <span>Weapon audio</span></h1><div><a href="levels.html">Projectile levels</a> <a href="../?v=2.7.3">Play locally ↗</a></div></header>
+<header><h1>Iron Dust &nbsp; <span>Weapon audio</span></h1><div><a href="levels.html?v=2.7.3.1">Projectile levels</a> <a href="../?v=2.7.3.1">Play locally ↗</a></div></header>
 <p><b>A</b> plays the earlier build. <b>B</b> plays the revision. Choose A → B to hear both consecutively.</p>
 <nav aria-label="Listening controls">
-  <label>Builds <select id="versions"><option value="273">2.7.2 → 2.7.3</option><option value="272">2.7.1 → 2.7.2</option></select></label>
+  <label>Builds <select id="versions"><option value="2731">2.7.3 → 2.7.3.1</option><option value="273">2.7.2 → 2.7.3</option><option value="272">2.7.1 → 2.7.2</option></select></label>
   <label>Level <select id="level"><option value="1">L1</option><option value="2">L2</option></select></label>
   <label>Volume <input type="range" min="0" max="100" value="60" id="volume"></label>
   <button id="stop">■ Stop</button>
@@ -56,11 +56,12 @@ footer { margin-top:10px }
 </nav>
 <div id="roster"></div>
 <footer>
-  <button class="current" id="duet" disabled>Shotguns B &nbsp; ID-01 → Black Lotus</button>
-  <button id="repeat" disabled>Magnum · 6 shots/s &nbsp; A → B</button>
+  <small id="cadence">Both versions use the new firing rate. L2 adds the game’s upgrade sound.</small>
+  <button class="current" id="duet" disabled hidden>Shotguns B &nbsp; ID-01 → Black Lotus</button>
+  <button id="repeat" disabled hidden>Magnum · 6 shots/s &nbsp; A → B</button>
   <button id="blast" disabled hidden>Rocket impact &nbsp; A → B</button>
   <small>Space stops playback. Preview volume is independent.</small>
 </footer>
 </main>
-<script type="module" src="./audio.js?v=2.7.3"></script>
+<script type="module" src="./audio.js?v=2.7.3.1"></script>
 </html>

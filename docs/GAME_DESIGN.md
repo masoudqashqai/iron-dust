@@ -56,7 +56,9 @@ Each pellet travels 10% farther at its original speed. Lifetime is range divided
 
 ID’s rocket now travels at 630 px/s, up from 420 at both levels. Measured flight times to first contact over 126, 315 and 630 px are 0.20, 0.50 and 1.00 seconds. The 3-second lifetime allows up to 1,890 px of flight before world bounds or an earlier collision. Direct damage remains 7 / 9 HP, splash reaches 88 / 106 px for up to 5 HP, and firing stays at 1.5 shots/s. The animated nose sits on the projectile’s contact point. The casing, exhaust and smoke have no collision area.
 
-The [Level 2 effects](../js/engine/upgrade-fx.js) add three-frame pixel accents to the existing flashes, rounds and contacts. They use the launch weapon’s level and point along the original muzzle or velocity. The wake is clipped to the distance already traveled. All L1 art and collision geometry are preserved. Compare the tiers in the [live viewer](http://127.0.0.1:8073/previews/levels.html?v=2.7.3).
+Black Lotus’s Custom .44 Magnum fires immediately when ready. Holding Fire gives 5.4 shots/s at both levels, down 10% from 6. The interval increases from 166.67 to 185.19 ms. The recoil animation retains its original timing. Speed stays at 528 px/s and damage stays at 2 / 3 HP. Four 160 ms reports rotate at the original gain, leaving about 25 ms between reports at the nominal rate. L2 keeps the shared upgrade accent.
+
+The [Level 2 effects](../js/engine/upgrade-fx.js) add three-frame pixel accents to the existing flashes, rounds and contacts. They use the launch weapon’s level and point along the original muzzle or velocity. The wake is clipped to the distance already traveled. All L1 art and collision geometry are preserved. Compare the tiers in the [live viewer](http://127.0.0.1:8073/previews/levels.html?v=2.7.3.1).
 
 | Weapon | Level 2 visual cues |
 | --- | --- |
@@ -64,7 +66,7 @@ The [Level 2 effects](../js/engine/upgrade-fx.js) add three-frame pixel accents 
 | Heavy Machine Gun | Copper shoulders, ice-blue edges and impact slivers |
 | Heavy Shotgun | Forked orange pellet wakes and cool highlights on the fan |
 | Rocket Launcher | Pulsing blue-white exhaust diamonds and cyan blast fragments behind the original nose and casing |
-| Custom .44 Magnum | Crimson diamond, paired rose ribbons and a diamond-shaped hit flash |
+| Custom .44 Magnum | Pulsing white core, stepped crimson rim, short split rose trail and the original diamond-shaped hit flash |
 | Compact SMG | Alternating red and violet cuts with narrow flash streaks |
 | Sawed-off Shotgun | Violet swept wings, magenta fan and violet chips |
 | Crimson Rail | Forked cyan arcs around the pink pulse and crackling contact |

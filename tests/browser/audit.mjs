@@ -167,7 +167,7 @@ export async function instrument25(){
   const a=actors[0],w=a.getWeapon(manifest.heroes[a.id]),s=fired[0];
   check(s?.dir===dir && s?.s===state && s?.a===aim,'first launch state',[s?.dir,s?.s,s?.a,dir,state,aim]);
   if(cadence){
-   const count=w.roundsPerSecond*2;
+   const count=Math.ceil(w.roundsPerSecond*2);
    check(fired.length===count,'2-second cadence',[fired.length,count]);
    for(let i=0;i<fired.length;i++){
     const error=fired[i].time-fired[0].time-i/w.roundsPerSecond;

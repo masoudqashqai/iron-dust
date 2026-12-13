@@ -1,10 +1,10 @@
 # IRON DUST
 
-**Phase 2.7.3 · Shotgun and Magnum audio and Level 2 effects ready for local review**
+**Phase 2.7.3.1 · Black Lotus Custom .44 Magnum ready for local review**
 
 Travel across two connected ranges, earn practice points and test streak rewards solo or in local co-op. The approved Phase 2.6.5 character art and recoil remain in place. The public development preview remains on Phase 2.3.
 
-[Play locally](http://127.0.0.1:8073/?v=2.7.3) · [Audio A/B](http://127.0.0.1:8073/previews/audio.html?v=2.7.3) · [L1/L2 comparison](http://127.0.0.1:8073/previews/levels.html?v=2.7.3) · [Practice score](#practice-score) · [Camera settings](docs/GAME_DESIGN.md#directional-camera) · [Survival review](docs/SURVIVAL_REVIEW.md#phase-267-review)
+[Play locally](http://127.0.0.1:8073/?v=2.7.3.1) · [Audio A/B](http://127.0.0.1:8073/previews/audio.html?v=2.7.3.1) · [L1/L2 comparison](http://127.0.0.1:8073/previews/levels.html?v=2.7.3.1) · [Practice score](#practice-score) · [Camera settings](docs/GAME_DESIGN.md#directional-camera) · [Survival review](docs/SURVIVAL_REVIEW.md#phase-267-review)
 
 Pick ID-01 or Black Lotus and try the 2304 × 648 Combat Sandbox solo or with a second player. The view stays at 1152 × 648.
 
@@ -36,7 +36,7 @@ In **Controls**, select a binding and press its replacement. **Laptop** restores
 
 ### Sound effects
 
-Open the [weapon audio preview](http://127.0.0.1:8073/previews/audio.html?v=2.7.3) for the actual game samples. **A** plays Phase 2.7.2 and **B** plays Phase 2.7.3. Use **A → B** to compare each shotgun’s decay and the Custom .44 Magnum. The Magnum burst button plays six shots per version at the game cadence. **Builds** also offers the earlier 2.7.1 → 2.7.2 comparison. Preview volume is independent of the game.
+Open the [weapon audio preview](http://127.0.0.1:8073/previews/audio.html?v=2.7.3.1) and choose L1 or L2. **A** plays the archived 2.7.3 Magnum and **B** plays the 2.7.3.1 game samples. Use **A → B** for a single shot or six consecutive reports per version. Both versions use 5.4 shots/s so you can compare the decay at the same pace. **Builds** retains both earlier comparisons. Preview volume is independent of the game.
 
 Press a key or click to enable audio. In **Options**, adjust **Master Volume** (80% by default) and **Sound Effects Volume** (85%) with ← / → or drag the sliders. **Mute** silences all effects without changing either level. The browser saves all three settings locally when storage is available.
 
@@ -123,7 +123,7 @@ Use **R** for a full range reset. **F8** still shows keyboard diagnostics. More 
 
 ### Weapon statistics
 
-Open the [projectile comparison](http://127.0.0.1:8073/previews/levels.html?v=2.7.3) to compare both tiers of any weapon. The top lane shows L1 and the bottom lane shows L2. Use **1× speed** for normal play, switch direction or background, or pause and step through a flash, flight and impact. The lanes use the game’s native pixel scale when at least 1,152 pixels of display width are available inside the page.
+Open the [projectile comparison](http://127.0.0.1:8073/previews/levels.html?v=2.7.3.1) to compare both tiers of any weapon. The top lane shows L1 and the bottom lane shows L2. For the Magnum, a middle lane shows the archived 2.7.3 L2 frames at the same cadence. Use **1× speed** for normal play, switch direction or background, or pause and step through a flash, flight and impact. The lanes use the game’s native pixel scale when at least 1,152 pixels of display width are available inside the page.
 
 Read each pair from L1 to L2. A single value applies at both levels. Shotgun damage is per pellet. Range is the length of each pellet’s path in world pixels.
 
@@ -133,7 +133,7 @@ Read each pair from L1 to L2. A single value applies at both levels. Shotgun dam
 | ID | M | Heavy Machine Gun | 3 | 5 | 1,050 | L2 can hit two targets |
 | ID | S | Heavy Shotgun | 1 × 7 → 1 × 9 | 2 | 760 | 32° → 34° fan, range 295.24 → 326.7 |
 | ID | E | Rocket Launcher | 7 → 9 | 1.5 | 630 | Up to 5 splash HP, radius 88 → 106 px |
-| BL | D | Custom .44 Magnum | 2 → 3 | 6 | 528 | Original tracer and impact |
+| BL | D | Custom .44 Magnum | 2 → 3 | 5.4 | 528 | Original L1 tracer, white core and split crimson trail at L2 |
 | BL | M | Compact SMG | 1 | 15 → 18 | 800 | Spread 5° → 3° |
 | BL | S | Sawed-off Shotgun | 2 × 4 → 2 × 6 | 2 | 650 | 25° fan, range 210.54 → 234.74 |
 | BL | E | Crimson Rail | 4 → 5 | 3.5 | 1,400 | Straight pulse, up to two distinct targets at L2 |

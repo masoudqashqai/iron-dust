@@ -38,7 +38,7 @@ footer { margin-top:12px; font-size:13px; line-height:1.55; color:#acc4d8 }
 @media(max-width:520px){.picks button{font-size:11px} nav>*{padding:7px} }
 </style>
 <main>
-<header><h1>Iron Dust &nbsp; <span>Projectile levels</span></h1><div class="group"><a href="audio.html?v=2.7.3">Audio A/B</a><a href="../?v=2.7.3">Play locally ↗</a></div></header>
+<header><h1>Iron Dust &nbsp; <span>Projectile levels</span></h1><div class="group"><a href="audio.html?v=2.7.3.1">Audio A/B</a><a href="../?v=2.7.3.1">Play locally ↗</a></div></header>
 <div id="roster"></div>
 <nav aria-label="Playback">
   <output id="choice">Loading game art…</output>
@@ -50,20 +50,21 @@ footer { margin-top:12px; font-size:13px; line-height:1.55; color:#acc4d8 }
   <button id="reset">↺ Replay</button>
 </nav>
 <div class="stage"><span>L1</span><canvas width="1152" height="196" id="l1" aria-label="Level 1 firing lane"></canvas></div>
-<div class="stage"><span>L2</span><canvas width="1152" height="196" id="l2" aria-label="Level 2 firing lane"></canvas></div>
-<footer><span>Choose a weapon. Each tile shows L1 above L2. Step advances both lanes by one frame at 60 Hz.</span><b id="scale"></b></footer>
+<div class="stage" id="prior" hidden><span>L2 · 2.7.3</span><canvas width="1152" height="156" id="old" aria-label="Previous Magnum Level 2"></canvas></div>
+<div class="stage"><span id="l2label">L2</span><canvas width="1152" height="196" id="l2" aria-label="Level 2 firing lane"></canvas></div>
+<footer><span>Each tile shows L1 above L2. Step advances all lanes by one frame at 60 Hz. <span id="sync">Magnum lanes run in sync at 5.4 shots/s.</span></span><b id="scale"></b></footer>
 </main>
 <script type="importmap">
 {"imports":{
-  "../js/engine/art.js":"../js/engine/art.js?v=2.7.3",
-  "../js/engine/upgrade-fx.js":"../js/engine/upgrade-fx.js?v=2.7.3",
-  "../js/data/weapons.js":"../js/data/weapons.js?v=2.7.3",
-  "../js/scenes/range-art.js":"../js/scenes/range-art.js?v=2.7.3",
-  "../js/scenes/arsenal-fx.js":"../js/scenes/arsenal-fx.js?v=2.7.3",
-  "../js/entities/sandbox.js":"../js/entities/sandbox.js?v=2.7.3",
-  "../js/entities/fighter.js":"../js/entities/fighter.js?v=2.7.3",
-  "../js/engine/projectiles.js":"../js/engine/projectiles.js?v=2.7.3"
+  "../js/engine/art.js":"../js/engine/art.js?v=2.7.3.1",
+  "../js/engine/upgrade-fx.js":"../js/engine/upgrade-fx.js?v=2.7.3.1",
+  "../js/data/weapons.js":"../js/data/weapons.js?v=2.7.3.1",
+  "../js/scenes/range-art.js":"../js/scenes/range-art.js?v=2.7.3.1",
+  "../js/scenes/arsenal-fx.js":"../js/scenes/arsenal-fx.js?v=2.7.3.1",
+  "../js/entities/sandbox.js":"../js/entities/sandbox.js?v=2.7.3.1",
+  "../js/entities/fighter.js":"../js/entities/fighter.js?v=2.7.3.1",
+  "../js/engine/projectiles.js":"../js/engine/projectiles.js?v=2.7.3.1"
 }}
 </script>
-<script type="module" src="./levels.js?v=2.7.3"></script>
+<script type="module" src="./levels.js?v=2.7.3.1"></script>
 </html>
