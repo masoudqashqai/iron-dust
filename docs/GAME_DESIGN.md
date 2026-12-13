@@ -56,7 +56,9 @@ Each pellet travels 10% farther at its original speed. Lifetime is range divided
 
 ID’s rocket now travels at 630 px/s, up from 420 at both levels. Measured flight times to first contact over 126, 315 and 630 px are 0.20, 0.50 and 1.00 seconds. The 3-second lifetime allows up to 1,890 px of flight before world bounds or an earlier collision. Direct damage remains 7 / 9 HP, splash reaches 88 / 106 px for up to 5 HP, and firing stays at 1.5 shots/s. The animated nose sits on the projectile’s contact point. The casing, exhaust and smoke have no collision area.
 
-Black Lotus’s Custom .44 Magnum fires immediately when ready. Holding Fire gives 5.4 shots/s at both levels, down 10% from 6. The interval increases from 166.67 to 185.19 ms. The recoil animation retains its original timing. Speed stays at 528 px/s and damage stays at 2 / 3 HP. Four 160 ms reports rotate at the original gain, leaving about 25 ms between reports at the nominal rate. L2 keeps the shared upgrade accent.
+Black Lotus’s Custom .44 Magnum fires immediately when ready. Holding Fire gives 5.4 shots/s at both levels, down 10% from 6. The interval increases from 166.67 to 185.19 ms. The recoil animation retains its original timing. Four 160 ms reports rotate at the original gain, leaving about 25 ms between reports at the nominal rate. L2 keeps the shared upgrade accent.
+
+Phase 2.7.3.2 raises Magnum speed by 15% at both levels, from 528 to 607.2 px/s. The original 2.5 seconds of flight at 528 px/s gave a maximum reach of 1,320 px. The explicit 1,320 px range now gives about 2.174 seconds of flight. Damage remains 2 / 3 HP.
 
 The [Level 2 effects](../js/engine/upgrade-fx.js) add three-frame pixel accents to the existing flashes, rounds and contacts. They use the launch weapon’s level and point along the original muzzle or velocity. The wake is clipped to the distance already traveled. All L1 art and collision geometry are preserved. Compare the tiers in the [live viewer](http://127.0.0.1:8073/previews/levels.html?v=2.7.3.1).
 

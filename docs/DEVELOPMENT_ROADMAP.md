@@ -10,7 +10,8 @@
 8. **Phase 2.7 · Implemented and verified locally.** Combat sound effects for solo and co-op. Listening and gameplay review remain with the developer.
 9. **Phase 2.7.2 · Manually tested.** The player liked the general sound quality and requested changes to both shotgun endings, the Magnum and L2 readability.
 10. **Phase 2.7.3 · Manually reviewed.** The player approved both shotguns, the other weapon sounds and the general L1/L2 progression. Further work is confined to the Magnum.
-11. **Phase 2.7.3.1 · Open for player review.** Compare the [Magnum reports](http://127.0.0.1:8073/previews/audio.html?v=2.7.3.1) and [three flight lanes](http://127.0.0.1:8073/previews/levels.html?v=2.7.3.1).
+11. **Phase 2.7.3.1 · Approved locally.** The player approved the Magnum audio, 5.4 shots/s cadence and both levels’ visuals.
+12. **Phase 2.7.3.2 · Ready for player review.** Test the [Magnum projectile speed](http://127.0.0.1:8073/?v=2.7.3.2) at L1 and L2.
 
 ## Next phases
 
@@ -38,7 +39,7 @@ The [expanded range](GAME_DESIGN.md#directional-camera) is 2304 × 648 with a 11
 
 ## Phase 2.7 · Combat sound effects
 
-The original audio checkpoint is `checkpoint/phase-2.7-complete`. Use the [current local build](http://127.0.0.1:8073/?v=2.7.3.1) and [Options](../README.md#sound-effects) to adjust the mix. Publication and music production remain separate.
+The original audio checkpoint is `checkpoint/phase-2.7-complete`. Use the [current local build](http://127.0.0.1:8073/?v=2.7.3.2) and [Options](../README.md#sound-effects) to adjust the mix. Publication and music production remain separate.
 
 - All eight weapons play from actual launches. Each shotgun volley has one report and one grouped impact if pellets connect. Automatic fire follows the existing firing cadence. The Gatling adds a continuous motor. Level 2 adds an accent. Contacts distinguish metal, armor, rail penetration, explosions and target destruction.
 - Both fighters have distinct footsteps, jumps, landings, slides, deck drops, damage, death and respawn sounds. Steps follow the same half-stride boundaries as the planted animation frames. Pickups, upgrades, healing, extra lives, all three crowns, menu navigation, selection, pause, resume and Game Over also have cues.
@@ -87,11 +88,17 @@ The recovery branch is `checkpoint/phase-2.7.3-effects-review`. Select **2.7.2 �
 
 ### Phase 2.7.3.1 · Black Lotus Custom .44 Magnum
 
-The local recovery branch is `checkpoint/phase-2.7.3.1-magnum-review`. Player listening and gameplay approval are pending.
+The approved local recovery branch is `checkpoint/phase-2.7.3.1-magnum-review` at `e0b4d4c`.
 
 - Both levels fire at 5.4 shots/s with the original recoil timing. Four new 160 ms takes layer a sharp crack, a broader low-mid punch, a brief mechanical texture and metallic resonance under a smooth fade. The other 52 cues match `3db3e2a` byte for byte.
 - Only the Magnum L2 flight pixels changed. The new white core pulses inside a crimson rim with two short rose streaks. The previews preserve the previous four takes and three flight frames from `3db3e2a`. Both versions run at the new cadence for comparison.
 - All 13 focused tests passed. Both levels produced 27 shots in five seconds at 25, 30, 60, 120 and 144 Hz. Chrome and Firefox ran the game and both previews without script or network errors. Chrome recorded seven complete game reports with no early stops. Of 72 L2 effect frames compared, only the three Magnum flight frames changed.
+
+### Phase 2.7.3.2 · Magnum projectile speed
+
+The local recovery branch is `checkpoint/phase-2.7.3.2-magnum-speed`. L1 and L2 now travel at 607.2 px/s, up 15% from 528. An explicit [1,320 px limit](GAME_DESIGN.md#arsenal) preserves the old reach. Audio, visuals, recoil, cadence and damage are unchanged.
+
+Four focused checks passed, including thin targets and the range boundary in both directions. Chrome and Firefox confirmed the new speed in gameplay without script or network errors. The other seven weapons match the approved checkpoint at both levels.
 
 ## Phase 7 · Future access and Global Scoreboard
 

@@ -1,10 +1,10 @@
 # IRON DUST
 
-**Phase 2.7.3.1 · Black Lotus Custom .44 Magnum ready for local review**
+**Phase 2.7.3.2 · Black Lotus Custom .44 Magnum projectile speed ready for local review**
 
 Travel across two connected ranges, earn practice points and test streak rewards solo or in local co-op. The approved Phase 2.6.5 character art and recoil remain in place. The public development preview remains on Phase 2.3.
 
-[Play locally](http://127.0.0.1:8073/?v=2.7.3.1) · [Audio A/B](http://127.0.0.1:8073/previews/audio.html?v=2.7.3.1) · [L1/L2 comparison](http://127.0.0.1:8073/previews/levels.html?v=2.7.3.1) · [Practice score](#practice-score) · [Camera settings](docs/GAME_DESIGN.md#directional-camera) · [Survival review](docs/SURVIVAL_REVIEW.md#phase-267-review)
+[Play locally](http://127.0.0.1:8073/?v=2.7.3.2) · [Audio A/B](http://127.0.0.1:8073/previews/audio.html?v=2.7.3.1) · [L1/L2 comparison](http://127.0.0.1:8073/previews/levels.html?v=2.7.3.1) · [Practice score](#practice-score) · [Camera settings](docs/GAME_DESIGN.md#directional-camera) · [Survival review](docs/SURVIVAL_REVIEW.md#phase-267-review)
 
 Pick ID-01 or Black Lotus and try the 2304 × 648 Combat Sandbox solo or with a second player. The view stays at 1152 × 648.
 
@@ -133,7 +133,7 @@ Read each pair from L1 to L2. A single value applies at both levels. Shotgun dam
 | ID | M | Heavy Machine Gun | 3 | 5 | 1,050 | L2 can hit two targets |
 | ID | S | Heavy Shotgun | 1 × 7 → 1 × 9 | 2 | 760 | 32° → 34° fan, range 295.24 → 326.7 |
 | ID | E | Rocket Launcher | 7 → 9 | 1.5 | 630 | Up to 5 splash HP, radius 88 → 106 px |
-| BL | D | Custom .44 Magnum | 2 → 3 | 5.4 | 528 | Original L1 tracer, white core and split crimson trail at L2 |
+| BL | D | Custom .44 Magnum | 2 → 3 | 5.4 | 607.2 | Original L1 tracer, white core and split crimson trail at L2 |
 | BL | M | Compact SMG | 1 | 15 → 18 | 800 | Spread 5° → 3° |
 | BL | S | Sawed-off Shotgun | 2 × 4 → 2 × 6 | 2 | 650 | 25° fan, range 210.54 → 234.74 |
 | BL | E | Crimson Rail | 4 → 5 | 3.5 | 1,400 | Straight pulse, up to two distinct targets at L2 |

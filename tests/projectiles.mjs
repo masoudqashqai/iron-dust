@@ -24,7 +24,7 @@ function practice(...positions) {
 for (const [owner,get,category,speed,damages,counts=[1,1]] of [
   ['ID',id,'D',960,[1,1]], ['ID',id,'M',1050,[3,3]],
   ['ID',id,'S',760,[1,1],[7,9]], ['ID',id,'E',630,[7,9]],
-  ['BL',bl,'D',528,[2,3]], ['BL',bl,'M',800,[1,1]],
+  ['BL',bl,'D',607.2,[2,3]], ['BL',bl,'M',800,[1,1]],
   ['BL',bl,'S',650,[2,2],[4,6]], ['BL',bl,'E',1400,[4,5]],
 ]) {
   for (const level of [1,2]) test(owner+' '+category+level+' launch, travel and direct damage',()=>{
@@ -63,6 +63,23 @@ for (const [owner,get,category,speed,damages,counts=[1,1]] of [
     }
   });
 }
+
+test('Magnum keeps its 1,320 px reach and catches thin targets in both directions',()=>{
+  const reach=528*2.5;
+  for(const level of [1,2]) for(const dir of [-1,1]) {
+    const weapon=bl('D',level), x=dir>0?100:arena.width-100;
+    for(const distance of [12,reach-.01,reach+.01]) {
+      const [shot]=volley(hero(),at(x,240,dir),weapon,0,1);
+      const box={x:x+dir*distance-(dir<0?1:0),y:239,width:1,height:2,target:{hp:10}};
+      const hits=[];
+      const remaining=advanceShots([shot],distance===12?1/25:3,arena,[box],
+        (_,target,point,damage)=>hits.push(damage),assert.fail);
+      assert.deepEqual(hits,distance<reach?[level+1]:[]);
+      assert.equal(remaining.length,0);
+      close(shot.distance,Math.min(distance,reach));
+    }
+  }
+});
 
 test('tightened SMG pattern stays centered, deterministic and personal to the shooter',()=>{
   const widths=[];

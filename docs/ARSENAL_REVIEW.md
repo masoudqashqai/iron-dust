@@ -13,7 +13,7 @@ Select **1×** for the [native comparison](../previews/arsenal-reaction.png). Th
 3. While firing, add Left or Right for diagonal aim. Release the direction to return to the three-quarter turn. Press Jump with Down held to [drop through the deck](../previews/arsenal-rail-drop.png). Release Fire while still on a deck to crouch, or release both buttons to stand.
 4. Run toward the three targets on the upper deck with [Crimson Rail](../previews/arsenal-rail-run.png). Compare the [two levels](../previews/arsenal-rail.png). L2 can strike two different targets. Try both [shotgun effects](../previews/arsenal-shotguns.png) and compare [range endpoints](../previews/arsenal-range.png). In co-op, select E for both players to see the rocket and pulse together.
 
-See [controls and all sixteen configurations](../README.md#weapon-statistics) and the [grip conventions](ART_DIRECTION.md#phase-253--three-quarter-deck-aim). The approved Phase 2.4.1 files recorded 480 px/s for the Magnum. The recovered Phase 2.5 build already used the requested 528 px/s, which remains in effect.
+See [controls and all sixteen configurations](../README.md#weapon-statistics) and the [grip conventions](ART_DIRECTION.md#phase-253--three-quarter-deck-aim). The approved Phase 2.4.1 files recorded 480 px/s for the Magnum. The recovered Phase 2.5 build used 528 px/s through Phase 2.7.3.1. Phase 2.7.3.2 raises this to 607.2 px/s at both levels.
 
 ## Phase 2.5.5 verification
 
