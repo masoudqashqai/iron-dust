@@ -1,0 +1,205 @@
+// Native overhead master. X is relative to the foot anchor, Y is the row
+// in the 112 px cel. Only the head and the planted base follow the turn.
+const inks = {
+  0:'000000',1:'110409',2:'210f1a',3:'3e1c2e',4:'552c3f',5:'805168',
+  6:'9c6b80',7:'c697a6',8:'e2d5d0',9:'fffdff',
+  h:'19000d',j:'360820',k:'5b0528',l:'761a33',m:'a22a3e',n:'ca4a45',
+  a:'732937',b:'ba6868',c:'ed9a93',d:'f7af94',e:'ffd8bf',f:'fef6c8',
+  t:'e06851',v:'402d30',w:'564346',x:'957b7f',y:'b4b1aa',z:'f9c1bb',
+  r:'a4081f',s:'ca2d34',
+};
+
+function stamp(p,x,y,...art) {
+  for(const [j,row] of art.entries())for(const [i,c] of [...row].entries()){
+    if(c==='.')continue;
+    if(!inks[c])throw Error('Missing pigment '+c);
+    p.fillStyle='#'+inks[c];
+    p.fillRect(x+i,y+j,1,1);
+  }
+}
+
+function turn(p,left) {
+  if(left){p.translate(1,0);p.scale(-1,1)}
+}
+
+function legs(p,idle,left) {
+  p.save();
+  turn(p,left);
+  // Keep the original boot straps, knees and foot contacts. Bring the
+  // trailing heel under the hip and turn the toes out at the front.
+  for(let y=72;y<106;y++){
+    const inset=Math.min(4,Math.round((y-72)/5));
+    p.drawImage(idle,28,y,25,1,-27+inset,y,25,1);
+    p.drawImage(idle,57,y,24,1,2-Math.min(2,inset),y,24,1);
+  }
+  stamp(p,-10,57,
+    '.....00000000000.....',
+    '....0532211235530....',
+    '...047432112235741...',
+    '...154311111123680...',
+    '..04543211111225630..',
+    '..03862111111124530..',
+    '.0269721101111125610.',
+    '.0257210012111124630.',
+    '.0143100122211122540.',
+    '013420012111111123510',
+    '035321112100211112570',
+    '0574211110.0211112458',
+    '068642110...021111276',
+    '024557630...014477652',
+    '014211451....01333321');
+  stamp(p,-12,66,'..042','..05','..04','..06','.004','.0x6','0x8w45','0w4v87','012245');
+  stamp(p,9,67,'60','510','7410','6x80','3w40','4240','750','5');
+  p.restore();
+  // Chain hangs on her anatomical right, regardless of the leading foot.
+  stamp(p,2,57,
+    '.0x10','..870','..1x0110','...864x8','...1y8x1x',
+    '....x121x','.....x.x0','......8');
+  stamp(p,-6,55,
+    '0124311112530','0371184221180','02131w4111120','..011211100..');
+}
+
+function back(p) {
+  // High collar, two folded shoulder blades and a line of reflected light
+  // narrowing into the belt. Leave the far side in plum shadow.
+  stamp(p,-9,36,
+    '.......000000......',
+    '....00112452100....',
+    '....01111215310....',
+    '...0001121154000...',
+    '..045321211234670..',
+    '.03764211111245310.',
+    '0157532111113245510',
+    '0143211211123113540',
+    '0131111311132112630',
+    '.01224214132112470.',
+    '..0135723121125740.',
+    '..0112542121247310.',
+    '...01113211358310..',
+    '...0123411246210...',
+    '....01452114210....',
+    '....01135222520....',
+    '....01321215930....',
+    '....02542112520....',
+    '...0142221113110...',
+    '...0111111222210...');
+}
+
+function crown(p) {
+  // The head tips back. Show only the foreshortened brow, nose, jaw,
+  // earring and neck above the high collar. The curls fall over her back.
+  stamp(p,-5,26,
+    '....h0000.....',
+    '..hkmtbde0e0..',
+    '.kljhmntdded0.',
+    'hmnljhkc0btd0.',
+    'jlklnmjkbcddt0',
+    'kjjkkmkhacddd0',
+    'jjkkjljhhctee0',
+    'kjjhjkkjhtddt0',
+    'lkhhjklkhttt0.',
+    'kkjjklkk0yba0.',
+    'hjkklkjh09ba0.',
+    'jkllkjhh00at0.',
+    'llkjhh.h00aa0.',
+    'kjh.......00..');
+  stamp(p,-12,26,
+    '.......jklmmmh',
+    '......klmncctlj',
+    '....hkmmtmkkmmkh',
+    '...jlnbmkhjjhlmkh',
+    '...kmmkhjklmjjlmkh',
+    '..jlkkjkmntljkjkmj',
+    '..kjhjlmnmkjhlklkh',
+    '.hlkklmkjjjhjlkljh',
+    '.hklmmkjjkljkmkjh',
+    'jklmkjhjklkmmlkh',
+    'klkjhhjklmcnljh',
+    'jhjhklmnntmkjh',
+    'hhjlmmlkkkjjh',
+    'jklmkjjhhjjkh',
+    'llkjhhjkkklj',
+    'kjhjklmmmlkh',
+    'hhjlmmlkjhh',
+    'hlmmkjhhhh',
+    'llkjhhjkjh',
+    'kjhhjjlkj',
+    'hhjkklkjh',
+    'jklmlkjh',
+    'llkjhh',
+    'kjhh',
+    'jh');
+}
+
+function curls(p) {
+  stamp(p,-23,30,
+    '.......hkklh..hlm',
+    '......kmnmkkhklmk',
+    '.....jn..hjklmkjh',
+    '..........klmkjh',
+    '....h..hklmntkjh',
+    '....khklmttmjjhh',
+    '.....lmmmkjjhjkl',
+    '.....hhhhhjklmnh',
+    '.......hjklmblkh',
+    '..hklmmntnmkjhh',
+    '.hlmkjjjjhhhhh',
+    '.kjh...hjklmnh',
+    'h....hklmnmkh',
+    '...hlmnmlkjh',
+    '..hkmkjjhh',
+    '..kjhh..hklj',
+    '..jh...jlkjh',
+    '...h..hkjh',
+    '......hjh.jjh',
+    '.......jh.jh',
+    '........h.hj',
+    '...........h');
+}
+
+function limb(p,[x,y],[u,v],shades) {
+  for(let j=y;j<=v;j++){
+    const t=(j-y)/(v-y);
+    const line=shades[Math.round((shades.length-1)*t)];
+    stamp(p,x+Math.round(t*(u-x))-Math.floor(line.length/2),j,line);
+  }
+}
+
+function sleeve(p,hand,elbow,shoulder) {
+  limb(p,elbow,shoulder,['043210','057210','047310','0275210','0157210','0135210','0144210','0243210']);
+  limb(p,hand,elbow,['056210','0245210','0116310','0137210','0148310','0147310','0135310','0143210','035320']);
+  const [x,y]=elbow;
+  stamp(p,x-3,y-1,'.056430','0253110','0146730','0233210');
+  stamp(p,shoulder[0]-3,shoulder[1]-3,'.046420','0574310','0123320','0136520','0112310','.01210.','..000..');
+}
+
+function alloy(p,hand,elbow,shoulder) {
+  limb(p,elbow,shoulder,['0xvw610','08wv410','06vsrw0','0yvsrw0','0xvznw0','0xvsrv0','0wvrv60','068y6w0']);
+  limb(p,hand,elbow,['0145610','0125310','0136310','0147310','0138710','0127610','0125410','0243510','0413110']);
+  stamp(p,elbow[0]-3,elbow[1]-2,'.078w0.','0xw0160','06vsr40','03vrv60','018yx40');
+  stamp(p,shoulder[0]-4,shoulder[1]-4,
+    '..00000..','.0x898x0.','0x9w1w8x0','08wrsrw60','0y1szr1w0',
+    '06wsrrww0','03yw1w640','.046x640.','..01110..');
+}
+
+function magnum(f,x,y) {
+  stamp(f,x-6,y-3,
+    '...010..','..06540.','.0731610','01623140','02454210','0111310.','.015410.','..0110..');
+  stamp(f,x,y-3,
+    '...00..','..0650.','.048660','0863410','0465310','0122210','.015630','..0110.');
+}
+
+export function overheadPose(p,f,idle,left) {
+  legs(p,idle,left);
+  back(p);
+  const x=left?-2:2,y=16;
+  sleeve(p,[x-3,y+3],[left?-14:-12,29],[-8,41]);
+  p.save();
+  turn(p,left);
+  crown(p);
+  curls(p);
+  p.restore();
+  alloy(p,[x+4,y+3],[left?11:14,28],[9,40]);
+  magnum(f,x,y);
+  return [x,y];
+}
