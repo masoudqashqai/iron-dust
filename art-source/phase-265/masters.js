@@ -262,7 +262,7 @@ function quarterBase(draw){
 
 // The crown rolls toward the camera. The two banks of curls divide at
 // the part, then turn across the back below the elevated shoulders.
-function directHair(draw) {
+export function directHair(draw) {
   draw(-6,25,
     '......H0H....',
     '.....bdeTH...',
@@ -373,7 +373,7 @@ export function lotusBrush(p){
 
 // Keep the signed-off rear view intact when drawing a new pair of arms.
 // The hair falls over the left sleeve and behind the right shoulder cap.
-export function rearMaster(p,arms=magnumArms,foreground=p){
+export function rearMaster(p,arms=magnumArms,foreground=p,hair=directHair){
   const draw=lotusBrush(p);
   directBase(draw);
   draw(-10,35,
@@ -398,7 +398,7 @@ export function rearMaster(p,arms=magnumArms,foreground=p){
     '...013541122154210...',
     '...012357721221110...');
   arms(draw);
-  directHair(draw);
+  hair(draw);
   const plate=lotusBrush(foreground);
   plate(6,36,
     '..01xx10.',

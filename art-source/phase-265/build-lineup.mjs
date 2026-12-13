@@ -4,7 +4,8 @@ import {writeFileSync} from 'node:fs';
 import {boot,ev,stop} from '../../tests/browser/browser.mjs';
 
 async function render(){
-  const {drawStudy}=await import('./art-source/phase-265/lineup.js');
+  const {drawStudy,sweptHair}=await import('./art-source/phase-265/lineup.js');
+  const {lotusBrush,directHair}=await import('./art-source/phase-265/masters.js');
   const {centered}=await import('./js/data/lotus-poses.js');
   const {categories,weaponFor}=await import('./js/data/weapons.js');
   const {heroes,frameSize:[w,h],footAnchor:[ax,ay]}=await (await fetch('./js/data/assets.json')).json();
@@ -32,6 +33,12 @@ async function render(){
   ]);
   const encode=p=>p.canvas.toDataURL('image/png').split(',')[1];
   const pixels=p=>p.getImageData(0,0,w,h).data;
+  // The original and revised hair silhouettes are the only places where
+  // the approved D/S body pixels can differ. The gloves stay identical.
+  const mask=surface();
+  directHair(lotusBrush(mask));
+  sweptHair(lotusBrush(mask));
+  const hair=pixels(mask);
   function checkLayer(p,reference,category,name){
     if(w!==148||h!==112)throw Error('Incorrect native dimensions');
     const data=pixels(p);
@@ -41,15 +48,21 @@ async function render(){
       else if(data[i])throw Error('Partial alpha in '+name);
     }
     if(bottom<0 || (reference===master && bottom!==ay-1))throw Error('Check baseline in '+name);
-    if(category==='D' || category==='S'){
+    if(approved(category)){
       const saved=surface();
       saved.drawImage(reference,0,0);
       const original=pixels(saved);
-      if(data.some((v,i)=>v!==original[i]))throw Error('Approved A has changed');
-    }
-    if(category!=='D'){
+      if(data.some((v,i)=>v!==original[i] && (reference===gloves || !hair[i-i%4+3])))
+        throw Error('Approved pose changed outside the hair');
+      // D and S share this new body and their original glove layer.
+      if(category==='D' && reference===master)output[folder+'lotus-A-swept.png']=encode(p);
+    }else{
       output[folder+name+'.png']=encode(p);
     }
+  }
+
+  function approved(category){
+    return category==='D'||category==='S';
   }
 
   function study(category){
@@ -57,6 +70,7 @@ async function render(){
     const body=surface(),front=surface(),pose=surface(w,h+pad);
     const [x,y]=drawStudy(body,front,category);
     checkLayer(body,master,category,'lotus-A-'+id);
+    // Keep the existing foreground slot even when only the plate is near.
     checkLayer(front,gloves,category,'lotus-A-'+id+'-hands');
     pose.drawImage(body.canvas,0,pad);
     pose.save();
@@ -91,15 +105,15 @@ async function render(){
   label(31,41,'Iron Dust',32,orange);
   label(165,41,'Black Lotus',28,rose);
   label(312,40,'Vertical aim',23,ivory);
-  label(width-margin,37,'Rear A   /   Level 1   /   Revision 02',15,grey,true,true);
+  label(width-margin,37,'Rear A   /   Both facings   /   Level 1   /   Revision 03',15,grey,true,true);
 
   for(const [i,{category,name,src}] of poses.entries()){
-    const x=margin+i*col,ref=category==='D';
+    const x=margin+i*col,ref=approved(category);
     fill(x,60,col-gap,40,'#222f3e');
     fill(x+9,68,24,24,accents[category]);
     label(x+16,86,category,18,'#111a25',true);
     label(x+42,87,name,20,ivory);
-    label(x+col-12,84,ref?'Approved':'Study',12,ref?aqua:orange,true,true);
+    label(x+col-12,84,ref?'Pose OK':'Study',12,ref?aqua:orange,true,true);
     for(const [scale,top] of [[1,102],[3,244]]){
       const floor=top+132*scale;
       const center=x+(col-gap)/2;
@@ -113,7 +127,7 @@ async function render(){
       }
     }
   }
-  output['previews/lotus-rear-A-v2.png']=encode(p);
+  output['previews/lotus-rear-A-v3.png']=encode(p);
   return output;
 }
 
