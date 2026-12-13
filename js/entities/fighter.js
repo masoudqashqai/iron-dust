@@ -16,7 +16,7 @@ export class Fighter {
       category:'D', level:1, spreadStep:0, sinceShot:Infinity, cooldown:0,
       direction:'right', preview:null, firePressed:false,
       jumpPressed:null, jumpBuffer:0, grace:0, support:world.ground, ignored:null, runDistance:0, duckDepth:0,
-      slideRemaining:0, slideCooldown:0, overheadTime:null, lowerTime:0,
+      slideRemaining:0, slideCooldown:0, overheadTime:null, lowerTime:null,
       aim:0, hits:0, damage:0, kills:0 });
     this.motion = motion[id];
     // A replacement body in another world can keep this player's run intact.
@@ -75,7 +75,7 @@ export class Fighter {
   resetPose(support, action = null) {
     this.transition = null;
     this.overheadTime = null;
-    this.lowerTime = 0;
+    this.lowerTime = null;
     this.landedAt = 0;
     this.blockHeldFire = false;
     this.clearInput();
@@ -201,10 +201,15 @@ export class Fighter {
     if (clips.aimUp) {
       // Idle and fire share this turn. A new shot can cross that state
       // boundary without restarting it. Only a neutral release eases out.
-      const high=this.aim===-2 && (pose==='idle' || pose==='fire');
-      const neutral=!up && !down && !fire && !dx && (pose==='idle' || pose==='fire');
-      this.lowerTime=neutral ? (this.overheadTime!==null ? .035 : Math.max(0,this.lowerTime-dt)) : 0;
-      this.overheadTime=high ? (this.overheadTime===null ? 0 : this.overheadTime+dt) : null;
+      const standing=pose==='idle' || pose==='fire';
+      if (!standing || up || down || fire || dx) this.lowerTime=null;
+      else if (this.overheadTime!==null) this.lowerTime=0;
+      else if (this.lowerTime!==null) {
+        this.lowerTime+=dt;
+        if (this.lowerTime>=.035 && pose==='idle') this.lowerTime=null;
+      }
+      if (standing && this.aim===-2) this.overheadTime=this.overheadTime===null ? 0 : this.overheadTime+dt;
+      else this.overheadTime=null;
     }
     this.pose(pose);
     this.runDistance = pose === 'run' ? this.runDistance + distance : 0;
@@ -251,7 +256,10 @@ export class Fighter {
       return {action:'aimUp',frame:overheadFrame(weapon.category,previous?Infinity:age,this.overheadTime),
         flash:previous?-1:flash,footShift:0};
     }
-    if (this.lowerTime>0) return {action:'idle',frame:0,drawAim:-1,flash:-1,footShift:0};
+    // Let the old shot expire without replaying its flash at waist height.
+    if (this.lowerTime!==null) {
+      return {action:'idle',frame:0,drawAim:this.lowerTime<.035?-1:0,flash:-1,footShift:0};
+    }
     if (this.transition && !carried && this.time < 1 / clips[this.transition].fps) {
       return { action:this.transition, frame:0, footShift:0, flash:this.transition === 'aimReturn' ? -1 : flash };
     }
