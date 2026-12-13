@@ -3,6 +3,7 @@ import {armAtlas,holds,centered,overhead} from '../data/lotus-poses.js';
 import { aimLayers, weaponPose } from './aim.js';
 import { categories, weaponFor } from '../data/weapons.js';
 import { hurtBody } from './hurt.js';
+import { upgradeFlash } from './upgrade-fx.js';
 
 const projectRoot = new URL('../../', import.meta.url);
 export const url = path => new URL(path, projectRoot).href;
@@ -183,6 +184,7 @@ function drawFlash(ctx,art,weapon,flash,muzzle,sign,angle) {
   ctx.translate(muzzle.x,muzzle.y);
   ctx.scale(sign,1);
   ctx.rotate(angle);
+  if (weapon.level===2) upgradeFlash(ctx,weapon.id,flash);
   ctx.drawImage(art.images.get(effect.path), flash*w,0,w,h,
     -Math.round(effect.anchor[0]*s),-Math.round(effect.anchor[1]*s),Math.round(w*s),Math.round(h*s));
   ctx.restore();

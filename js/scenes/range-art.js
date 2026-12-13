@@ -1,5 +1,6 @@
 import { arena } from '../entities/sandbox.js';
 import { paintRound, paintImpact, paintBlast, paintDischarge } from './arsenal-fx.js';
+import { upgradeTrail, upgradeContact } from '../engine/upgrade-fx.js';
 
 export const playerColors = ['#7fe4f1','#ffbc71'];
 
@@ -374,7 +375,9 @@ export function paintCombat(ctx,range,art) {
     }
     const sprite=tracer(s.projectile), w=Math.min(sprite.width,Math.ceil(s.distance));
     ctx.save();ctx.translate(Math.round(s.x),Math.round(s.y));ctx.rotate(Math.atan2(s.vy,s.vx));
-    ctx.drawImage(sprite,sprite.width-w,0,w,8,1-w,-4,w,8);ctx.restore();
+    ctx.drawImage(sprite,sprite.width-w,0,w,8,1-w,-4,w,8);
+    if (s.weapon.level===2) upgradeTrail(ctx,s);
+    ctx.restore();
   }
   // Keep the separate hit sparks and stats for every pellet. Show a single
   // legible damage total per volley and target, even on a point-blank hit.
@@ -384,6 +387,11 @@ export function paintCombat(ctx,range,art) {
     if (h.weapon.category==='D') sparks(box,h);
     else paintImpact(ctx,h);
     ctx.restore();
+    if (h.weapon.level===2) {
+      ctx.save();
+      upgradeContact(ctx,h);
+      ctx.restore();
+    }
     const group=h.weapon.pellets>1 && numbers.find(({hit}) => hit.volley===h.volley && hit.target===h.target);
     if(group) group.damage+=h.damage;
     else numbers.push({hit:h,damage:h.damage});

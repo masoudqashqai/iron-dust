@@ -37,11 +37,18 @@ h3 { font-size:23px; margin-bottom:3px }
 footer { margin-top:10px }
 @media(max-width:980px){#roster { grid-template-columns:1fr } output{margin-left:0} }
 @media(max-width:480px){article{padding:10px; grid-template-columns:27% 1fr} .actions button {font-size:12px} .actions {grid-column:1/3} img{grid-row:1} }
+@media(min-width:981px){
+  #roster.focus { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px }
+  .focus article { grid-template-columns:1fr; text-align:center; gap:20px; padding:24px 16px }
+  .focus img { grid-row:1; align-self:center }
+  .focus article { grid-template-rows:80px auto auto }
+}
 </style>
 <main>
-<header><h1>Iron Dust &nbsp; <span>Weapon audio</span></h1><a href="../?v=2.7.2">Play locally ↗</a></header>
-<p><b>A</b> &nbsp;2.7.1 original &nbsp; / &nbsp; <b>B</b> &nbsp;2.7.2 redesign. Choose A → B for consecutive playback. Automatic bursts follow the selected level’s firing rate.</p>
+<header><h1>Iron Dust &nbsp; <span>Weapon audio</span></h1><div><a href="levels.html">Projectile levels</a> <a href="../?v=2.7.3">Play locally ↗</a></div></header>
+<p><b>A</b> plays the earlier build. <b>B</b> plays the revision. Choose A → B to hear both consecutively.</p>
 <nav aria-label="Listening controls">
+  <label>Builds <select id="versions"><option value="273">2.7.2 → 2.7.3</option><option value="272">2.7.1 → 2.7.2</option></select></label>
   <label>Level <select id="level"><option value="1">L1</option><option value="2">L2</option></select></label>
   <label>Volume <input type="range" min="0" max="100" value="60" id="volume"></label>
   <button id="stop">■ Stop</button>
@@ -50,9 +57,10 @@ footer { margin-top:10px }
 <div id="roster"></div>
 <footer>
   <button class="current" id="duet" disabled>Shotguns B &nbsp; ID-01 → Black Lotus</button>
-  <button id="blast" disabled>Rocket impact &nbsp; A → B</button>
+  <button id="repeat" disabled>Magnum · 6 shots/s &nbsp; A → B</button>
+  <button id="blast" disabled hidden>Rocket impact &nbsp; A → B</button>
   <small>Space stops playback. Preview volume is independent.</small>
 </footer>
 </main>
-<script type="module" src="./audio.js?v=2.7.2"></script>
+<script type="module" src="./audio.js?v=2.7.3"></script>
 </html>

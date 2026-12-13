@@ -1,6 +1,6 @@
-import {decodeBank} from '../js/engine/audio.js?v=2.7.2';
-import {sounds} from '../js/data/sounds.js?v=2.7.2';
-import {weaponFor} from '../js/data/weapons.js?v=2.7.2';
+import {decodeBank} from '../js/engine/audio.js?v=2.7.3';
+import {sounds} from '../js/data/sounds.js?v=2.7.3';
+import {weaponFor} from '../js/data/weapons.js?v=2.7.3';
 
 const $=id=>document.getElementById(id);
 const status=$('status'), level=$('level'), volume=$('volume');
@@ -49,7 +49,7 @@ function voice(bank,key,t,hold=0) {
 
 function schedule(bank,weapon,t) {
   const {id,roundsPerSecond:hz}=weapon;
-  const count=bursts.has(id)?Math.ceil(.58*hz):1;
+  const count=weapon.repeat ? hz : bursts.has(id)?Math.ceil(.58*hz):1;
   let length=0;
   for(let i=0;i<count;i++) {
     const dt=i/hz;
@@ -90,13 +90,17 @@ async function listen(button,sequence) {
   }
 }
 
-function render() {
+function render(focused) {
   const roster=$('roster');
   roster.replaceChildren();
-  for(const id of players) {
+  roster.classList.toggle('focus',focused);
+  $('blast').hidden=focused;
+  $('repeat').hidden=!focused;
+  const groups=focused ? [[players[0],'S'],[players[1],'S'],[players[1],'D']] : players.map(id=>[id,'SMDE']);
+  for(const [id,slots] of groups) {
     const section=document.createElement('section');
     section.innerHTML='<h2>'+heroes[id].name+'</h2>';
-    for(const slot of ['S','M','D','E']) {
+    for(const slot of slots) {
       const w=weaponFor(heroes[id],slot,Number(level.value));
       const card=document.createElement('article');
       const detail=bursts.has(w.id)?w.roundsPerSecond+' shots/s · burst':w.id==='rocket'?'Launch only':'Single report';
@@ -117,19 +121,27 @@ function render() {
 }
 
 try {
-  const [old,now,art]=await Promise.all([json('audio-271.json'),json('../assets/audio/effects.json'),json('../js/data/assets.json')]);
+  const [old,base,now,art]=await Promise.all([json('audio-271.json'),json('audio-272.json'),json('../assets/audio/effects.json'),json('../js/data/assets.json')]);
   heroes=art.heroes;
-  banks={
-    A:{samples:await decodeBank(old),gains:old.gains,next:{}},
-    B:{samples:await decodeBank(now),gains:Object.fromEntries(Object.entries(sounds).map(([k,v])=>[k,v.gain])),next:{}},
+  const current={samples:await decodeBank(now),gains:Object.fromEntries(Object.entries(sounds).map(([k,v])=>[k,v.gain]))};
+  // Only these three cues changed after 2.7.2. Share all unchanged buffers.
+  const previous={samples:new Map([...current.samples,...await decodeBank(base)]),gains:{...current.gains,...base.gains}};
+  const legacy={samples:await decodeBank(old),gains:old.gains};
+  const refresh=()=>{
+    stop();
+    const focused=$('versions').value==='273';
+    const [a,b]=focused?[previous,current]:[legacy,previous];
+    banks={A:{...a,next:{}},B:{...b,next:{}}};
+    render(focused);
   };
-  render();
-  $('duet').disabled=$('blast').disabled=false;
+  refresh();
+  $('duet').disabled=$('blast').disabled=$('repeat').disabled=false;
+  $('repeat').onclick=()=>listen($('repeat'),['A','B'].map(v=>[v,{...weaponFor(heroes[players[1]],'D',Number(level.value)),repeat:true}]));
   $('duet').onclick=()=>listen($('duet'),players.map(id=>['B',weaponFor(heroes[id],'S',Number(level.value))]));
   $('blast').onclick=()=>listen($('blast'),['A','B'].map(v=>[v,{id:'explosion',name:'Rocket impact'}]));
   $('stop').onclick=stop;
   volume.oninput=()=>master?.gain.setTargetAtTime(volume.value/100,context.currentTime,.008);
-  level.onchange=()=>{stop(); render();};
+  $('versions').onchange=level.onchange=refresh;
   window.addEventListener('blur',stop);
   window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();stop();}});
   status.textContent='Ready';

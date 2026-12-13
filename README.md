@@ -1,10 +1,10 @@
 # IRON DUST
 
-**Phase 2.7.2 · Weapon audio, rocket flight and shotgun range ready for local review**
+**Phase 2.7.3 · Shotgun and Magnum audio and Level 2 effects ready for local review**
 
 Travel across two connected ranges, earn practice points and test streak rewards solo or in local co-op. The approved Phase 2.6.5 character art and recoil remain in place. The public development preview remains on Phase 2.3.
 
-[Play locally](http://127.0.0.1:8073/?v=2.7.2) · [A/B listening preview](http://127.0.0.1:8073/previews/audio.html) · [Sound effects](#sound-effects) · [Practice score](#practice-score) · [Camera settings](docs/GAME_DESIGN.md#directional-camera) · [Survival review](docs/SURVIVAL_REVIEW.md#phase-267-review)
+[Play locally](http://127.0.0.1:8073/?v=2.7.3) · [Audio A/B](http://127.0.0.1:8073/previews/audio.html?v=2.7.3) · [L1/L2 comparison](http://127.0.0.1:8073/previews/levels.html?v=2.7.3) · [Practice score](#practice-score) · [Camera settings](docs/GAME_DESIGN.md#directional-camera) · [Survival review](docs/SURVIVAL_REVIEW.md#phase-267-review)
 
 Pick ID-01 or Black Lotus and try the 2304 × 648 Combat Sandbox solo or with a second player. The view stays at 1152 × 648.
 
@@ -36,7 +36,7 @@ In **Controls**, select a binding and press its replacement. **Laptop** restores
 
 ### Sound effects
 
-Open the [weapon audio preview](http://127.0.0.1:8073/previews/audio.html) for the actual game samples. **A** plays the previous build and **B** plays the redesign. Use **A → B** for a pair. Switch levels to compare automatic bursts and upgrade accents. The two buttons below the weapon list compare the new shotguns and the two rocket impacts. Preview volume is independent of the game.
+Open the [weapon audio preview](http://127.0.0.1:8073/previews/audio.html?v=2.7.3) for the actual game samples. **A** plays Phase 2.7.2 and **B** plays Phase 2.7.3. Use **A → B** to compare each shotgun’s decay and the Custom .44 Magnum. The Magnum burst button plays six shots per version at the game cadence. **Builds** also offers the earlier 2.7.1 → 2.7.2 comparison. Preview volume is independent of the game.
 
 Press a key or click to enable audio. In **Options**, adjust **Master Volume** (80% by default) and **Sound Effects Volume** (85%) with ← / → or drag the sliders. **Mute** silences all effects without changing either level. The browser saves all three settings locally when storage is available.
 
@@ -122,6 +122,8 @@ In the Live animation mode, click **Survival** at bottom right. The panel works 
 Use **R** for a full range reset. **F8** still shows keyboard diagnostics. More detail is in [game design](docs/GAME_DESIGN.md#player-survival) and [the manual review guide](docs/SURVIVAL_REVIEW.md).
 
 ### Weapon statistics
+
+Open the [projectile comparison](http://127.0.0.1:8073/previews/levels.html?v=2.7.3) to compare both tiers of any weapon. The top lane shows L1 and the bottom lane shows L2. Use **1× speed** for normal play, switch direction or background, or pause and step through a flash, flight and impact. The lanes use the game’s native pixel scale when at least 1,152 pixels of display width are available inside the page.
 
 Read each pair from L1 to L2. A single value applies at both levels. Shotgun damage is per pellet. Range is the length of each pellet’s path in world pixels.
 

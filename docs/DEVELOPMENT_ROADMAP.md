@@ -8,7 +8,8 @@
 6. **Phases 2.6.6 through 2.6.6.2 · Implemented locally.** Expanded Combat Sandbox, directional camera and slide stability. The approved camera checkpoint is `831d471`.
 7. **Phase 2.6.7 · Implemented locally.** Arcade scoring, streak multipliers, practice HUD and run summaries. Awaiting manual approval.
 8. **Phase 2.7 · Implemented and verified locally.** Combat sound effects for solo and co-op. Listening and gameplay review remain with the developer.
-9. **Phase 2.7.2 · Open for manual review.** Eight weapon sounds, rocket art and speed, and shotgun reach. Compare the [actual samples](http://127.0.0.1:8073/previews/audio.html) before approving the mix.
+9. **Phase 2.7.2 · Manually tested.** The player liked the general sound quality and requested changes to both shotgun endings, the Magnum and L2 readability.
+10. **Phase 2.7.3 · Open for manual review.** Compare [three firing sounds](http://127.0.0.1:8073/previews/audio.html?v=2.7.3) and [all eight weapon tiers](http://127.0.0.1:8073/previews/levels.html?v=2.7.3).
 
 ## Next phases
 
@@ -36,7 +37,7 @@ The [expanded range](GAME_DESIGN.md#directional-camera) is 2304 × 648 with a 11
 
 ## Phase 2.7 · Combat sound effects
 
-The original audio checkpoint is `checkpoint/phase-2.7-complete`. Use the [current local build](http://127.0.0.1:8073/?v=2.7.2) and [Options](../README.md#sound-effects) to adjust the mix. Publication and music production remain separate.
+The original audio checkpoint is `checkpoint/phase-2.7-complete`. Use the [current local build](http://127.0.0.1:8073/?v=2.7.3) and [Options](../README.md#sound-effects) to adjust the mix. Publication and music production remain separate.
 
 - All eight weapons play from actual launches. Each shotgun volley has one report and one grouped impact if pellets connect. Automatic fire follows the existing firing cadence. The Gatling adds a continuous motor. Level 2 adds an accent. Contacts distinguish metal, armor, rail penetration, explosions and target destruction.
 - Both fighters have distinct footsteps, jumps, landings, slides, deck drops, damage, death and respawn sounds. Steps follow the same half-stride boundaries as the planted animation frames. Pickups, upgrades, healing, extra lives, all three crowns, menu navigation, selection, pause, resume and Game Over also have cues.
@@ -72,6 +73,16 @@ The local checkpoint is `checkpoint/phase-2.7.2-weapon-review`. The [A/B preview
 Chrome verified co-op launch and impact timing, the Gatling motor, both shotguns, pause, simulated blur, death, respawn, Game Over and saved preferences. The old entry script still started the current room without a mixer in a separate replay. Firefox launched both fighters, including a run with audio blocked. Both browsers loaded and played the A/B samples without JavaScript or network errors.
 
 The highest stored sample was 0.880 of full scale. Four three-second offline L2 mixes at full volume and pans of ±0.25 peaked at or below −2.66 dBFS before the output guard. Folding to mono changed RMS by at most 0.18 dB. The pairs were both shotguns, HMG and SMG, Gatling and SMG, and rockets with impacts plus SMG. Listening on speakers and headphones, co-op clarity and gameplay feel await manual approval.
+
+### Phase 2.7.3 · Shotgun decay, Magnum and Level 2 effects
+
+The recovery branch is `checkpoint/phase-2.7.3-effects-review`. The [listening preview](http://127.0.0.1:8073/previews/audio.html?v=2.7.3) uses nine archived takes from `7a3a3bb` for A and the current game bank for B. **Builds** retains the older comparison. Only three of the 53 cues changed. The new bank has 77 takes. All gains and the other 50 cues are unchanged.
+
+- Both shotguns keep their original pressure and bass layers. The late noise swell and two delayed metallic strikes were removed from each. A short resonance now starts within the first 9 ms. Heavy takes run 254 ms and sawed-off takes run 194 ms.
+- Four new Custom .44 Magnum takes combine a short air crack, a low-mid pulse with a third harmonic and a pair of closely spaced alloy resonances. Each lasts 158 ms, leaving a gap at six shots per second.
+- The [projectile viewer](http://127.0.0.1:8073/previews/levels.html?v=2.7.3) runs two synchronized firing lanes using the actual fighters, launch logic, collision simulation and renderer. It supports both directions, two range backgrounds and frame stepping. See the [per-weapon visual cues](GAME_DESIGN.md#arsenal).
+
+**Essential checks.** All 35 focused audio and projectile tests passed. The nine A samples matched the checkpoint exactly. In 20 ms windows averaged across takes, both shotgun tails decayed without a second peak. The revised samples peaked at 88% of full scale. Chrome and Firefox exercised both previews without script or network errors. Chrome also checked both directions during co-op fire and camera movement at native scale. The developer’s listening and visual assessment is pending.
 
 ## Phase 7 · Future access and Global Scoreboard
 

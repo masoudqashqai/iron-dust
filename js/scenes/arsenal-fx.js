@@ -1,4 +1,5 @@
 // Native-resolution atlases come from art-source/build-effects.mjs.
+import { upgradeTrail } from '../engine/upgrade-fx.js';
 const rows = { hmg:0, 'heavy-shotgun':1, smg:2, 'sawed-off':3, rocket:4, rail:7 };
 const gold = ['#ff6926','#ffb332','#ffea72','#ffffde'];
 const rose = ['#cf123c','#ff3562','#ffb2b9','#fffaff'];
@@ -6,6 +7,14 @@ const rose = ['#cf123c','#ff3562','#ffb2b9','#fffaff'];
 const upgradedRows = { 'heavy-shotgun':10, 'sawed-off':11, rail:12 };
 const plasma = ['#b41856','#ff2384','#ff9be9','#ffffff'];
 const brass = ['#ba552d','#ffae38','#ffe985','#fffef6'];
+const jet = ['#205c8a','#26bffe','#95faff','#fff'];
+const tempered = ['#df441c','#ff921a','#92edff','#fff'];
+const orchid = ['#7f229f','#e71b8c','#db99ff','#ffefff'];
+
+function fanPalette(heavy,upgraded) {
+  if (upgraded) return heavy ? tempered : orchid;
+  return heavy ? brass : rose;
+}
 
 function exhaust(ctx,atlas,s) {
   // Clouds stay where they were shed, then lift away from the flight path.
@@ -44,6 +53,7 @@ export function paintRound(ctx,art,s) {
     }
   }
   ctx.drawImage(atlas,48-width,row*16,width,16,1-width,-8,width,16);
+  if(s.weapon.level===2) upgradeTrail(ctx,s);
   if(id==='rail') {
     // Shed hot pinpoints behind the pulse at regular distances, even at 25 Hz.
     for(let i=0;i<5;i++) {
@@ -72,7 +82,7 @@ function fleck(ctx,palette,theta,x,y,length,life,broad=false) {
 // Discharge belongs to the launch point. It expands after the gun or player moves.
 export function paintDischarge(ctx,{x,y,angle,age,weapon}) {
   const life=age/.16, upgraded=weapon.level===2;
-  const heavy=weapon.id==='heavy-shotgun', palette=heavy?brass:rose;
+  const heavy=weapon.id==='heavy-shotgun', palette=fanPalette(heavy,upgraded);
   const radius=(heavy?15:11)+life*(upgraded?31:25);
   ctx.save();
   ctx.translate(Math.round(x),Math.round(y));
@@ -137,7 +147,7 @@ function electrical(ctx,h) {
 function pelletImpact(ctx,h) {
   const heavy=h.weapon.id==='heavy-shotgun', life=h.age/(heavy?.17:.14);
   if(life>=1)return;
-  const palette=heavy?brass:rose;
+  const palette=fanPalette(heavy,h.weapon.level===2);
   const count=(heavy?4:5)+Number(h.weapon.level===2);
   for(let i=0;i<count;i++){
     const seed=Math.sin(h.index*7+i*19.4);
@@ -217,7 +227,7 @@ export function paintBlast(ctx,art,{x,y,age,weapon},floor) {
       ctx.fillStyle=age<.2?palette[1]:'#9b7c77';
       ctx.fillRect(fx,fy-1+(frame+i)%2,2,1);
     } else {
-      fleck(ctx,palette,py>floor?-theta:theta,fx,fy,(1-ageRatio)**2*17,ageRatio,i%2);
+      fleck(ctx,level2 && i%4===1 ? jet : palette,py>floor?-theta:theta,fx,fy,(1-ageRatio)**2*17,ageRatio,i%2);
     }
   }
   ctx.restore();

@@ -73,8 +73,8 @@ function finish(s,drive=1) {
   }
 }
 
-// ID has a rolling low report and a late, two-part steel return.
-// Lotus has a shorter, brighter double front over a single bass envelope.
+// Keep the low roll and the brighter double front. Excite the short
+// housing resonance inside the blast, with no second strike in its tail.
 function shotgun(s,k,heavy) {
   const length=heavy ? .198 : .157, pitch=(heavy ? 69 : 84)*k;
   report(s,1,length*.61,heavy?6800:7900,k);
@@ -86,21 +86,19 @@ function shotgun(s,k,heavy) {
   if(heavy) {
     s.noise(.006,.136,1.65,95,510,{attack:.003,decay:3.8})
       .noise(.034,.155,.86,250,1340,{decay:4.3,attack:.009})
-      .noise(.132,.082,.47,1100,4900,{attack:.029,decay:1.55});
-    plate(s,.151*k,.045,.19,[803,1834,3360]);
-    plate(s,.209*k,.068,.25,[498,1071,2561,4147]);
+      .tone(.009,.106,.12,518*k,518*k,{attack:.005,decay:5})
+      .tone(.009,.071,.074,1281*k,1281*k,{attack:.004,decay:5});
   } else {
     s.noise(.008*k,.027,1.68,980,5900,{...snap,decay:2.9})
       .noise(.009*k,.108,1.57,160,1030,{attack:.001,decay:3.4})
-      .noise(.084,.056,.38,1760,5300,{attack:.01,decay:2});
-    plate(s,.112*k,.063,.22,[892,2151,3714]);
-    plate(s,.135*k,.04,.14,[1326,2811]);
+      .tone(.008,.082,.105,891*k,891*k,{attack:.003,decay:5})
+      .tone(.008,.06,.062,2117*k,2117*k,{attack:.002,decay:5});
   }
   room(s,heavy ? .014 : .009,.122);
   finish(s,heavy?1.12:1.15);
 }
-const heavyShotgun=takes(3,1301,.32,(s,k)=>shotgun(s,k,true));
-const sawedOff=takes(3,1701,.26,(s,k)=>shotgun(s,k,false));
+const heavyShotgun=takes(3,1301,.254,(s,k)=>shotgun(s,k,true));
+const sawedOff=takes(3,1701,.194,(s,k)=>shotgun(s,k,false));
 
 // The rapid bursts have dry gaps before the next L2 attack. The higher
 // gear whine stays in the continuous motor rather than restarting per shot.
@@ -168,16 +166,28 @@ const rocket=takes(2,1401,.438,(s,k)=>{
   finish(s,.92);
 });
 
-// BL's revolver has one dry crack and a narrow, decaying alloy ring.
-const magnum=takes(3,1501,.161,(s,k)=>{
-  report(s,1,.061,7800,k);
-  s.tone(.001,.086,.63,201*k,104,{bend:9,decay:4.8})
-    .noise(.002,.086,1.58,101,452,{decay:4.2})
-    .noise(.006,.043,1.22,1060,4290,{decay:3.6});
-  plate(s,.002,.121,.25,[1172,2091,3382]);
-  plate(s,.058*k,.04,.13,[820,1903]);
-  room(s,.011,.139);
-  finish(s,.96);
+// Lotus .44. A clipped air crack over a much slower low-mid pressure
+// wave. The short third harmonic keeps the punch audible on small speakers.
+const magnum=takes(4,2501,.158,(s,k)=>{
+  const width=.00126*k;
+  s.layer(0,.006,1.84,t=>(1-t/width)*exp(-1.85*t/width),{attack:.00009,decay:0})
+    .noise(0,.009,1.88,1730,7190,{attack:.00011,decay:3.2})
+    .noise(.00065,.033,1.73,594,3230*k,{attack:.00028,decay:3.7})
+    .noise(.002,.079,1.48,182,873,{attack:.0011,decay:3.8})
+    .tone(.0009,.116,.83,154*k,96*k,{attack:.0016,decay:4.9,bend:8,
+      wave:(p,t)=>sin(p)+.48*sin(2*p+.28)+.32*exp(-57*t)*sin(3*p)})
+    .noise(.003,.106,1.44,78,376,{attack:.002,decay:4})
+    .noise(.006,.047,1.01,812,2310,{attack:.0017,decay:3.7});
+  // Two close, fixed modes beat together, with a much shorter upper edge.
+  // Leave the last few milliseconds clear before the next 6 Hz report.
+  const alloy=1+(k-1)*.23;
+  for(const [hz,gain,len] of [[927,.22,.123],[961,.15,.097],[2156,.115,.065],[3541,.063,.031]]) {
+    s.tone(.002,len,gain,hz*alloy,hz*alloy,{attack:.0008,decay:4.1});
+  }
+  s.noise(.014,.046,.53,430,1680,{attack:.002,decay:4})
+    .noise(.027,.065,.51,186,738,{attack:.006,decay:4.3});
+  room(s,.0078,.103);
+  finish(s,.99);
 });
 
 const arc=(p,t)=>sin(p+2.8*exp(-22*t)*sin(2.37*p));
