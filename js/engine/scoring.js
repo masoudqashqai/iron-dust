@@ -1,9 +1,12 @@
 import {scoreRules} from '../data/scoring.js';
 
+// Plain HTTP development hosts may expose getRandomValues without randomUUID.
+const localId=()=>crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
+
 // Keep this instance across chapters and stages. Only a new run gets fresh
 // totals and a new set of eligible encounters. The sandbox defaults to practice.
 export class ScoreRun {
-  constructor(fighters,{practice=true,rules=scoreRules,runId=crypto.randomUUID()}={}) {
+  constructor(fighters,{practice=true,rules=scoreRules,runId=localId()}={}) {
     this.runId=runId;
     this.rules=rules;
     this.practice=practice;
@@ -132,13 +135,23 @@ export class ScoreRun {
     this.campaignComplete=true;
     return this.#finishAwards();
   }
-  // Exercise the fixed awards without ending the practice session.
-  practiceBonus(kind) {
-    if (!this.practice || !this.stage) return 0;
+  // Exercise each award once without ending the practice session.
+  canPractice(kind) {
+    if (!this.practice || !this.stage) return false;
+    if (kind==='deathless') return !this.rewards.has('deathless/'+this.stage.number) &&
+      !this.stage.players.some(p=>p.deaths);
+    if (kind==='finish') return !this.rewards.has('campaign');
+    return Object.hasOwn(this.rules.bosses,kind) && !this.rewards.has('boss/'+kind);
+  }
+  practiceBonus(kind,player=0) {
+    if (!this.canPractice(kind)) return 0;
     this.developerUsed=true;
     if (kind==='deathless') return this.#deathless();
     if (kind==='finish') return this.#finishAwards();
-    return 0;
+    const v=this.players[player].fighter.vitals;
+    if (!v.active) return 0;
+    return this.defeat({source:'developer',id:kind,eligible:true,archetype:kind,
+      phase:this.rules.bosses[kind].finalPhase,player,life:v.life}).points;
   }
   // Local metadata for a future verifier. Authentication and the score must
   // both be validated outside the browser before accepting any record.

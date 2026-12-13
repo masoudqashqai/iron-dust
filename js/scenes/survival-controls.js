@@ -6,6 +6,7 @@ import {buttonList,menuButton} from '../engine/ui.js';
 export function testPanel(stage,players,training,range,field) {
   const toggle=stage.querySelector('.survival-toggle');
   const panel=stage.querySelector('.survival-dev');
+  const score=range.score;
   let selected=0;
   const rows=[
     [['hit','−1 HP'],['heavy','−2 HP'],['critical','Set 1 HP'],['heal','Full HP']],
@@ -13,10 +14,17 @@ export function testPanel(stage,players,training,range,field) {
     [['health','Drop H'],['life','Drop 1UP'],['tier','Next crown'],['reset','Reset P1']],
     [['training','Live fire'],['streak','Dummy streak'],['over','Game over']],
   ];
+  const practice=[
+    [['crusher','Boss 1'],['behemoth','Boss 2'],['doomsday','DD final']],
+    [['deathless','Deathless stage'],['finish','Finish + lives']],
+  ];
+  const bonuses=new Set(practice.flat().map(([key])=>key));
   const btn=([id,text])=>'<button type="button" data-test="'+id+'">'+text+'</button>';
+  const buttons=list=>list.map(row=>'<div>'+row.map(btn).join('')+'</div>').join('');
   panel.innerHTML='<header><strong>Survival test</strong>'+
     players.map((a,i)=>btn(['p'+(i+1),'P'+(i+1)+' · '+(a.id==='id-01'?'ID':'BL')])).join('')+
-    btn(['close','×'])+'</header>'+rows.map(row=>'<div>'+row.map(btn).join('')+'</div>').join('')+
+    btn(['close','×'])+'</header>'+buttons(rows)+
+    '<h3>Practice score <small>Once per run</small></h3>'+buttons(practice)+
     '<output></output>';
   const items=Object.fromEntries([...panel.querySelectorAll('button')].map(b=>[b.dataset.test,b]));
   const show=open=>{
@@ -41,7 +49,7 @@ export function testPanel(stage,players,training,range,field) {
     if(status.textContent!==text)status.textContent=text;
     for(const [id,button] of Object.entries(items)) {
       const disabled=!(id==='close'||id==='reset'||id==='over'||id==='training'||id==='streak'||id==='p1'||id==='p2') &&
-        (!v.active || (id==='tier'&&!next));
+        (!v.active || (id==='tier'&&!next) || (bonuses.has(id)&&!score.canPractice(id)));
       if(button.disabled!==disabled)button.disabled=disabled;
     }
   };
@@ -60,6 +68,7 @@ export function testPanel(stage,players,training,range,field) {
     const id=e.target.dataset.test;
     if(!id)return;
     const a=players[selected],v=a.vitals;
+    if (!['p1','p2','close'].includes(id)) score.developerUsed=true;
     const direction=a.direction==='right'?-1:1;
     switch(id){
       case 'p1': selected=0;break;
@@ -81,6 +90,9 @@ export function testPanel(stage,players,training,range,field) {
       case 'training': training.enabled=!training.enabled;break;
       case 'streak': range.countStreak=!range.countStreak;break;
       case 'reset': reset(a);break;
+      case 'crusher': case 'behemoth': case 'doomsday': case 'deathless': case 'finish':
+        score.practiceBonus(id,selected);
+        break;
       case 'over':
         show(false);
         for(const actor of players){
@@ -98,13 +110,15 @@ export function testPanel(stage,players,training,range,field) {
   return {refresh,close:()=>show(false)};
 }
 
-export function gameOver(stage,players,retry,menu) {
+export function gameOver(stage,players,score,retry,menu) {
   const scores=players.map((a,i)=>'<div><strong>P'+(i+1)+' · '+(a.id==='id-01'?'ID':'BL')+
-    '</strong><span>'+a.kills+' TAKEDOWNS</span><span>'+a.damage+' DAMAGE</span></div>').join('');
+    '</strong><span>'+a.kills+' TAKEDOWNS</span><span>'+a.damage+' DAMAGE</span><span>'+
+    score.players[i].score+' PTS</span></div>').join('');
   stage.insertAdjacentHTML('beforeend',`<div class="overlay game-over" role="dialog" aria-modal="true" aria-labelledby="outcome">
     <article><div class="terminal-mark">Iron Dust &nbsp; / &nbsp; End of run</div>
     <h2 id="outcome">Game <span>Over</span></h2>
     <div class="run-totals">${scores}</div>
+    <p class="final-score">Practice score · ${score.mode==='coop'?'Team ':''}${score.teamScore}</p>
     <div class="pause-list">${menuButton('Retry')}${menuButton('Main menu')}</div></article></div>`);
   const overlay=stage.querySelector('.game-over');
   const list=buttonList(overlay,'.menu-item',i=>i===0?retry():menu());

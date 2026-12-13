@@ -1,4 +1,5 @@
 import {survival} from '../engine/survival.js';
+import {tierInk} from './score.js';
 
 const amber='#ffba4b', red='#ff5367', white='#fff4c4';
 const snap=Math.round;
@@ -118,19 +119,19 @@ export function collapseEffects(ctx,a,age,impactAge) {
   }
 }
 
-const ranks=[['GOLD','#ffcf59'],['CRIMSON','#ff6078'],['INFERNO','#ff8a36']];
-export function reward(ctx,art,a,other,view) {
+const ranks=['GOLDEN','CRIMSON','INFERNO'];
+export function reward(ctx,art,a,other,view,multiplier) {
   const {age,tier,bonus}=a.vitals.crown;
-  const [name,ink]=ranks[tier-1];
+  const name=ranks[tier-1],ink=tierInk[tier];
   const frame=Math.floor(12*age)%12;
   const head=a.y-(a.id==='id-01'?96:80);
   const offset=head<124 || a.aim===-2;
   const right=a.x<view.x+200 || (a.x<view.x+view.width-200 && a.direction==='left');
   const center=offset ? a.x+(right?119:-119) : a.x;
-  const half=84;
+  const half=90;
   const fit=(x,pad)=>Math.max(view.x+pad,Math.min(view.x+view.width-pad,snap(x)));
   let x=fit(center,half);
-  const y=Math.max(115,snap(head-17+Math.max(0,8-60*age)));
+  const y=Math.max(115,snap(head-34+Math.max(0,8-60*age)));
   // Only separate simultaneous rewards as far as their labels need.
   if(other?.vitals.crown && Math.abs(a.y-other.y)<74 && Math.abs(a.x-other.x)<2*half) {
     const midpoint=fit((a.x+other.x)/2,2*half);
@@ -153,5 +154,9 @@ export function reward(ctx,art,a,other,view) {
   ctx.fillText(label,left+w/2+1,-1);
   ctx.fillStyle='#160f20';
   ctx.fillText('+'+bonus+' MAX HP',left+w+34,-1);
+  block(ctx,'#11101d',-45,4,90,18);
+  block(ctx,ink,-45,20,90,2);
+  ctx.fillStyle=ink;
+  ctx.fillText('SCORE ×'+multiplier,0,17);
   ctx.restore();
 }

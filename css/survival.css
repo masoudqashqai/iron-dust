@@ -1,3 +1,38 @@
+.range-stats { align-items:flex-end }
+.practice-score,.room-head .team-score {
+  display:flex; align-items:center; gap:.68cqw; padding:0 .72cqw;
+  background:linear-gradient(100deg,#273748,#101826 55%,#172331);
+  clip-path:polygon(.52cqw 0,100% 0,100% calc(100% - .5cqw),calc(100% - .5cqw) 100%,0 100%,0 .52cqw);
+  color:#e7f2fc; font:italic 800 1.24cqw/1 var(--display); text-transform:uppercase;
+}
+.practice-score { height:2.08cqw; margin-bottom:.2cqw; border-top:.12cqw solid var(--glow) }
+.practice-score>span { color:var(--glow); letter-spacing:.04em }
+.practice-score strong,.team-score strong {
+  font:700 1.56cqw/1 var(--mono); font-variant-numeric:tabular-nums; color:#fff9e7;
+  letter-spacing:.03em; margin-left:auto;
+}
+.practice-score i,.team-score i { font-style:normal; color:#7a8a9b }
+.practice-score em {
+  display:grid; place-items:center; min-width:5.1cqw; height:1.55cqw; font-size:1.42cqw;
+  background:#354251; color:var(--tier); border-left:.22cqw solid currentColor;
+}
+.practice-score[data-tier="1"] em { background:#554022 }
+.practice-score[data-tier="2"] em { background:#52152d }
+.practice-score[data-tier="3"] em {
+  background:linear-gradient(110deg,#5b191e 20%,#9f3718 40%,#5b191e 60%) 0 0/250% 100%;
+  animation:inferno-score 1.25s ease-in-out infinite alternate;
+  text-shadow:0 0 .45cqw #e7451a;
+}
+@keyframes inferno-score { to { background-position:100% 0 } }
+.calm .practice-score em { animation:none }
+.room-head .team-score {
+  flex:none; width:14.5cqw; height:3.26cqw; padding:.12cqw 1cqw; color:var(--amber); border-top:.15cqw solid;
+  font-size:1.06cqw; letter-spacing:.04em;
+}
+.team-score strong { font-size:1.32cqw }
+@container (max-width:850px) {
+  .practice-score { width:28.2cqw; font-size:1.34cqw }
+}
 .survival-dev {
   position:absolute; top:6cqw; left:1.75cqw; width:30cqw; padding:.78cqw;
   background:linear-gradient(130deg,#283746fa,#111925fd 60%); border:1px solid #576d7d;
@@ -6,6 +41,8 @@
 }
 .survival-dev header,.survival-dev>div { display:flex; gap:.3cqw; align-items:center; margin-bottom:.38cqw }
 .survival-dev header strong { font:italic 800 1.6cqw var(--display); margin-right:auto }
+.survival-dev h3 { display:flex; align-items:center; justify-content:space-between; margin:.6cqw 0 .4cqw; font:italic 800 1.3cqw var(--display); color:#ffcb8c }
+.survival-dev h3 small { font:700 .88cqw var(--mono); color:#aab8c6 }
 .survival-dev button {
   min-height:2.55cqw; color:#e8e8d9; border:1px solid #4d6274; background:#192536;
   font:700 .96cqw/1 var(--mono); padding:.3cqw; letter-spacing:-.03em;
@@ -29,7 +66,8 @@
 .terminal-mark::before,.terminal-mark::after { content:""; height:.8cqw; flex:1; background:repeating-linear-gradient(-55deg,#ffb05077 0 .45cqw,transparent .46cqw .8cqw) }
 .game-over h2 { font:italic 800 9.2cqw/1.1 var(--display); margin:.7cqw auto 1.3cqw; text-transform:uppercase; letter-spacing:-.02em; text-shadow:0 .18cqw #a9a2a3,0 .65cqw #080d16 }
 .game-over h2 span { color:#ff584b; text-shadow:0 .18cqw #9a313a,0 .65cqw #080d16 }
-.run-totals { display:grid; gap:.18cqw; margin:auto; width:35cqw; font:700 1.15cqw/2.5 var(--mono) }
+.run-totals { display:grid; gap:.18cqw; margin:auto; width:41cqw; font:700 1.15cqw/2.5 var(--mono) }
+.final-score { font:italic 800 2cqw/1 var(--display); color:#ffcb8c; text-transform:uppercase; margin:1cqw auto 0 }
 .run-totals div { display:flex; justify-content:space-between; padding:0 1.15cqw; background:#0b0f19aa; color:#e5e9e9; border-left:.22cqw solid }
 .run-totals div strong { color:#7fe4f1 }
 .run-totals div+div strong { color:#ffbc71 }

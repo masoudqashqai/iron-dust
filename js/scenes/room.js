@@ -14,6 +14,7 @@ import { testPanel, gameOver } from './survival-controls.js';
 import { drawDefeat, defeatTime, poseDuration } from '../engine/defeat.js';
 import { flinch } from '../engine/hurt.js';
 import { liveEffects, collapseEffects, reward } from './survival-fx.js';
+import { scoreDisplay } from './score.js';
 
 const actions = [null, 'idle', 'run', 'jump', 'fall', 'fire', 'crouch', 'crouchFire', 'slide'];
 const other = id => id === 'id-01' ? 'black-lotus' : 'id-01';
@@ -91,7 +92,7 @@ export function room(app, picks) {
   const compareButton = screen.querySelector('.compare'), cycleButton = screen.querySelector('.cycle');
   const guidesButton = screen.querySelector('.guides');
   let compared = picks.length === 2, action = 0, actors = [], range, armory, pauseList = null;
-  let players,training,dev,score,over=false;
+  let players,training,dev,score,display,over=false;
   const tools=stage.querySelectorAll('.room-tools,.room-head,.survival-dev');
   const diagnostic = stage.querySelector('.key-check');
   const labels = () => {
@@ -127,12 +128,18 @@ export function room(app, picks) {
       actor.findSpawn = () => rangeSpawn(actor,manifest.heroes[actor.id],camera,training,partner);
     }
     armory = createArmory(stage,art,actors,arena);
+    display = scoreDisplay(stage,score,camera);
     dev = testPanel(stage,players,training,range,armory.field);
     labels();
   };
-  const compare = () => { if (picks.length === 1) compared = !compared; arrange(players); };
+  const compare = () => {
+    score.developerUsed=true;
+    if (picks.length === 1) compared = !compared;
+    arrange(players);
+  };
   const cycle = (step = 1) => {
     if(players.some(a=>!a.vitals.active))return;
+    score.developerUsed=true;
     dev.close();
     training.reset();
     action = (action + step + actions.length) % actions.length;
@@ -140,10 +147,11 @@ export function room(app, picks) {
     range.shots = []; range.hits = []; range.blasts = []; range.discharges = [];
     labels();
   };
-  const guides = () => { app.prefs.guides = !app.prefs.guides; app.save(); labels(); };
+  const guides = () => { score.developerUsed=true; app.prefs.guides = !app.prefs.guides; app.save(); labels(); };
   const reset = () => { action = 0; arrange(); };
   // Return Space to the jump binding after a control has been clicked.
-  stage.addEventListener('click', () => {
+  stage.addEventListener('click', e => {
+    if (e.target.closest('.test-kit button')) score.developerUsed=true;
     if (!pauseList && stage.contains(document.activeElement)) document.activeElement.blur();
   });
   compareButton.onclick = compare; cycleButton.onclick = () => cycle(); guidesButton.onclick = guides;
@@ -185,7 +193,7 @@ export function room(app, picks) {
     app.input.clear();
     dev.close();
     tools.forEach(el=>{el.inert=true});
-    pauseList=gameOver(stage,players,()=>app.go('room',picks),()=>app.go('menu'));
+    pauseList=gameOver(stage,players,score,()=>app.go('room',picks),()=>app.go('menu'));
     app.hints([[['↑','↓'],'Select'],[['Enter'],'Confirm']]);
   };
   screen.querySelector('.pause').onclick = () => pause();
@@ -287,11 +295,13 @@ export function room(app, picks) {
         }
       }
       paintCombat(ctx,range,art);
+      display.draw(ctx,dt,!action);
       if (!action) for (const actor of players) {
-        if (actor.vitals.crown) reward(ctx,art,actor,players[1-actor.player],camera);
+        if (actor.vitals.crown) reward(ctx,art,actor,players[1-actor.player],camera,score.multiplier(actor.player));
       }
       armory.draw(ctx);
       ctx.restore();
+      display.refresh();
       dev.refresh();
       if(players.every(a=>a.vitals.phase==='eliminated'))finish();
     },
