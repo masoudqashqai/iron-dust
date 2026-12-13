@@ -23,6 +23,14 @@ The gameplay body and hand atlases have matching 148 × 112 cells. Read rows fro
 
 ID-01’s upper body settles into his hips on contact. Black Lotus has a faster heel recovery and trailing hair. Each run combines four drawn running poses with two adjusted contact frames. Jump and fall share the tucked airborne pose across their transition.
 
+## Phase 2.7.3.3 · Black Lotus L2 Magnum side view
+
+The former L2 [trim](../assets/weapons/magnum-trim.png) extended below the front of the [L1 sprite](../assets/weapons/magnum.png). The bend was visible in the original pixels before mirroring or HUD scaling. The [new L2 sprite](../assets/weapons/magnum-2.png) uses a straight steel highlight, a distinct cylinder, a small opening in the guard and a crimson grip. The comparison viewer retains the old layers for reference.
+
+The [L2 definition](../js/data/weapons.js) selects a single 22 × 10 side view with the original grip at (3, 7) and muzzle at (21, 3). The existing hand mask, recoil frames, mirroring and rotations still apply. The separate 16 × 48 vertical view at (16, 0) in [lotus-down.png](../assets/weapons/lotus-down.png) is unchanged. Rebuild only this side view with `node art-source/build-arsenal.mjs --magnum-only`.
+
+Compare [L1, previous L2 and revised L2](../previews/magnum-l2-comparison.png) at 1× and 8× or use the [interactive viewer](http://127.0.0.1:8073/previews/levels.html?v=2.7.3.3). The [pose sheet](../previews/magnum-l2-poses.png) shows both directions at 1×. Native 1152 × 648 captures show [standing fire](../previews/magnum-l2-right.png), [running left](../previews/magnum-l2-left.png) and [diagonal aim](../previews/magnum-l2-aim.png).
+
 ## Phase 2.6.5 · Grounded overhead aim
 
 ID uses the squared helmet from the [approved candidate](../previews/vertical-masters-265.png). The brow, visor and lower plate follow the bearing in the original idle and firing frames. The [drawing code](../js/engine/gaze.js) keeps the airborne and diagonal details separate.
@@ -66,7 +74,7 @@ Review the [two directions](../previews/arsenal-revision.png), [all weapon grips
 
 ## Phase 2.5.1 · Weapon handling and effects
 
-For BL’s SMG, sawed-off and Crimson Rail, the [arm builder](../art-source/build-lotus.mjs) creates [holds.png](../assets/characters/black-lotus/holds.png). Each facing has paired 64 × 64 arm and foreground layers for three recoil offsets. Columns cover up, diagonal up, level, deck diagonal, air down, crouch or slide, and air diagonal down. The local pose table places the primary palm, both elbows and the supporting hand. Preserve the approved legs and foot timing when clearing the original sleeve. The original Magnum art remains in every directional pose.
+For BL’s SMG, sawed-off and Crimson Rail, the [arm builder](../art-source/build-lotus.mjs) creates [holds.png](../assets/characters/black-lotus/holds.png). Each facing has paired 64 × 64 arm and foreground layers for three recoil offsets. Columns cover up, diagonal up, level, deck diagonal, air down, crouch or slide, and air diagonal down. The local pose table places the primary palm, both elbows and the supporting hand. Preserve the approved legs and foot timing when clearing the original sleeve. The Magnum keeps its original directional poses.
 
 Crimson Rail uses a forked silhouette with lit channels, a white pulse, magenta trail and brief electrical impact. ID’s shotgun uses gold-white streaks and metallic sparks. BL’s uses shorter, sharp white and crimson pellets. Keep individual paths readable at 1×. The [weapon](../art-source/build-arsenal.mjs) and [effects](../art-source/build-effects.mjs) builders contain the pixel masters.
 

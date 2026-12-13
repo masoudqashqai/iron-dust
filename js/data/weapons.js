@@ -23,7 +23,7 @@ const definitions = {
     },
   },
   'black-lotus': {
-    D: { id:'magnum', upgrade:{ damage:3, flashScale:1.15, kick:1 } },
+    D: { id:'magnum', upgrade:{ path:'assets/weapons/magnum-2.png', trim:null, damage:3, flashScale:1.15, kick:1 } },
     M: {
       id:'smg', name:'Compact SMG', size:[29,17], grip:[6,9], muzzle:[28,5],
       damage:1, roundsPerSecond:15, projectileSpeed:800, flashFps:60, kick:1,

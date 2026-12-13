@@ -1,10 +1,10 @@
 # IRON DUST
 
-**Phase 2.7.3.2 · Black Lotus Custom .44 Magnum projectile speed ready for local review**
+**Phase 2.7.3.3 · Black Lotus L2 Magnum sprite ready for local review**
 
 Travel across two connected ranges, earn practice points and test streak rewards solo or in local co-op. The approved Phase 2.6.5 character art and recoil remain in place. The public development preview remains on Phase 2.3.
 
-[Play locally](http://127.0.0.1:8073/?v=2.7.3.2) · [Audio A/B](http://127.0.0.1:8073/previews/audio.html?v=2.7.3.1) · [L1/L2 comparison](http://127.0.0.1:8073/previews/levels.html?v=2.7.3.1) · [Practice score](#practice-score) · [Camera settings](docs/GAME_DESIGN.md#directional-camera) · [Survival review](docs/SURVIVAL_REVIEW.md#phase-267-review)
+[Play locally](http://127.0.0.1:8073/?v=2.7.3.3) · [Audio A/B](http://127.0.0.1:8073/previews/audio.html?v=2.7.3.3) · [Weapon and projectile comparison](http://127.0.0.1:8073/previews/levels.html?v=2.7.3.3) · [Practice score](#practice-score) · [Camera settings](docs/GAME_DESIGN.md#directional-camera) · [Survival review](docs/SURVIVAL_REVIEW.md#phase-267-review)
 
 Pick ID-01 or Black Lotus and try the 2304 × 648 Combat Sandbox solo or with a second player. The view stays at 1152 × 648.
 
@@ -123,7 +123,7 @@ Use **R** for a full range reset. **F8** still shows keyboard diagnostics. More 
 
 ### Weapon statistics
 
-Open the [projectile comparison](http://127.0.0.1:8073/previews/levels.html?v=2.7.3.1) to compare both tiers of any weapon. The top lane shows L1 and the bottom lane shows L2. For the Magnum, a middle lane shows the archived 2.7.3 L2 frames at the same cadence. Use **1× speed** for normal play, switch direction or background, or pause and step through a flash, flight and impact. The lanes use the game’s native pixel scale when at least 1,152 pixels of display width are available inside the page.
+Open the [weapon and projectile comparison](http://127.0.0.1:8073/previews/levels.html?v=2.7.3.3) to compare both tiers of any weapon. The top lane shows L1 and the bottom lane shows L2. For the Magnum, **Weapon art** shows the [previous and revised side views](previews/magnum-l2-comparison.png) with identical L2 projectiles. Select **Projectile FX** for the earlier flight comparison. Use **1× speed** for normal play, switch direction or background, or pause and step through a flash, flight and impact. The lanes use the game’s native pixel scale when at least 1,152 pixels of display width are available inside the page.
 
 Read each pair from L1 to L2. A single value applies at both levels. Shotgun damage is per pellet. Range is the length of each pellet’s path in world pixels.
 

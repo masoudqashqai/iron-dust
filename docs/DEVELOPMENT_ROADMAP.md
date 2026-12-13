@@ -11,7 +11,8 @@
 9. **Phase 2.7.2 · Manually tested.** The player liked the general sound quality and requested changes to both shotgun endings, the Magnum and L2 readability.
 10. **Phase 2.7.3 · Manually reviewed.** The player approved both shotguns, the other weapon sounds and the general L1/L2 progression. Further work is confined to the Magnum.
 11. **Phase 2.7.3.1 · Approved locally.** The player approved the Magnum audio, 5.4 shots/s cadence and both levels’ visuals.
-12. **Phase 2.7.3.2 · Ready for player review.** Test the [Magnum projectile speed](http://127.0.0.1:8073/?v=2.7.3.2) at L1 and L2.
+12. **Phase 2.7.3.2 · Approved locally.** Both Magnum levels retain the approved 607.2 px/s speed.
+13. **Phase 2.7.3.3 · Ready for player review.** Compare [the three Magnum side views](http://127.0.0.1:8073/previews/levels.html?v=2.7.3.3) or try [L2 in the sandbox](http://127.0.0.1:8073/?v=2.7.3.3).
 
 ## Next phases
 
@@ -39,7 +40,7 @@ The [expanded range](GAME_DESIGN.md#directional-camera) is 2304 × 648 with a 11
 
 ## Phase 2.7 · Combat sound effects
 
-The original audio checkpoint is `checkpoint/phase-2.7-complete`. Use the [current local build](http://127.0.0.1:8073/?v=2.7.3.2) and [Options](../README.md#sound-effects) to adjust the mix. Publication and music production remain separate.
+The original audio checkpoint is `checkpoint/phase-2.7-complete`. Use the [current local build](http://127.0.0.1:8073/?v=2.7.3.3) and [Options](../README.md#sound-effects) to adjust the mix. Publication and music production remain separate.
 
 - All eight weapons play from actual launches. Each shotgun volley has one report and one grouped impact if pellets connect. Automatic fire follows the existing firing cadence. The Gatling adds a continuous motor. Level 2 adds an accent. Contacts distinguish metal, armor, rail penetration, explosions and target destruction.
 - Both fighters have distinct footsteps, jumps, landings, slides, deck drops, damage, death and respawn sounds. Steps follow the same half-stride boundaries as the planted animation frames. Pickups, upgrades, healing, extra lives, all three crowns, menu navigation, selection, pause, resume and Game Over also have cues.
@@ -99,6 +100,12 @@ The approved local recovery branch is `checkpoint/phase-2.7.3.1-magnum-review` a
 The local recovery branch is `checkpoint/phase-2.7.3.2-magnum-speed`. L1 and L2 now travel at 607.2 px/s, up 15% from 528. An explicit [1,320 px limit](GAME_DESIGN.md#arsenal) preserves the old reach. Audio, visuals, recoil, cadence and damage are unchanged.
 
 Four focused checks passed, including thin targets and the range boundary in both directions. Chrome and Firefox confirmed the new speed in gameplay without script or network errors. The other seven weapons match the approved checkpoint at both levels.
+
+### Phase 2.7.3.3 · Magnum L2 sprite
+
+The local recovery branch is `checkpoint/phase-2.7.3.3-magnum-art`. The [new L2 side view](ART_DIRECTION.md#phase-2733--black-lotus-l2-magnum-side-view) replaces the old composite at the same size and attachment points. The existing viewer compares the two L2 sprites with identical projectile effects. The player’s art review is pending.
+
+Chrome and Firefox displayed both orientations without script or network errors. Native captures cover the HUD, standing fire, running and diagonal aim. Compared with `161aabb`, only the L2 Magnum image path and trim selection changed across all sixteen loadouts. All prior assets, audio, animation and projectile code are unchanged.
 
 ## Phase 7 · Future access and Global Scoreboard
 

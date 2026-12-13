@@ -1,6 +1,6 @@
 // Native pixel masters for the Combat Sandbox. Run node art-source/build-arsenal.mjs.
-// The two signature weapons are read only at runtime. Their L2 details occupy
-// independent, registered transparency planes. Dots leave the previous layer intact.
+// The L1 signature weapons are read only. L2 adds a trim layer to the Gatling
+// and uses a separate Magnum side view. Dots leave the previous layer intact.
 import {writeFileSync} from 'node:fs';
 import {png} from './png.mjs';
 import {weaponFor, categories} from '../js/data/weapons.js';
@@ -63,10 +63,18 @@ function gatling(p) {
   p(9,11,'1eddc1','0cbba0');
 }
 function magnum(p) {
-  p(8,0,'..06776565760','..7655...5760','..34......130','..ghgffssr21','...srrrrrt0');
-  p(4,2,'..e..','1g8g1','.sds.','..t..');
-  p(18,1,'0870','0610','0f30','0s10','.0t0');
-  p(0,7,'..g1','.fs1','1xa1');
+  // Full L2 side view. Keep the glove at (3,7) and the tip at (21,3).
+  p(0,0,
+    '.050..000000......0g0.',
+    '..06407776530000000000',
+    '..05368445627666556670',
+    '..0hd0411130hggfsss120',
+    '..04367555514444334440',
+    '.043204334410000000000',
+    '.0rs2106..00..........',
+    '0sg10.03..40..........',
+    '0sd10.13330...........',
+    '0220..................');
 }
 
 function hmg(p,up) {
@@ -277,7 +285,9 @@ function rail(p,up) {
 const draw = {gatling,hmg,'heavy-shotgun':heavyShotgun,rocket,magnum,smg,'sawed-off':sawed,rail};
 for (const hero of Object.values(manifest.heroes)) for(const category of categories) {
   for(const level of category==='D' ? [2] : [1,2]) {
-    const w=weaponFor(hero,category,level), image=sprite(...w.size);
+    const w=weaponFor(hero,category,level);
+    if(process.argv.includes('--magnum-only') && w.id!=='magnum') continue;
+    const image=sprite(...w.size);
     draw[w.id](image.put,level===2);
     image.save(w.trim || w.path);
   }

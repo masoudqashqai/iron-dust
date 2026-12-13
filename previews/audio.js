@@ -1,6 +1,6 @@
 import {decodeBank} from '../js/engine/audio.js?v=2.7.3.1';
 import {sounds} from '../js/data/sounds.js?v=2.7.3.1';
-import {weaponFor} from '../js/data/weapons.js?v=2.7.3.1';
+import {weaponFor} from '../js/data/weapons.js?v=2.7.3.3';
 
 const $=id=>document.getElementById(id);
 const status=$('status'), level=$('level'), volume=$('volume');

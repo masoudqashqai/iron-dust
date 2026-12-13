@@ -9,9 +9,32 @@ const $=id=>document.getElementById(id);
 const art=await loadArt(), environment=hangar(), {heroes,effects}=art.manifest;
 const archived=new Image();
 archived.src='./magnum-273.png';
-await archived.decode();
+const lotus=heroes['black-lotus'];
+const previous={...weaponFor(lotus,'D',2),path:lotus.weapon.path,trim:'assets/weapons/magnum-trim.png'};
+const trim=new Image();
+trim.src='../'+previous.trim;
+await Promise.all([archived.decode(),trim.decode()]);
+art.images.set(previous.trim,trim);
 const step=1/60;
 let lanes,selection,reverse=false,paused=false,frame=0,carry=0;
+
+// Show the same idle pose at game scale, then the actual layers at 1× and 8×.
+function profiles() {
+  const views=[weaponFor(lotus,'D',1),previous,weaponFor(lotus,'D',2)];
+  document.querySelectorAll('#profiles canvas').forEach((canvas,i)=>{
+    const ctx=canvas.getContext('2d'), gun=views[i];
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.imageSmoothingEnabled=false;
+    drawHero(ctx,art,lotus.id,52,95,'idle',0,-1,reverse?'left':'right',0,0,gun);
+    for(const [x,scale] of [[131,1],[269,8]]) {
+      ctx.save();
+      ctx.translate(x,55);
+      ctx.scale(reverse?-scale:scale,scale);
+      for(const path of [gun.path,gun.trim]) if(path) ctx.drawImage(art.images.get(path),-11,-5);
+      ctx.restore();
+    }
+  });
+}
 
 // Three complete tracer frames captured from 3db3e2a, tip at (63,10).
 // Only the middle lane substitutes these pixels. All lanes share live timing.
@@ -28,7 +51,9 @@ function priorFlight(ctx,shots) {
 }
 
 function lane(level,prior=false) {
-  const {id,slot}=selection, hero=heroes[id], gun=weaponFor(hero,slot,level);
+  const {id,slot}=selection, hero=heroes[id];
+  const oldFlight=prior && $('compare').value==='flight';
+  const gun=prior && !oldFlight ? previous : weaponFor(hero,slot,level);
   const gap=slot==='S' ? (id==='id-01'?320:239) : 798;
   const dir=reverse?-1:1, x=576-dir*gap/2, home=576+dir*gap/2;
   const fighter=new Fighter(id,0,Math.round(x),arena), range=new Range();
@@ -49,8 +74,8 @@ function lane(level,prior=false) {
     paintTarget(ctx,range.targets[0]);
     const muzzle=drawHero(ctx,art,id,fighter.x,fighter.y,action,cel,flash,fighter.direction,footShift,0,gun);
     if(fire) range.launch(fighter,muzzle,gun);
-    if(prior) priorFlight(ctx,range.shots);
-    paintCombat(ctx,prior?{...range,shots:[]}:range,art);
+    if(oldFlight) priorFlight(ctx,range.shots);
+    paintCombat(ctx,oldFlight?{...range,shots:[]}:range,art);
   };
 }
 
@@ -64,8 +89,12 @@ function advance() {
 function restart() {
   frame=carry=0;
   const magnum=selection.id==='black-lotus' && selection.slot==='D';
-  $('prior').hidden=$('sync').hidden=!magnum;
-  $('l2label').textContent=magnum?'L2 · 2.7.3.1':'L2';
+  const weapons=magnum && $('compare').value==='weapon';
+  $('prior').hidden=$('sync').hidden=$('compare').hidden=!magnum;
+  $('profiles').hidden=!weapons;
+  if(weapons) profiles();
+  $('oldlabel').textContent=weapons?'L2 · Previous':'L2 · 2.7.3';
+  $('l2label').textContent=magnum?(weapons?'L2 · Revised':'L2 · 2.7.3.1'):'L2';
   lanes=magnum?[lane(1),lane(2,true),lane(2)]:[lane(1),lane(2)];
   advance();
 }
@@ -113,7 +142,7 @@ for(const [id,names] of [['id-01',['Gatling','HMG','Heavy SG','Rocket']],['black
     section.lastElementChild.append(button);
   });
 }
-$('scene').onchange=restart;
+$('scene').onchange=$('compare').onchange=restart;
 $('flip').onclick=()=>{
   reverse=!reverse;
   $('flip').textContent=reverse?'← Fire left':'Fire right →';
