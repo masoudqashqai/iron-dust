@@ -41,12 +41,13 @@ async function render(){
       else if(data[i])throw Error('Partial alpha in '+name);
     }
     if(bottom<0 || (reference===master && bottom!==ay-1))throw Error('Check baseline in '+name);
-    if(category==='D'){
+    if(category==='D' || category==='S'){
       const saved=surface();
       saved.drawImage(reference,0,0);
       const original=pixels(saved);
       if(data.some((v,i)=>v!==original[i]))throw Error('Approved A has changed');
-    }else{
+    }
+    if(category!=='D'){
       output[folder+name+'.png']=encode(p);
     }
   }
@@ -90,7 +91,7 @@ async function render(){
   label(31,41,'Iron Dust',32,orange);
   label(165,41,'Black Lotus',28,rose);
   label(312,40,'Vertical aim',23,ivory);
-  label(width-margin,37,'Rear A   /   Level 1   /   Static poses',15,grey,true,true);
+  label(width-margin,37,'Rear A   /   Level 1   /   Revision 02',15,grey,true,true);
 
   for(const [i,{category,name,src}] of poses.entries()){
     const x=margin+i*col,ref=category==='D';
@@ -112,7 +113,7 @@ async function render(){
       }
     }
   }
-  output['previews/lotus-rear-A.png']=encode(p);
+  output['previews/lotus-rear-A-v2.png']=encode(p);
   return output;
 }
 

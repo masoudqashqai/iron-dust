@@ -373,7 +373,7 @@ export function lotusBrush(p){
 
 // Keep the signed-off rear view intact when drawing a new pair of arms.
 // The hair falls over the left sleeve and behind the right shoulder cap.
-export function rearMaster(p,arms=magnumArms){
+export function rearMaster(p,arms=magnumArms,foreground=p){
   const draw=lotusBrush(p);
   directBase(draw);
   draw(-10,35,
@@ -399,7 +399,8 @@ export function rearMaster(p,arms=magnumArms){
     '...012357721221110...');
   arms(draw);
   directHair(draw);
-  draw(6,36,
+  const plate=lotusBrush(foreground);
+  plate(6,36,
     '..01xx10.',
     '.0x898x30',
     '0y8w1w8x0',
