@@ -70,16 +70,25 @@ export function deckFrame(category,age){
 // builder and the game register the hands to the same point in the cel.
 export const overhead = {
   path:'assets/characters/black-lotus/overhead.png',
-  columns:1,
+  columns:7, rest:4, turn:5, turnShot:6,
+  // Four poses in ms from a launch. The turn has a relaxed and a loaded
+  // version, so even the first shot can drive the body on the input frame.
   grips:{
-    D:{x:2,y:16},
-    M:{x:1,y:18},
-    S:{x:3,y:19},
-    E:{x:1,y:17},
+    D:{x:2,y:16,kick:[2,1,0,0],ends:[28,54, 84,120]},
+    M:{x:1,y:18,kick:[1,1,0,0],ends:[13,23, 32, 41]},
+    S:{x:3,y:19,kick:[3,4,2,1],ends:[40,88,150,220]},
+    E:{x:1,y:17,kick:[2,3,2,0],ends:[36,90,132,174]},
   },
 };
 
-export function overheadGrip(category,left) {
-  const {x,y}=overhead.grips[category];
-  return [left?-x:x,y];
+export function overheadGrip(category,left,frame) {
+  const {x,y,kick}=overhead.grips[category];
+  const travel=kick[frame===overhead.turnShot?0:frame]??0;
+  return [left?-x:x,y+travel];
+}
+
+export function overheadFrame(category,age,elapsed) {
+  const i=overhead.grips[category].ends.findIndex(end=>age*1000<end);
+  if(i<0)return elapsed<.04?overhead.turn:overhead.rest;
+  return i===0 && elapsed<.026?overhead.turnShot:i;
 }

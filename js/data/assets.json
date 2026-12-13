@@ -1,5 +1,5 @@
 {
-  "revision": 11,
+  "revision": 12,
   "resolution": [
     640,
     360
@@ -603,6 +603,7 @@
           "body": "assets/characters/black-lotus/right-body.png",
           "hands": "assets/characters/black-lotus/right-hands.png",
           "animations": {
+            "aimUp": { "overhead": true, "count": 7, "aim": -2 },
             "aimDown": { "front": true, "count": 5, "fps": 24, "aim": 2 },
             "aimDiagonal": {
               "sheet": "assets/characters/black-lotus/ground-aim.png",
@@ -778,6 +779,7 @@
           "body": "assets/characters/black-lotus/left-body.png",
           "hands": "assets/characters/black-lotus/left-hands.png",
           "animations": {
+            "aimUp": { "overhead": true, "count": 7, "aim": -2 },
             "aimDown": { "front": true, "count": 5, "fps": 24, "aim": 2 },
             "aimDiagonal": {
               "sheet": "assets/characters/black-lotus/ground-aim.png",

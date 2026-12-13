@@ -16,17 +16,17 @@ async function build() {
   atlas.height=h*16;
   const p=atlas.getContext('2d');
   p.imageSmoothingEnabled=false;
-  const layer=y=>{
+  const layer=()=>{
     const ctx=document.createElement('canvas').getContext('2d');
     ctx.canvas.width=w;
     ctx.canvas.height=h;
     ctx.imageSmoothingEnabled=false;
-    ctx.translate(ax,y);
+    ctx.translate(ax,0);
     return ctx;
   };
   for(const [key,{index}] of Object.entries(centered.grips)){
     for(const left of [false,true])for(let i=0;i<overhead.columns;i++){
-      const body=layer(0),hands=layer(0);
+      const body=layer(),hands=layer();
       overheadPose(body,hands,idle,left,key,i);
       const row=index*2+(left?8:0);
       p.drawImage(body.canvas,i*w,row*h);

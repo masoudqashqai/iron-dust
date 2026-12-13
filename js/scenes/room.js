@@ -254,12 +254,12 @@ export function room(app, picks) {
           collapseEffects(ctx,actor,pose,age);
           continue;
         }
-        const { frame, flash, footShift, action:cel = actor.state } = actor.sample(hero,effects);
+        const { frame, flash, footShift, action:cel = actor.state, drawAim = actor.aim } = actor.sample(hero,effects);
         const reboot=v.reboot && !action && actor.state==='idle';
         const reaction=v.hurt && !action ? flinch(actor.id,1-v.hurt/survival.hurtDuration,actor.direction)
           : reboot ? flinch(actor.id,1-.6*v.reboot/survival.rebootDuration,actor.direction) : null;
         if (v.immunity && !action)ctx.globalAlpha=.91+.06*Math.cos(v.immunity*10);
-        const muzzle = drawHero(ctx,art,actor.id,x,y,cel,frame,flash,actor.direction,footShift,actor.aim,weapon,reaction);
+        const muzzle = drawHero(ctx,art,actor.id,x,y,cel,frame,flash,actor.direction,footShift,drawAim,weapon,reaction);
         ctx.globalAlpha=1;
         if (actor.id === 'id-01' && actor.state === 'slide') slideSparks(ctx,x,y,actor);
         if (launches[index]) range.launch(actor,muzzle,weapon);

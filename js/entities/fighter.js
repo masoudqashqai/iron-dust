@@ -1,7 +1,7 @@
 import { frameAt } from '../engine/art.js';
 import { dropThrough, moveFighter } from '../engine/platforms.js';
 import { weaponFor } from '../data/weapons.js';
-import { deckFrame } from '../data/lotus-poses.js';
+import { deckFrame, overheadFrame } from '../data/lotus-poses.js';
 import { Vitals, chooseSpawn } from '../engine/survival.js';
 
 const motion = {
@@ -16,7 +16,7 @@ export class Fighter {
       category:'D', level:1, spreadStep:0, sinceShot:Infinity, cooldown:0,
       direction:'right', preview:null, firePressed:false,
       jumpPressed:null, jumpBuffer:0, grace:0, support:world.ground, ignored:null, runDistance:0, duckDepth:0,
-      slideRemaining:0, slideCooldown:0,
+      slideRemaining:0, slideCooldown:0, overheadTime:null, lowerTime:0,
       aim:0, hits:0, damage:0, kills:0 });
     this.motion = motion[id];
     // A replacement body in another world can keep this player's run intact.
@@ -74,6 +74,8 @@ export class Fighter {
   }
   resetPose(support, action = null) {
     this.transition = null;
+    this.overheadTime = null;
+    this.lowerTime = 0;
     this.landedAt = 0;
     this.blockHeldFire = false;
     this.clearInput();
@@ -196,6 +198,14 @@ export class Fighter {
         this.state === 'aimDown' && this.onDeck && !fire && !dx && !up ? 'aimReturn' : null;
     }
     if (this.transition === 'aimReturn' && (fire || dx || up)) this.transition = null;
+    if (clips.aimUp) {
+      // Idle and fire share this turn. A new shot can cross that state
+      // boundary without restarting it. Only a neutral release eases out.
+      const high=this.aim===-2 && (pose==='idle' || pose==='fire');
+      const neutral=!up && !down && !fire && !dx && (pose==='idle' || pose==='fire');
+      this.lowerTime=neutral ? (this.overheadTime!==null ? .035 : Math.max(0,this.lowerTime-dt)) : 0;
+      this.overheadTime=high ? (this.overheadTime===null ? 0 : this.overheadTime+dt) : null;
+    }
     this.pose(pose);
     this.runDistance = pose === 'run' ? this.runDistance + distance : 0;
     return fired;
@@ -235,6 +245,13 @@ export class Fighter {
     effect = weapon.flash || effect;
     const index = Math.floor(age * (weapon.flashFps ?? effect.fps));
     const flash = index < effect.count ? index : -1;
+    if (this.overheadTime!==null) {
+      // A horizontal or airborne shot on cooldown predates this turn.
+      const previous=age>this.overheadTime;
+      return {action:'aimUp',frame:overheadFrame(weapon.category,previous?Infinity:age,this.overheadTime),
+        flash:previous?-1:flash,footShift:0};
+    }
+    if (this.lowerTime>0) return {action:'idle',frame:0,drawAim:-1,flash:-1,footShift:0};
     if (this.transition && !carried && this.time < 1 / clips[this.transition].fps) {
       return { action:this.transition, frame:0, footShift:0, flash:this.transition === 'aimReturn' ? -1 : flash };
     }

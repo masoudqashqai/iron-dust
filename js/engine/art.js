@@ -44,7 +44,7 @@ export async function loadArt() {
       // Separate animation sheets pack the hand masks right below each body row.
       const clips = [];
       for (const clip of Object.values(facing.animations)) {
-        if (clip.front) continue;
+        if (clip.front || clip.overhead) continue;
         if (!clip.sheet) { clips.push(clip); continue; }
         paths.add(clip.sheet);
         const [width,height] = sheets.get(clip.sheet) || [0,0];
@@ -106,9 +106,11 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   const clip = id==='id-01' && weapon.category!=='D' && (action==='aimDown' || action==='aimRise') ? action+'Wide' : action;
   const anim = dir.animations[clip];
   ctx.imageSmoothingEnabled = false;
-  const up=id==='black-lotus' && aim===-2 && (action==='idle'||action==='fire');
+  // Direct stills use settled aim. Live play samples a specific overhead
+  // cel independently of the ordinary idle and horizontal firing clocks.
+  const up=anim.overhead || (id==='black-lotus' && aim===-2 && (action==='idle'||action==='fire'));
   if (anim.front || up) {
-    const column=up?0:action==='aimRise'?centered.rise:frame;
+    const column=up && !anim.overhead?overhead.rest:action==='aimRise'?centered.rise:frame;
     const muzzle=drawVertical(ctx,art,Math.round(x),Math.round(y),column,weapon,facing,reaction,up);
     if (flash>=0) drawFlash(ctx,art,weapon,flash,muzzle,1,muzzle.dy*Math.PI/2);
     return muzzle;

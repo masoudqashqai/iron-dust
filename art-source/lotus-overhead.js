@@ -1,4 +1,4 @@
-import {overheadGrip} from '../js/data/lotus-poses.js';
+import {overhead,overheadGrip} from '../js/data/lotus-poses.js';
 
 // Native overhead master. X is relative to the foot anchor, Y is the row
 // in the 112 px cel. Only the head and the planted base follow the turn.
@@ -93,8 +93,8 @@ function crown(p) {
   stamp(p,-5,26,
     '....h0000.....',
     '..hkmtbde0e0..',
-    '.kljhmntdded0.',
-    'hmnljhkc0btd0.',
+    '.kljhmnt0dec0.',
+    'hmnljhkc0bdr0.',
     'jlklnmjkbcddt0',
     'kjjkkmkhacddd0',
     'jjkkjljhhctee0',
@@ -217,19 +217,42 @@ function fingers(f,key,x,y) {
   }
 }
 
-export function overheadPose(p,f,idle,left,key) {
-  legs(p,idle,left);
+// Displacements at impact, compression, recovery and follow-through.
+// The chest compresses toward the belt. The heavy shot pushes the two
+// shoulders down in sequence and the curls catch up after the head.
+function pose(chest,metal,glove,flex,bend,head,trail,twist=0) {
+  return {chest,metal,glove,flex,bend,head,trail,twist};
+}
+const still=pose(0,0,0,0,0,0,0);
+const reactions={
+  D:[pose(1,2,1,1,2,1,-1),pose(1,1,1,1,1,1,0,1),pose(0,1,0,0,0,0,1),pose(0,0,0,0,0,0,1)],
+  M:[pose(1,1,1,0,1,0,0),pose(1,1,0,0,1,0,0),pose(0,1,0,0,0,0,0),still],
+  S:[pose(1,3,2,2,2,1,-1,1),pose(2,3,3,2,3,3,-2,1),pose(1,2,1,1,2,2,1),pose(0,1,0,0,1,1,1)],
+  E:[pose(1,2,2,1,2,1,-1),pose(2,2,2,1,2,2,-1),pose(1,2,1,1,1,2,0),pose(1,1,0,0,0,1,1)],
+};
+
+export function overheadPose(p,f,idle,left,key,frame) {
+  const entry=frame===overhead.turn || frame===overhead.turnShot;
+  const r=reactions[key][frame===overhead.turnShot?0:frame]??still;
+  const side=Number(left),dir=left?-1:1;
+  const shift=dir*(entry?1:-r.twist);
+  p.save();
+  p.translate(shift,r.chest);
   back(p);
-  const [x,y]=overheadGrip(key,left);
+  p.restore();
+  legs(p,idle,left);
+  const [x,y]=overheadGrip(key,left,frame);
   const {glove,metal,far,near}=reach[key];
   const wrist=([u,v])=>[x+u,y+v];
-  const side=Number(left);
-  sleeve(p,wrist(glove),[far[side],far[2]],[-8,41]);
+  const elbow=(joint,sign)=>[joint[side]+sign*(r.flex+Number(entry)),joint[2]+r.bend];
+  sleeve(p,wrist(glove),elbow(far,-1),[-8+shift,41+r.glove]);
   p.save();
   turn(p,left);
+  p.translate(-r.twist,r.head);
   crown(p);
+  p.translate(entry?-2:0,entry?-2:r.trail);
   curls(p);
   p.restore();
-  alloy(p,wrist(metal),[near[side],near[2]],[9,40]);
+  alloy(p,wrist(metal),elbow(near,1),[9+shift,40+r.metal]);
   fingers(f,key,x,y);
 }

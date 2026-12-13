@@ -15,23 +15,22 @@ const face = {
   t:'4f2335',s:'201517',r:'a4081f',q:'564346',
 };
 
-// Keep the horizontal helmet's side bearing and three-pixel amber core.
-// Raise the lens two rows overhead, one on the diagonal. Only overhead
-// needs a change to the bottom edge of the jaw.
+// Step the outer brow, lens and chin up together from the fixed bearing.
+// Keep the box profile, the crest above it and the pivot under the jaw.
 const mechHigh = [
-  '..0000....',
-  'v9LH9P4A..',
-  'E3F7WE7uuA',
-  'nB3010CCE5',
-  '6u0RyyyroA',
-  '48uaabooo-',
-  '..E1unB5n-',
-  '...5BM5n1.',
-  '...C875t0.',
-  '...C85F2-.',
-  '...Cv553..',
-  '...0n553..',
-  '....0000..',
+  '..000v9HA.',
+  'v9LH97WE50',
+  'E3F7501110',
+  'nB300oyyo0',
+  '6u0Ryyob1-',
+  '48uabnB5n-',
+  '..E1uM75n-',
+  '...5BM5t0.',
+  '...C8752-.',
+  '...C85F3-.',
+  '...Cv5530.',
+  '...0n550-.',
+  '....000-..',
   '......--..',
 ];
 const mechDiagonal = [
@@ -71,7 +70,7 @@ const lotusDiagonal = [
 
 // In the air the helmet is already pitched and the collar sits higher.
 // Use only the lens area for ID and tuck BL's chin into the existing shadow.
-const mechAirHigh = mechHigh.slice(2,8).map(row=>row.slice(2,9));
+const mechAirHigh = ['F7WE7uu','3010CCE','0Ryyyro','uaabooo','E1unB5n','.5BM5n1'];
 const mechAirDiagonal = mechDiagonal.map(row=>row.slice(0,7));
 const lotusAirHigh = [...lotusHigh.slice(0,-2),'.ch0.','..0..'];
 const lotusAirDiagonal = [...lotusDiagonal.slice(0,-2),'dh0.','.0..'];
