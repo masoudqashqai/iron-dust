@@ -367,9 +367,14 @@ function quarterHair(draw) {
     '.........H...H.....');
 }
 
-// The back rises between the shoulder joints. On this view the shoulder
-// line is almost level, and the forearms make the last part of the reach.
-function direct(draw){
+export function lotusBrush(p){
+  return (x,y,...rows)=>ink(p,wine,55+x,y,...rows);
+}
+
+// Keep the signed-off rear view intact when drawing a new pair of arms.
+// The hair falls over the left sleeve and behind the right shoulder cap.
+export function rearMaster(p,arms=magnumArms){
+  const draw=lotusBrush(p);
   directBase(draw);
   draw(-10,35,
     '.......0h122h0.......',
@@ -392,6 +397,21 @@ function direct(draw){
     '....0143311126730....',
     '...013541122154210...',
     '...012357721221110...');
+  arms(draw);
+  directHair(draw);
+  draw(6,36,
+    '..01xx10.',
+    '.0x898x30',
+    '0y8w1w8x0',
+    '08wrssv60',
+    '0y1szr1w0',
+    '06wsrrww0',
+    '03xw1w640',
+    '.046xx40.',
+    '..01110..');
+}
+
+function magnumArms(draw){
   // The sleeve turns around the elbow with a compressed fold. The
   // opposite arm has a recessed crimson actuator and a round end cap.
   draw(-15,13,
@@ -451,17 +471,6 @@ function direct(draw){
     '......0xsrw10',
     '......0wrrx10',
     '......0vwx510');
-  directHair(draw);
-  draw(6,36,
-    '..01xx10.',
-    '.0x898x30',
-    '0y8w1w8x0',
-    '08wrssv60',
-    '0y1szr1w0',
-    '06wsrrww0',
-    '03xw1w640',
-    '.046xx40.',
-    '..01110..');
 }
 
 function quarter(draw){
@@ -563,13 +572,12 @@ function quarter(draw){
 }
 
 export function lotus(p,variant){
-  const draw=(x,y,...rows)=>ink(p,wine,55+x,y,...rows);
-  if(variant==='A')direct(draw);
-  else quarter(draw);
+  if(variant==='A')rearMaster(p);
+  else quarter(lotusBrush(p));
 }
 
 export function hands(p,variant){
-  const draw=(x,y,...rows)=>ink(p,wine,55+x,y,...rows);
+  const draw=lotusBrush(p);
   if(variant==='A'){
     draw(-6,7,
       '..010..',
