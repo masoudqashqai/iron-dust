@@ -10,24 +10,62 @@ const {heroes}=JSON.parse(readFileSync(new URL('../js/data/assets.json',import.m
 const camera=()=>new HorizontalCamera(arena,viewport);
 const right={down:(_,action)=>action==='right'};
 
-test('travel selects the forward view, taps and stationary aim retain it, turns ease at the same rate',()=>{
+test('opening and reversal peaks are at most half the 33edefb frame shifts, with exact tracking',()=>{
+  // Peak displayed displacement in pixels per 60 Hz frame for the same runs at 33edefb.
+  for (const [id,seconds,opening,turn] of [['id-01',5,21,26],['black-lotus',4,22,27]]) {
+    const c=camera(), p=new Fighter(id,0,451,arena);
+    const dx=p.motion.speed/60;
+    c.follow(1/60,[p]);
+    function run(step,frames,limit,column) {
+      for (let i=0;i<frames;i++) {
+        const x=c.x;
+        p.x+=step;
+        c.follow(1/60,[p]);
+        assert.ok(Math.abs(c.x-x)<=limit/2);
+        if (i>=frames-12) assert.equal(Math.round(p.x)-c.x,column);
+      }
+    }
+    run(dx,seconds*60,opening,346);
+    run(-dx,96,turn,806);
+  }
+});
+
+test('braking is monotone, then stationary aim and short corrections leave the camera still',()=>{
+  const c=camera(), p={x:451}, dt=1/60;
+  const step=dx=>{ p.x+=dx; c.follow(dt,[p]); };
+  step(0);
+  for(let i=0;i<240;i++)step(219*dt);
+  const release=c.x;
+  for(let i=0;i<24;i++) {
+    const prev=c.x;
+    step(0);
+    assert.ok(c.x>=prev && c.x<=release+20);
+  }
+  assert.ok(c.x>release);
+  const held=c.x;
+  p.direction='left'; p.aim=-2; p.y=288;
+  for (const dx of [-6,-7,-6,0,0,0]) {
+    step(dx);
+    assert.deepEqual([c.x,c.direction,c.y],[held,1,0]);
+  }
+  for(let i=0;i<60;i++)step(0);
+  assert.equal(c.x,held);
+});
+
+test('interrupted turns carry velocity, agree across frame rates and clamp at both ends',()=>{
   function traverse(hz) {
     const c=camera(), p={x:451}, dt=1/hz;
     const step=dx=>{ p.x+=dx; c.follow(dt,[p]); };
     step(0);
     for(let i=0;i<4*hz;i++)step(219*dt);
-    assert.equal(Math.round(p.x)-c.x,346);
-    const held=c.x;
-    p.direction='left'; p.aim=-2; p.y=288;
-    step(-6);
-    for(let i=0;i<hz;i++)step(0);
-    assert.equal(c.x,held);
     const turn=[];
-    for(let i=1;i<=hz;i++) {
-      const prev=c.x;
-      step(-219*dt);
-      assert.ok(c.x<=prev && prev-c.x<=1700*dt+1);
-      if(i%(hz/5)===0)turn.push(c.x);
+    for (const [direction,seconds] of [[-1,.4],[1,.4],[-1,1.6]]) {
+      for(let i=1;i<=seconds*hz;i++) {
+        const previous=c.velocity;
+        step(direction*219*dt);
+        assert.ok(Math.abs(c.velocity-previous)<17000*dt);
+        if(i%(hz/5)===0)turn.push(c.x);
+      }
     }
     assert.deepEqual([Math.round(p.x)-c.x,c.y],[806,0]);
     for(let i=0;i<4*hz;i++)step(-219*dt);
@@ -49,7 +87,7 @@ test('shared view favors travel until the player bounds take priority, with no p
     for(const v of [p,q])assert.ok(v.x>=c.x+95 && v.x<=c.x+c.width-95);
   };
   step(0,0);
-  for(let i=0;i<60;i++)step(3,3);
+  for(let i=0;i<90;i++)step(3,3);
   assert.equal((p.x+q.x)/2-c.x,346);
   for(let i=0;i<90;i++)step(-3,3);
   assert.equal(c.direction,0);

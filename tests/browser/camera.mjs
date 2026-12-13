@@ -44,7 +44,10 @@ try {
     const right=await ev('Math.round(ps[0].x)-leftEdge');
     assert.equal(right,346);
     assert.ok(await ev('impacts.length>0 && fired.some(s=>s.x>1152)'));
+    const released=await ev('leftEdge');
+    await step(6);
     const idle=await ev('leftEdge');
+    assert.ok(idle>=released && idle-released<=20);
     await keys(['ArrowUp','KeyW']);
     await step(16);
     await keys(['ArrowUp','KeyW'],false);

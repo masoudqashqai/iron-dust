@@ -2,6 +2,19 @@
 
 The [local Combat Sandbox](http://127.0.0.1:8073/) includes the approved Phase 2.6.5 character work, the expanded range, directional camera and practice scoring. The public preview remains at Phase 2.3.
 
+## Camera motion refinement
+
+The rollback baseline is `33edefb` on `checkpoint/phase-2.6.7-complete`. The refined camera is on `checkpoint/phase-2.6.7-camera`. Only [camera motion](GAME_DESIGN.md#directional-camera), its tests and these notes changed.
+
+The camera test compares the largest displayed movement in one frame at 60 Hz. Starting from the solo lineup, ID runs right for five seconds and BL for four, then each reverses for 1.6 seconds.
+
+| Fighter | Starting pan, before → after | Reversal, before → after |
+| --- | ---: | ---: |
+| ID | 21 → 10 px | 26 → 12 px |
+| BL | 22 → 11 px | 27 → 13 px |
+
+Five focused camera checks passed, including rapid turns at 30 and 60 Hz. Chrome confirmed both heroes held the original 346 and 806 px columns during sustained travel, with stationary aiming, world limits, co-op visibility and respawn working. Camera comfort awaits manual review.
+
 ## Phase 2.6.7 review
 
 **Ready for manual gameplay approval.** Run right from Range 02 to Range 03, reverse mid-run and stop to aim. The runner should settle at about 30% from the left while traveling right and 70% while traveling left. Try a co-op split, let one partner fall and keep moving. Check that the return is visible. Open **Survival**, choose **Next crown** and try the boss and bonus buttons. Watch the multiplier reset independently on death. All points here are practice only.

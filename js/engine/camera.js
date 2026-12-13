@@ -1,10 +1,22 @@
 // Positions are native world pixels. Composition is measured from the left.
 const defaults = {
   rightFraction:.30, leftFraction:.70, deadZone:20,
-  minPan:.18, maxPan:.56, panSpeed:820,
+  minPan:.36, maxPan:1.12, panSpeed:410, rampTime:.16,
   edgeMargin:96, maxSeparation:896, softZone:96,
 };
 const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
+
+// Integral of smoothstep velocity over a ramp of length r, in seconds.
+function ramp(t,r) {
+  if (t<=0) return 0;
+  if (t>=r) return t-r/2;
+  const u=t/r;
+  return r*u*u*u*(1-u/2);
+}
+function blend(t,r) {
+  const u=clamp(t/r,0,1);
+  return u*u*(3-2*u);
+}
 
 export class HorizontalCamera {
   constructor(world, viewport, options = {}) {
@@ -22,7 +34,41 @@ export class HorizontalCamera {
     this.y = 0;
     this.previous = this.intent = null;
     this.travel = this.direction = 0;
+    this.velocity = this.tracking = 0;
     this.pan = null;
+  }
+
+  // Ease from the current velocity to a cruise, then into the runner's
+  // velocity. Include travel during the pan in the distance budget so a
+  // moving destination cannot produce a second surge halfway through.
+  panTo(target,speed,dt,reframe) {
+    const {minPan,maxPan,panSpeed,rampTime}=this.settings;
+    if (reframe || Math.abs(speed-this.tracking)>1e-6 ||
+        Math.abs(target-this.target-speed*dt)>1e-6) {
+      const gap=target-speed*dt-this.position;
+      const duration=clamp(Math.abs(gap)/panSpeed+rampTime,minPan,maxPan);
+      // When braking, fit the deceleration inside the remaining distance.
+      // A negative cruise here would drift back after reaching a stop.
+      const braking=speed===0 && gap*this.velocity>0;
+      const r=braking ? Math.min(rampTime,duration/2,2*gap/this.velocity)
+        : Math.min(rampTime,duration/4);
+      const cruise=(gap+speed*duration-(this.velocity+speed)*r/2)/(duration-r);
+      this.pan={from:this.position,start:this.velocity,cruise,duration,r,age:0};
+      this.tracking=speed;
+    }
+    this.target=target;
+    const p=this.pan;
+    if (!p || p.age+dt>=p.duration) {
+      this.pan=null;
+      this.position=target;
+      this.velocity=speed;
+      return;
+    }
+    p.age+=dt;
+    const {from,start,cruise,duration,r,age}=p;
+    const end=age-duration+r;
+    this.position=from+start*age+(cruise-start)*ramp(age,r)+(speed-cruise)*ramp(end,r);
+    this.velocity=start+(cruise-start)*blend(age,r)+(speed-cruise)*blend(end,r);
   }
 
   // Only reduce outward travel. The partner never moves as a side effect,
@@ -41,7 +87,7 @@ export class HorizontalCamera {
   follow(dt, subjects) {
     if (!subjects.length) {
       this.previous = this.intent = this.pan = null;
-      this.travel = 0;
+      this.travel = this.velocity = this.tracking = 0;
       return;
     }
     if (dt<=0) return;
@@ -50,7 +96,7 @@ export class HorizontalCamera {
       left = Math.min(left,x);
       right = Math.max(right,x);
     }
-    const {deadZone,rightFraction,leftFraction,edgeMargin,minPan,maxPan,panSpeed} = this.settings;
+    const {deadZone,rightFraction,leftFraction,edgeMargin,rampTime} = this.settings;
     const changed = this.previous?.count!==subjects.length;
     const dl = changed ? 0 : left-this.previous.left;
     const dr = changed ? 0 : right-this.previous.right;
@@ -70,25 +116,32 @@ export class HorizontalCamera {
     // both players fit. At either world end, clamping takes precedence.
     const low = clamp(right+edgeMargin-this.width,0,this.end);
     const high = clamp(left-edgeMargin,0,this.end);
+    const reframe=changed || (moving && before<deadZone);
+    let target=this.target, speed=0;
     if (moving || changed) {
       const fraction = this.direction>0 ? rightFraction : this.direction<0 ? leftFraction : .5;
-      // Round the two anchors separately to keep a running sprite pixel-stable.
-      this.target = Math.round((left+right)/2)-Math.round(this.width*fraction);
+      target=(left+right)/2-Math.round(this.width*fraction);
+      speed=(target<low ? dr : target>high ? dl : (dl+dr)/2)/dt;
+      target=clamp(target,low,high);
+      // Brake into a fixed world end instead of running into a hard stop.
+      if (target===0 || target===this.end) speed=0;
+      else if (target+speed*rampTime/2<=0) { target=0; speed=0; }
+      else if (target+speed*rampTime/2>=this.end) { target=this.end; speed=0; }
+      if (moving && reframe) {
+        // Finish the old motion up to the exact threshold crossing.
+        const held=dt*(deadZone-before)/distance;
+        this.panTo(this.target,0,held,false);
+        dt-=held;
+      }
+    } else if (this.tracking) {
+      // Allow room to brake even if input stops just before a pan ends.
+      // Keep any unfinished look-ahead, without pulling back after braking.
+      const coast=this.velocity*rampTime/2;
+      const gap=target-this.position;
+      if (gap*coast>=0 && Math.abs(gap)<Math.abs(coast)) target+=clamp(coast-gap,-deadZone,deadZone);
     }
-    this.target = clamp(this.target,low,high);
-    if (changed || (moving && before<deadZone)) {
-      const duration = clamp(Math.abs(this.target-this.position)/panSpeed,minPan,maxPan);
-      this.pan = {from:this.position,duration,age:0};
-      // Only the portion of the tick after crossing the travel threshold counts.
-      if (moving) dt *= (this.travel-deadZone)/distance;
-    }
-    let next = this.target;
-    if (this.pan) {
-      const t = Math.min(1,(this.pan.age+=dt)/this.pan.duration);
-      next = this.pan.from + (this.target-this.pan.from)*t*t*(3-2*t);
-      if (t===1) this.pan = null;
-    }
-    this.position = clamp(next,low,high);
+    this.panTo(clamp(target,low,high),speed,dt,reframe);
+    this.position = clamp(this.position,low,high);
     this.x = Math.round(this.position);
   }
 }
