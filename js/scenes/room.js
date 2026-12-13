@@ -1,6 +1,7 @@
 import { Fighter } from '../entities/fighter.js';
 import { Range, arena, viewport, rangeSpawn } from '../entities/sandbox.js';
 import { HorizontalCamera } from '../engine/camera.js';
+import { ScoreRun } from '../engine/scoring.js';
 import { drawHero } from '../engine/art.js';
 import { buttonList, menuButton } from '../engine/ui.js';
 import { hangar, paintTarget, paintCombat, playerColors, slideSparks } from './range-art.js';
@@ -90,7 +91,7 @@ export function room(app, picks) {
   const compareButton = screen.querySelector('.compare'), cycleButton = screen.querySelector('.cycle');
   const guidesButton = screen.querySelector('.guides');
   let compared = picks.length === 2, action = 0, actors = [], range, armory, pauseList = null;
-  let players,training,dev,over=false;
+  let players,training,dev,score,over=false;
   const tools=stage.querySelectorAll('.room-tools,.room-head,.survival-dev');
   const diagnostic = stage.querySelector('.key-check');
   const labels = () => {
@@ -116,7 +117,8 @@ export function room(app, picks) {
       return actor;
     });
     players = actors.filter(a=>a.player!==null);
-    range = new Range();
+    if (!lineup.length) score = new ScoreRun(players,{practice:true});
+    range = new Range(score);
     training = new Training();
     for (const actor of players) {
       const partner = players[1-actor.player];

@@ -47,18 +47,22 @@ export function rangeSpawn(actor, hero, camera, training, partner) {
   });
 }
 
+let nextDummy=0;
 function targets() {
-  const dummy = (x, y, {travel=0, maxHP=arena.dummyHP, cluster=false}={}) => ({
+  const dummy = (x, y, archetype, {travel=0, maxHP=arena.dummyHP, cluster=false}={}) => ({
     x, y, home:x, travel, phase:0, hp:maxHP, maxHP, cluster, respawn:0, flash:0, spawned:0,
+    archetype, rewardId:'dummy/'+ ++nextDummy,
   });
-  const group = x => dummy(x,gallery.y,{cluster:true});
-  return [dummy(102,arena.floor), group(1712), dummy(1104,arena.floor,{travel:154}),
-    dummy(338,arena.floor), dummy(660,lower.y), group(1652), group(1772),
-    dummy(2232,arena.floor,{maxHP:100})];
+  const group = (x,key) => dummy(x,gallery.y,key,{cluster:true});
+  return [dummy(102,arena.floor,'A'), group(1712,'E'), dummy(1104,arena.floor,'C',{travel:154}),
+    dummy(338,arena.floor,'A'), dummy(660,lower.y,'B'), group(1652,'D'), group(1772,'F'),
+    dummy(2232,arena.floor,'F',{maxHP:100})];
 }
 
 export class Range {
-  constructor() {
+  constructor(score=null) {
+    if (score && !score.practice) throw new Error('Sandbox requires a practice run');
+    this.score=score;
     this.countStreak = true;
     this.time = this.sequence = 0;
     this.targets = targets();
@@ -78,6 +82,7 @@ export class Range {
     this.shots.push(...shots);
   }
   damage(shot,target,point,amount,penetrated,splash) {
+    if (target.hp<=0) return;
     const damage = Math.min(target.hp,amount);
     target.hp -= damage;
     target.flash = target.hp ? .05 : 0;
@@ -86,9 +91,14 @@ export class Range {
     if (!target.hp) {
       target.respawn = arena.respawnTime;
       shot.owner.kills++;
-      // A late projectile can still destroy a dummy, but a new life starts clean.
       const { vitals } = shot.owner;
-      if (this.countStreak && vitals && shot.life===vitals.life) vitals.takedown();
+      if (this.score) {
+        this.score.defeat({
+          source:'training',eligible:true,id:target.rewardId,archetype:target.archetype,
+          player:shot.owner.player,life:shot.life,countStreak:this.countStreak,
+          at:{x:target.x,y:target.y-55},
+        });
+      } else if (this.countStreak && vitals && shot.life===vitals.life) vitals.takedown();
     }
     this.hits.push({ ...point, target, center:target.x, top:target.y-110, age:0, damage,
       weapon:shot.weapon, projectile:shot.projectile, volley:shot.volley, penetrated, splash,
@@ -105,6 +115,7 @@ export class Range {
           target.hp = target.maxHP;
           // A round already in flight cannot hit the next life of this dummy.
           target.spawned = this.time;
+          target.rewardId = 'dummy/'+ ++nextDummy;
         }
         continue;
       }

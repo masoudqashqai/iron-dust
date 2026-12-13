@@ -11,6 +11,10 @@ export class ScoreRun {
     this.mode=fighters.length===2 ? 'coop' : 'solo';
     this.players=fighters.map((fighter,i)=>{
       if (fighter.player!==i) throw new Error('Expected participants in player order');
+      fighter.vitals.subscribe(({type})=>{
+        if (type==='death') this.recordDeath(i);
+        if (type==='streak') this.recordStreak(i);
+      });
       return { fighter, score:0, takedowns:0, bosses:0, deaths:0, bestStreak:0 };
     });
     this.sharedBonus=0;
@@ -49,15 +53,14 @@ export class ScoreRun {
     stage.bestStreak=Math.max(stage.bestStreak,streak);
   }
   tier(player) {
-    const v=this.players[player].fighter.vitals;
-    return v.tiers.filter(t=>v.streak>=t.at).length;
+    return this.players[player].fighter.vitals.tier;
   }
   multiplier(player) {
     return this.rules.multipliers[this.tier(player)];
   }
   // One event for the final defeat, never a hit. Campaign IDs must be stable
   // across retries of the same encounter within a run, including respawns.
-  defeat({player,life,id,source,eligible,archetype,phase=1,countStreak=true}) {
+  defeat({player,life,id,source,eligible,archetype,phase=1,countStreak=true,at}) {
     if (source==='developer') this.developerUsed=true;
     const p=this.players[player], rules=this.rules;
     const sources=rules.sources[this.practice?'practice':'campaign'];
@@ -84,7 +87,7 @@ export class ScoreRun {
     p.score+=points;
     if (current && countStreak) v.takedown();
     this.recordStreak(player);
-    const event={type:boss?'boss':'enemy',player,archetype,points,tier,multiplier};
+    const event={type:boss?'boss':'enemy',player,archetype,points,tier,multiplier,at};
     this.onAward?.(event);
     return event;
   }

@@ -27,6 +27,7 @@ export class Vitals {
   get active() { return this.phase === 'active'; }
   get immunity() { return remaining(this.immuneUntil,this.elapsed); }
   get nextTier() { return this.tiers.find(tier=>tier.at>this.streak); }
+  get tier() { return this.tiers.filter(tier=>this.streak>=tier.at).length; }
   reset() {
     this.life++;
     this.lives = Math.min(survival.startLives,survival.maxLives);
@@ -36,8 +37,15 @@ export class Vitals {
     this.crown = this.hit = null;
     this.impacts = new WeakSet();
   }
+  subscribe(listener) {
+    this.listeners ??= new Set();
+    this.listeners.add(listener);
+    return ()=>this.listeners.delete(listener);
+  }
   emit(type, detail) {
-    this.onEvent?.({ type, player:this.player, id:this.id, ...detail });
+    const event={ type, player:this.player, id:this.id, ...detail };
+    this.onEvent?.(event);
+    this.listeners?.forEach(listener=>listener(event));
   }
   // Pass the unique projectile object as source. Continuous contact and hazards
   // can damage again after immunity. Only an explicit override bypasses it.
