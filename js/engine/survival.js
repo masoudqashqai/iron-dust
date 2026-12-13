@@ -8,6 +8,7 @@ export const survival = {
   damageImmunity:1.2, hurtDuration:.2,
   deathDuration:1.15, respawnDelay:.35, respawnImmunity:2, rebootDuration:.36,
   tiers:[{at:15,bonus:2}, {at:30,bonus:2}, {at:50,bonus:3}],
+  coopTiers:null, // Optional replacement for both players, in the same crown order.
   crownDuration:3,
 };
 
@@ -15,14 +16,17 @@ const epsilon = 1e-9;
 const remaining = (time,dt) => time-dt < epsilon ? 0 : time-dt;
 
 export class Vitals {
-  constructor(id, player) {
+  constructor(id, player, coop = false) {
     this.id = id;
     this.player = player;
+    // Choose once per run. Losing a partner doesn't change the remaining goals.
+    this.tiers = coop && survival.coopTiers ? survival.coopTiers : survival.tiers;
     this.life = 0;
     this.reset();
   }
   get active() { return this.phase === 'active'; }
   get immunity() { return remaining(this.immuneUntil,this.elapsed); }
+  get nextTier() { return this.tiers.find(tier=>tier.at>this.streak); }
   reset() {
     this.life++;
     this.lives = Math.min(survival.startLives,survival.maxLives);
@@ -90,9 +94,9 @@ export class Vitals {
   takedown() {
     if (!this.active || this.player === null) return;
     this.streak++;
-    const i = survival.tiers.findIndex(tier=>tier.at===this.streak);
+    const i = this.tiers.findIndex(tier=>tier.at===this.streak);
     if (i<0) return;
-    const { bonus } = survival.tiers[i];
+    const { bonus } = this.tiers[i];
     this.hp += bonus;
     this.maxHP += bonus;
     this.crown = { tier:i+1, bonus, age:0 };

@@ -1,0 +1,45 @@
+# IRON DUST · Survival review
+
+Phase 2.6 is implemented in the [local Combat Sandbox](http://127.0.0.1:8073/). Phase 2.6.1 refines directional gaze. Both await manual approval of the artwork, animation, gameplay feel and balance. The public preview remains at Phase 2.3.
+
+## Manual review
+
+Use **Live** animation mode. The [Survival panel](../README.md#developer-controls) at bottom right applies its player controls to the selected participant while the game runs.
+
+1. **Take a hit.** Move right into Live Fire. Watch the warning, hurt pose, boot brackets and health segments. Duck under the high shot and jump over the low pulse. Return to the lineup with **C**. Try **Set 1 HP** followed by **Drop H** to see the Critical warning clear.
+2. **Earn a crown.** Use **Next crown** three times, allowing each award to fade. Check that the HP increases remain. At Inferno, the maximum is 19 for ID or 17 for BL. A normal hit preserves the streak.
+3. **Return to play.** Equip an L2 weapon and use **Death**. Check the collapse, safe landing and brief protection. The fighter returns with the same loadout and base HP. Press Fire again if you held it through the return.
+4. **Try co-op.** Give P2 a crown, then spend P1’s last life. P2 should keep moving and firing with their own health, lives and streak. Use **Game over**, wait for the final collapse and choose **Retry** to restart with the same heroes.
+
+See the [survival rules](GAME_DESIGN.md#player-survival) for timing, configuration and the intended carryover through future chapters and stages. For the Phase 2.6.1 gaze changes, compare horizontal and upward fire in the current game. Check ID’s downward visor on a deck and BL’s approved three-quarter downward stance.
+
+## Recovered materials and verification history
+
+The [Phase 2.6 viewer](http://127.0.0.1:8073/previews/survival.html) contains eight animated clips and nine stills from the interrupted session. Use **1×** for stored pixels. Jump to [co-op recovery](http://127.0.0.1:8073/previews/survival.html#coop), [all three crowns](http://127.0.0.1:8073/previews/survival.html#crowns), [HUD states](http://127.0.0.1:8073/previews/survival.html#hud) or [last lives and Retry](http://127.0.0.1:8073/previews/survival.html#last). These captures predate the gaze changes.
+
+The previous session reported 123 passing Node tests, successful co-op damage checks, 54 approved assets preserved byte for byte and 560 matching browser renders and muzzle samples against `49ffbaf`. Those numbers describe the earlier Phase 2.6 build. The [historical comparison](../tests/browser/baseline26.mjs) assumes identical pixels, including poses that deliberately change in Phase 2.6.1.
+
+The resumed Phase 2.6 build passed 124 Node tests, including a new test that carries two players into a different world with separate co-op thresholds. The 60 Hz browser smoke test passed 35 player and HUD checks across solo and co-op, including lineup during a crown and after elimination, immunity, respawn, Game Over and Retry. With the local server running, use these commands for those checks.
+
+```powershell
+node --test tests/*.mjs
+node tests/browser/survival.mjs --smoke
+```
+
+## Local recovery
+
+| Commit | Contents |
+| --- | --- |
+| `49ffbaf` | Manually approved Phase 2.5.5 combat and BL deck recoil |
+| `8ad5212` | Initial Phase 2.6 health, lives and respawn logic |
+| `563d97e` | Refined playable Phase 2.6 before the interrupted review files were saved to Git |
+| `cdde95f` | Recovered work, including the viewer, captures, scripts and partial documentation. Also named `checkpoint/phase-2.6-recovered` |
+
+With a clean working tree, use a temporary branch to play the recovered build. Substitute `49ffbaf` for `cdde95f` to inspect the approved baseline instead.
+
+```powershell
+git status --short
+git switch -c review/recovered-survival cdde95f
+```
+
+Reload the [local game](http://127.0.0.1:8073/) after switching. Return with `git switch experiment/phase-2.6-survival` and reload again. The development branch retains the later work.

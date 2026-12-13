@@ -3,7 +3,7 @@
 1. **Through Phase 2.3 · Approved baseline.** Both heroes have directional artwork, distinct movement and firing, and local co-op controls. Preserve foot contact, grips during recoil and Black Lotus’s mechanical right arm in each direction.
 2. **Phase 2.4.1 · Approved locally.** Grounded aim and platform combat were accepted at `389f03f`.
 3. **Phases 2.5 through 2.5.5 · Approved locally.** The full arsenal and BL refinements were manually approved at `49ffbaf`.
-4. **Phase 2.6 · Local review.** Test player survival, recovery, rewards and the HUD in the Combat Sandbox.
+4. **Phase 2.6 · Implemented locally.** Player survival, recovery, rewards and the HUD await manual approval.
 5. **Stage production · Planned.** Develop Dust Outpost first, once the movement, combat and level design decisions below are settled. Follow it with Iron Convoy and Black Furnace, reviewing each stage and its boss together.
 
 ## Phase 2.4 · Platform mechanics verified
@@ -24,12 +24,22 @@
 
 The [arsenal viewer](http://127.0.0.1:8073/previews/arsenal.html) and [verification history](ARSENAL_REVIEW.md) remain available for comparison.
 
-## Phase 2.6 · Awaiting manual approval
+## Phase 2.6 · Implementation complete, pending manual approval
 
 - Independent HP, guard, knockback, lives, collapse, safe return and elimination are integrated in solo and local co-op. The last elimination opens Game Over with Retry and Main menu.
 - Teal repairs, gold lives and the 15 / 30 / 50 streak awards extend the sandbox. The new HUD keeps player information above the separate development counters.
+- Each player's streak and extra maximum HP last until their own death. Preserve their [survival state](GAME_DESIGN.md#streaks-and-chapter-transitions) across future stage and chapter changes. Co-op can override the shared thresholds.
 - The [local game](http://127.0.0.1:8073/) includes test lanes, a shock pad and Survival controls. Review the [clips](http://127.0.0.1:8073/previews/survival.html) and [verification notes](SURVIVAL_REVIEW.md) before approving the character art and gameplay.
 - The public preview remains at Phase 2.3. Publication, actual enemy encounters, stage checkpoints, campaign transitions, final audio and stage production remain future work. Revisit streak pacing when encounters have real enemy counts.
+
+## Development policy for future sessions
+
+Prioritize implementation, responsive play and polished, consistent artwork. Preserve approved art, alignment, collision and motion. Save a local recovery point before resuming interrupted work.
+
+- **Use essential verification for incremental changes.** Read prior results, run relevant automated tests and a short browser smoke test, check changed assets load and exercise representative gameplay. Cover both heroes when applicable and local co-op for independent player state. Investigate failures, fix them and recheck the affected path.
+- **For art changes**, inspect a small set of native gameplay renders. Use one compact comparison sheet when useful. Leave extensive galleries, repeated recordings, exhaustive pixel comparisons, weapon permutations, input sweeps and refresh-rate matrices out of routine work.
+- **Expand coverage** for major integrations, significant architecture changes, public releases or a specific risk that needs deeper investigation. Keep successful prior checks as history and focus new evidence on what changed.
+- **Stop for the developer's manual approval** of appearance, animation, feel and balance. Record open issues and rollback points. Keep publication separate from local review.
 
 ## Before Stage 1
 

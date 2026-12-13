@@ -34,7 +34,7 @@ export function testPanel(stage,players,training,range,field) {
     const v=players[selected].vitals;
     const label='Reset P'+(selected+1);
     if(items.reset.textContent!==label)items.reset.textContent=label;
-    const next=survival.tiers.find(t=>t.at>v.streak);
+    const next=v.nextTier;
     const text='P'+(selected+1)+'  /  '+(!v.active ? v.phase : v.immunity ?
       'Guard '+v.immunity.toFixed(1)+' s' : 'Ready')+(v.active?'  ·  '+(next?'Next at '+next.at:'All crowns earned'):'');
     const status=panel.querySelector('output');
@@ -74,7 +74,7 @@ export function testPanel(stage,players,training,range,field) {
       case 'lives': v.setLives(survival.startLives);break;
       case 'health': case 'life': field.spawn(id==='health'?'H':'1UP',a.x,a.y-94);break;
       case 'tier': {
-        const next=survival.tiers.find(t=>t.at>v.streak);
+        const next=v.nextTier;
         if(next && v.active)while(v.streak<next.at)v.takedown();
         break;
       }

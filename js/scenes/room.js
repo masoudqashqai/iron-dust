@@ -7,7 +7,7 @@ import { keyName } from '../input/keyboard.js';
 import { createArmory } from './armory.js';
 import { Training } from '../entities/training.js';
 import { paintTraining } from './training-art.js';
-import { chooseSpawn, survival } from '../engine/survival.js';
+import { chooseSpawn, survival, Vitals } from '../engine/survival.js';
 import { testPanel, gameOver } from './survival-controls.js';
 import { drawDefeat, defeatTime, poseDuration } from '../engine/defeat.js';
 import { flinch } from '../engine/hurt.js';
@@ -104,10 +104,19 @@ export function room(app, picks) {
     stage.querySelector('.survival-toggle').disabled=!!action;
     guidesButton.setAttribute('aria-pressed',String(app.prefs.guides));
   };
-  const arrange = () => {
+  const arrange = (lineup = []) => {
     const roster = compared && picks.length === 1 ? [...picks, other(picks[0])] : picks;
-    actors = roster.map((id,i) => new Fighter(id,i < picks.length ? i : null,roster.length === 1 ? 451 : [448,581][i],arena));
-    actors.forEach(actor => actor.setPreview(actions[action]));
+    actors = roster.map((id,i) => {
+      const player = i < picks.length ? i : null;
+      const x = roster.length === 1 ? 451 : [448,581][i];
+      // Comparing poses or lining up must not restart a life or revive a partner.
+      const actor = lineup[i] ?? new Fighter(id,player,x,arena,new Vitals(id,player,picks.length===2));
+      if (actor.vitals.active) {
+        actor.x = x;
+        actor.setPreview(actions[action]);
+      }
+      return actor;
+    });
     players = actors.filter(a=>a.player!==null);
     range = new Range();
     training = new Training();
@@ -121,7 +130,7 @@ export function room(app, picks) {
     dev = testPanel(stage,players,training,range,armory.field);
     labels();
   };
-  const compare = () => { if (picks.length === 1) compared = !compared; arrange(); };
+  const compare = () => { if (picks.length === 1) compared = !compared; arrange(players); };
   const cycle = (step = 1) => {
     if(players.some(a=>!a.vitals.active))return;
     dev.close();

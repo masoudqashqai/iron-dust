@@ -11,7 +11,7 @@ const motion = {
 const slideCooldown = .6;
 
 export class Fighter {
-  constructor(id, player, x, world) {
+  constructor(id, player, x, world, vitals = new Vitals(id,player)) {
     Object.assign(this, { id, player, x, world, y:world.ground.y, vy:0, state:'idle', time:0,
       category:'D', level:1, spreadStep:0, sinceShot:Infinity, cooldown:0,
       direction:'right', preview:null, firePressed:false,
@@ -19,7 +19,9 @@ export class Fighter {
       slideRemaining:0, slideCooldown:0,
       aim:0, hits:0, damage:0, kills:0 });
     this.motion = motion[id];
-    this.vitals = new Vitals(id,player);
+    // A replacement body in another world can keep this player's run intact.
+    if (vitals.id!==id || vitals.player!==player) throw new Error('Vitals belong to a different fighter');
+    this.vitals = vitals;
     this.findSpawn = hero => chooseSpawn(this,hero,[{x,support:world.ground}]);
   }
   get grounded() { return this.support !== null; }

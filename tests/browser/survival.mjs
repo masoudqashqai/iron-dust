@@ -42,6 +42,11 @@ const over = ()=>ev('!!document.querySelector(".game-over")');
 const open = async()=>{
   if (!await ev('!!document.querySelector(".survival-dev")?.offsetWidth')) await click('.survival-toggle');
 };
+async function lineUp(ms) {
+  await tap('KeyC');
+  await frame(1,ms);
+  await open();
+}
 async function equip(n,tag) {
   const kit = '.test-kit [data-player="'+n+'"]';
   await click(kit+'[data-category="'+tag[0]+'"]');
@@ -98,7 +103,11 @@ async function solo(hz,bl) {
   await dev('tier');
   await equip(0,'E2');
   await frame(1,ms);
-  const before = await check(0,{hp:max+7,max:max+7,streak:50,crown:3,weapon:'E2'});
+  const inferno = {hp:max+7,max:max+7,streak:50,crown:3,weapon:'E2'};
+  await check(0,inferno);
+  await lineUp(ms);
+  assert.equal(await ev('document.querySelector(".compare").getAttribute("aria-pressed")'),'true');
+  const before = await check(0,{...inferno,lives:3});
   await dev('death');
   await keys(['KeyW','KeyE','ArrowRight']);
   const dying = count(hz,1.15);
@@ -179,10 +188,15 @@ async function coop(hz,bl) {
   await advance(hz,1.3);
   await check(0,{lives:0,phase:'eliminated'});
   assert.equal(await over(),false);
+  await dev('p2');
+  await dev('tier');
+  await lineUp(ms);
+  await check(0,{lives:0,phase:'eliminated'});
+  await check(1,{hp:b.hp+2,max:b.max+2,streak:15,crown:1,weapon:'M2'});
   await key('Numpad4');
   await advance(hz,.3);
   await key('Numpad4',false);
-  assert.ok((await check(1,{hp:b.hp,lives:3})).rounds>moving.rounds);
+  assert.ok((await check(1,{hp:b.hp+2,lives:3})).rounds>moving.rounds);
   await dev('p2');
   await dev('less');
   await dev('less');
@@ -305,16 +319,22 @@ async function supplies() {
 await boot();
 try {
   await ev('('+observe.toString()+')()');
-  await partnerLanes();
-  await supplies();
-  console.log('P2 lane hits and dodges, recovery modules, toggles, pause and F8 passed');
-  for (const hz of rates) {
-    for (const bl of [false,true]) {
-      await solo(hz,bl);
-      await lanes(hz,bl);
+  if (process.argv.includes('--smoke')) {
+    await solo(60,true);
+    await coop(60,false);
+    console.log('60 Hz solo and co-op hits, crowns, lineup, respawn and retry passed');
+  } else {
+    await partnerLanes();
+    await supplies();
+    console.log('P2 lane hits and dodges, recovery modules, toggles, pause and F8 passed');
+    for (const hz of rates) {
+      for (const bl of [false,true]) {
+        await solo(hz,bl);
+        await lanes(hz,bl);
+      }
+      await coop(hz,hz===30 || hz===120);
+      console.log(hz+' Hz: both solo fighters, live lanes and co-op passed');
     }
-    await coop(hz,hz===30 || hz===120);
-    console.log(hz+' Hz: both solo fighters, live lanes and co-op passed');
   }
   console.log(checks+' player and HUD snapshots passed');
 } finally {

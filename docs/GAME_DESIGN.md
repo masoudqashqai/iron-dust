@@ -4,7 +4,7 @@ IRON DUST is a single-player and local two-player run-and-gun set in a rebelliou
 
 The Phase 1 room gives ID-01 a slower stride and jump, and Black Lotus a quicker pace and higher jump. A flash and tracer show where each gun fires. Players can loop any pose side by side or switch to Live for input-driven transitions. Focus loss clears keyboard state and pauses the room.
 
-Future combat is built around health, readable attack warnings, checkpoints, and cooperative play without friendly fire. Each planned stage shares an environment art family between its run-and-gun chapter and its boss chapter.
+The Combat Sandbox supports health, lives, telegraphed hazards and cooperative play without friendly fire. Campaign checkpoints and stage transitions remain planned. Each stage will share an environment art family between its run-and-gun chapter and its boss chapter.
 
 ## Platform combat
 
@@ -37,6 +37,36 @@ The Phase 2.5.1 revision retired BL’s Grenade Launcher. Crimson Rail fires imm
 Each pellet travels 10% farther at its original speed. Lifetime is range divided by speed. An angled pellet’s horizontal displacement is shorter than its path. Counts, spread, damage and shot intervals stayed fixed. Other rounds last at most 2.5 seconds, except rockets at 3 seconds.
 
 The [projectile simulation](../js/engine/projectiles.js) resolves swept contacts by time, including moving dummies. A round retains its launch definition after a pickup or upgrade. It cannot hit the same target twice or damage a player. The floor and solid surfaces stop flight. One-way decks let rounds through. The flash and the shot share the same muzzle position. The SMG’s spread and the shotgun fans remain centered around the selected direction.
+
+## Player survival
+
+Each fighter owns a [Vitals](../js/engine/survival.js) instance. ID starts at **12 HP** and BL at **10 HP**. Each has three lives including the active one, capped at five. The arcade HUD tracks each player’s health, lives, streak and loadout. The separate DEV counters accumulate hits, damage dealt and takedowns across lives.
+
+The [training lanes](../js/entities/training.js) warn before each shot. A violet bolt deals 1 HP and a heavy orange pulse deals 2 HP. The first fighter in the path intercepts the shot, even during immunity. The shock pad deals 1 HP and can hit again after protection expires. A nonlethal hit starts a 0.2 s reaction and 1.2 s of immunity measured from impact. Brackets at the boots show protection. At 1 HP, sparks and a Critical warning appear. Movement and firing remain responsive.
+
+The teal **H** restores up to 2 HP and the gold **1UP** adds one life. The first eligible fighter in P1, P2 order collects the [pickup](../js/entities/pickups.js). A fighter at the relevant cap leaves it for a partner. Placed recovery supplies return after six seconds in the sandbox.
+
+### Streaks and chapter transitions
+
+Each takedown counts toward the firing player’s current life. A late shot from a previous life can still count toward the DEV total. It cannot start a new streak. Each milestone adds its bonus to both current and maximum HP once per life, preserving any existing health deficit.
+
+| Winged crown | Takedowns | HP gained | ID max HP | BL max HP |
+| --- | ---: | ---: | ---: | ---: |
+| Gold | 15 | +2 | 14 | 12 |
+| Crimson | 30 | +2 | 16 | 14 |
+| Inferno | 50 | +3 | 19 | 17 |
+
+Tune the three ascending `{at, bonus}` entries in [`survival.tiers`](../js/engine/survival.js). Solo and co-op share these defaults. To balance co-op separately, set `survival.coopTiers` to its own ordered list. Leaving it `null` keeps the shared values.
+
+The [crown animation](../js/scenes/survival-fx.js) lasts three seconds. **Only the corresponding player’s death clears their streak and bonus maximum HP during a run.** Hits, healing, loadout changes and a partner’s death leave both intact.
+
+**Compare both** and **Line up** keep the same fighters’ survival state. Future checkpoints, chapters and stages must carry each player’s `Vitals` forward. When replacing a body in another world, pass that instance as the fifth argument to [`Fighter`](../js/entities/fighter.js). This preserves the streak, tier settings, current HP, increased maximum HP and life identity without granting bonuses twice or refilling lost HP. Reserve fresh state for a new run, Retry or an explicit sandbox restart. Campaign transitions remain future work.
+
+### Death and return
+
+A lethal hit spends one life immediately. The fighter collapses for 1.15 s. With lives left, they wait another 0.35 s and return at full base HP with the same weapon and level, plus two seconds of protection. If Fire was held through the return, release and press it again. [Spawn selection](../js/engine/survival.js) checks standing clearance and avoids live hazards. It prefers a safe landing near an active partner and waits if every anchor is blocked.
+
+An eliminated fighter stays out while a partner continues. The last elimination opens Game Over after the final collapse. Retry starts a fresh run with the selected lineup. See the [local review guide](SURVIVAL_REVIEW.md) for a short walkthrough.
 
 ## Level design
 

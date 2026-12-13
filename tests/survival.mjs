@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {Fighter} from '../js/entities/fighter.js';
 import {arena, Range} from '../js/entities/sandbox.js';
 import {ground, oneWay, solid} from '../js/engine/platforms.js';
-import {survival, chooseSpawn} from '../js/engine/survival.js';
+import {survival, chooseSpawn, Vitals} from '../js/engine/survival.js';
 
 const {heroes} = JSON.parse(readFileSync(new URL('../js/data/assets.json',import.meta.url)));
 const rates = [25,30,60,120,144];
@@ -237,6 +237,34 @@ test('co-op damage, shield windows and streaks stay separate through staggered d
   tick(q,.7);
   assert.equal(q.vitals.active,true);
   assert.equal(p.vitals.streak+q.vitals.streak,0);
+});
+
+test('co-op goals and earned HP follow each player across worlds until their own death',()=>{
+  const saved = survival.coopTiers;
+  try {
+    survival.coopTiers = [{at:2,bonus:2},{at:4,bonus:2},{at:6,bonus:3}];
+    const solo = new Vitals('id-01',0);
+    const pair = ['id-01','black-lotus'].map((id,i)=>
+      new Fighter(id,i,448+i*130,arena,new Vitals(id,i,true)));
+    assert.equal(solo.nextTier.at,15);
+    for (const {vitals:v} of pair) {
+      v.takedown();
+      v.takedown();
+      v.damage();
+      v.advance(survival.crownDuration);
+      assert.equal(v.crown,null);
+    }
+    const next = {ground:ground(500), platforms:[], width:1000};
+    const [p,q] = pair.map(a=>new Fighter(a.id,a.player,450,next,a.vitals));
+    assert.deepEqual([p.vitals.streak,p.vitals.hp,p.vitals.maxHP],[2,13,14]);
+    p.vitals.damage(lethal);
+    assert.deepEqual([p.vitals.streak,p.vitals.maxHP,p.vitals.nextTier.at],[0,12,2]);
+    assert.deepEqual([q.vitals.streak,q.vitals.hp,q.vitals.maxHP,q.vitals.nextTier.at],[2,11,12,4]);
+    q.vitals.takedown();
+    q.vitals.takedown();
+    assert.deepEqual([q.vitals.crown.tier,q.vitals.maxHP],[2,14]);
+    assert.throws(()=>new Fighter(q.id,0,450,next,q.vitals),/different fighter/);
+  } finally { survival.coopTiers = saved; }
 });
 
 test('dummy takedowns credit only the shooting life and can be disabled',()=>{
