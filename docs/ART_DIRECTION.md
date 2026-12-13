@@ -23,13 +23,13 @@ The gameplay body and hand atlases have matching 148 × 112 cells. Read rows fro
 
 ID-01’s upper body settles into his hips on contact. Black Lotus has a faster heel recovery and trailing hair. Each run combines four drawn running poses with two adjusted contact frames. Jump and fall share the tucked airborne pose across their transition.
 
-## Phase 2.6.2 · Upward aim
+## Phase 2.6.3 · Upward aim
 
-Read the [gameplay comparison](../previews/upward-aim.png) from the horizontal firing reference through overhead fire, a diagonal run and a left-facing jump. Each native pose has a 4× detail. Use the Gatling and Magnum to judge the four master poses before adapting the art to other holds.
+The [gameplay comparison](../previews/upward-aim-263.png) pairs each previous pose with the current one at native size and 4×. Keep the approved horizontal silhouettes. The arms and weapon carry the angle.
 
-The [directional pixel drawings](../js/engine/gaze.js) use the horizontal firing palette. BL's two 12 × 13 patches lift the eye line by two pixels overhead and one on the diagonal. The forehead and chin follow the eye while the shadow under the jaw meets the collar. Keep the crown and trailing curls from the moving cel.
+The [directional pixel drawings](../js/engine/gaze.js) keep BL’s dark eye shape one pixel higher on the ground. The overhead adjustment covers 5 × 10 pixels and the diagonal one covers 4 × 9. Preserve the hairline, curls and outer cheek from the moving cel.
 
-ID's two helmet views keep the round side bearing in place. The overhead drawing exposes the linkage under the jaw. The diagonal drawing retains more of the front plate. Sweep the original animated crest tips back by two pixels overhead and one on the diagonal. Preserve [ID's approved 2.6.1 downward artwork](../previews/directional-aim.png) and BL's approved 2.5.5 downward turn and recoil.
+ID keeps his original moving crest and round side bearing. The amber visor rises two pixels overhead and one on the diagonal. Align it with the lower face on the run. In the air, leave the original jaw and collar intact. Preserve [ID's approved 2.6.1 downward artwork](../previews/directional-aim.png) and BL's approved 2.5.5 downward turn and recoil.
 
 Place the drawings on the cached body before the moving arms, receiver, hands and damage reaction are drawn. A dot leaves the underlying pixel intact and a dash clears the old contour. The head follows the firing grip displacement, with separate offsets for run lean and airborne poses. Reflect only the patch into each facing's existing artwork. The [aim renderer](../js/engine/aim.js) and [two-handed BL renderer](../js/engine/lotus.js) share the same drawings across weapons and levels. BL's downward poses bypass the gaze drawings.
 

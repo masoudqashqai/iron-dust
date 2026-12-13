@@ -1,5 +1,5 @@
 // One sustained, keyboard-driven co-op sequence. --sheet optionally replays
-// it with only the Phase 2.6.1 head artwork in an isolated tab.
+// it with only the Phase 2.6.2 head artwork in an isolated tab.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
@@ -73,7 +73,7 @@ async function play(overrides,previous) {
 
 async function board(before,after) {
   const c=document.createElement('canvas');
-  c.width=980;c.height=656;
+  c.width=656;c.height=704;
   const p=c.getContext('2d');p.imageSmoothingEnabled=false;
   p.fillStyle='#101721';p.fillRect(0,0,c.width,c.height);
   const label=(s,x,y,ink,size=15,align='left')=>{
@@ -83,24 +83,22 @@ async function board(before,after) {
   };
   label('IRON DUST',16,33,'#ffb554',25);
   label('UPWARD AIM',130,33,'#fff6df',25);
-  label('2.6.1  /  2.6.2       GAME  1x      DETAIL  4x',964,32,'#b3c9dc',15,'right');
-  p.fillStyle='#344657';p.fillRect(16,47,948,1);
-  for(const [hero,y,tag,ink] of [[1,56,'BLACK LOTUS','#ff8b99'],[0,356,'ID-01','#75dafa']]){
-    // The tight gutters pair each matched pose. Both crops in a pair use
-    // exactly the same head window, including the shoulder and collar.
-    for(const [x,pose,state,source,cx] of [
-      [16, tag,        'LEVEL', after.level,56],
-      [180,'VERTICAL', 'BEFORE',before.high,56],
-      [334,'VERTICAL', 'AFTER', after.high, 56],
-      [498,'DIAGONAL', 'BEFORE',before.run, 61],
-      [652,'DIAGONAL', 'AFTER', after.run,  61],
-      [816,'AIRBORNE', 'AFTER', after.air,  91],
-    ]){
-      const image=new Image();image.src=source[hero];await image.decode();
-      label(pose,x,y+16,ink);
-      label(state,x+148,y+16,state==='AFTER'?'#ffbb57':'#bed0df',15,'right');
-      p.drawImage(image,x,y+24);
-      p.drawImage(image,cx-18,hero===1?36:22,37,32,x,y+156,148,128);
+  label('GAME  1x     DETAIL  4x',640,32,'#b3c9dc',15,'right');
+  p.fillStyle='#344657';p.fillRect(16,47,624,1);
+  for(const [hero,y,tag,ink] of [[0,56,'ID-01','#75dafa'],[1,380,'BLACK LOTUS','#ff8b99']]){
+    for(const [x,pose,name,cx] of [[16,'VERTICAL UP','high',56],[340,'DIAGONAL UP','run',61]]){
+      label(tag,x,y+16,ink,18);
+      label(pose,x+300,y+16,'#fff6df',18,'right');
+      // Use the same head window on both versions, including the collar.
+      for(const [l,source,state,color] of [
+        [x,before,'2.6.2   BEFORE','#bed0df'],
+        [x+152,after,'2.6.3   CURRENT','#ffbb57'],
+      ]){
+        const image=new Image();image.src=source[name][hero];await image.decode();
+        label(state,l,y+38,color);
+        p.drawImage(image,l,y+46);
+        p.drawImage(image,cx-18,hero===1?36:22,37,32,l,y+178,148,128);
+      }
     }
   }
   return c.toDataURL().split(',')[1];
@@ -108,7 +106,7 @@ async function board(before,after) {
 
 const path='js/engine/gaze.js';
 const before=sheet && await play({
-  [path]:execFileSync('git',['show','d384abe:'+path]).toString('base64')
+  [path]:execFileSync('git',['show','394819f:'+path]).toString('base64')
 });
 const after=await play(null,before?.stills);
 console.log('Co-op vertical and diagonal aim, run, jump, fall, deck and drop passed');
@@ -123,6 +121,6 @@ if(sheet) {
       assert(after.stills[name][i]!==before.stills[name][i],'Missing '+tag+' change in '+name);
     }
   }
-  console.log(after.rounds.length,'matching shots, poses and flashes. Both level and all downward crops match d384abe.');
-  writeFileSync('previews/upward-aim.png',Buffer.from(after.png,'base64'));
+  console.log(after.rounds.length,'matching shots, poses and flashes. Both level and all downward crops match 394819f.');
+  writeFileSync('previews/upward-aim-263.png',Buffer.from(after.png,'base64'));
 }

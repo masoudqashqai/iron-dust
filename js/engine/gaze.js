@@ -1,96 +1,80 @@
-// Pixel masters in right-facing body coordinates. The facing transform is
-// local to the head, so the two distinct arm and chest layers stay intact.
-// A dot preserves the original pixel. A dash cuts back the old outline.
-// The exposed cheek, socket and rim lights use the level firing palette.
+// Small touches in the original facing's body cel. Keep the hair, crest,
+// ear, neck and outline animated by the game. A dot leaves the cel alone
+// and a dash clears one pixel. Only the local drawing changes facing.
 const metal = {
   0:'000000',1:'0c0e2e',2:'181c43',3:'222750',4:'36448b',5:'4050af',
   6:'5664b8',7:'5b70d1',8:'8b81b2',9:'a7a6c8',
   A:'261c22',B:'353e7a',C:'0c1c68',D:'133ab2',E:'2846b3',F:'242e62',
   H:'c7a3a3',L:'d9cacf',M:'747cca',P:'797294',W:'faf4fb',
-  t:'614f53',n:'4a476f',u:'77667c',v:'9d91ac',s:'422729',
-  r:'9c0101',R:'f3261e',a:'6b392e',b:'c57c3f',c:'d0975b',
-  y:'fef8bf',o:'ebad54',
+  t:'614f53',n:'4a476f',u:'77667c',v:'9d91ac',
+  r:'9c0101',R:'f3261e',a:'6b392e',b:'c57c3f',y:'fef8bf',o:'ebad54',
 };
 const face = {
-  0:'000000',1:'19000d',2:'210018',3:'410423',4:'6c0a2d',5:'91233a',
-  6:'a22a3e',7:'ca4a45',8:'e06851',9:'ed9a93',
-  a:'732937',b:'ba6868',c:'9a4a55',d:'f7af94',e:'ffd8bf',f:'fef6c8',
-  h:'330213',j:'5b0528',k:'761a33',m:'ca2d34',n:'541a2d',
-  t:'4f2335',s:'201517',r:'a4081f',g:'8e8f88',p:'d27f80',q:'564346',
+  0:'000000',1:'19000d',7:'ca4a45',8:'e06851',9:'ed9a93',
+  c:'9a4a55',d:'f7af94',e:'ffd8bf',f:'fef6c8',h:'330213',
+  t:'4f2335',s:'201517',r:'a4081f',q:'564346',
 };
 
-// The firing cel keeps the animated crest tips, rear fins and the collar.
-// Both views pivot at the side bearing. The steeper one shows more of
-// the underside of the jaw and the blue linkage just above the collar.
+// Keep the horizontal helmet's side bearing and three-pixel amber core.
+// Raise the lens two rows overhead, one on the diagonal. Only overhead
+// needs a change to the bottom edge of the jaw.
 const mechHigh = [
-  '.......rArArR0-----',
-  '.....rA00v9WP0-----',
-  '...rA00MLH57EC0----',
-  '..r0M8Lv3B0C0yo0---',
-  '.sME5354F10yyo50---',
-  '.tC1354B0RyoaM50---',
-  '.3tvnC1n6au3M750---',
-  'As00A0104Bt3C750---',
-  'A1aRbWt0DBu51850---',
-  '0AR1rcP0DntFCv50---',
-  '.0b2bb1Ft6P1C750---',
-  '.0Aba20A3430u30----',
-  '..0000A0100000-----',
-  '......0sB6Pt0------',
-  '......0uAnB4A0-----',
-  '.......00As230-----',
-  '.........00000-----',
+  '..0000....',
+  'v9LH9P4A..',
+  'E3F7WE7uuA',
+  'nB3010CCE5',
+  '6u0RyyyroA',
+  '48uaabooo-',
+  '..E1unB5n-',
+  '...5BM5n1.',
+  '...C875t0.',
+  '...C85F2-.',
+  '...Cv553..',
+  '...0n553..',
+  '....0000..',
+  '......--..',
 ];
 const mechDiagonal = [
-  '...........ArAr0---',
-  '.........000vP4A0--',
-  '..1M8MLv9LHW97u0---',
-  '..tE335nB4D7WE7uA--',
-  '.stC1354DF10ryyo0--',
-  'A23tvnCFntRyyobB0--',
-  'A1aRbWt0106uab7650-',
-  '0AR1rcP0468uBC8750-',
-  '.0b2bb10EnutC875t0-',
-  '.0Aba20Ft3D5185F0--',
-  '..0000AEnu4nCv540--',
-  '......0Ft610u560---',
-  '......0000A00000---',
-  '.......00A4130-----',
-  '.........0000------',
+  'HvC0....',
+  'nDWE7uuA',
+  '.101C.E5',
+  '.RyyyrbA',
+  'uaabooo-',
+  '.C1nB51.',
 ];
 
-// The roots and curls belong to the moving body. Redraw only the part,
-// temple, eye, lit cheek, chin and short shadow down to the neckline.
+// Reuse the original two dark eye pixels one row higher. Keep the
+// outer cheek, hairline and collar from the current animation frame.
 const lotusHigh = [
-  '..3j533-----',
-  '.c93jk9h3---',
-  '.p51001n13--',
-  'm20tdcs026j-',
-  'h07def810b--',
-  'h08cq08d043-',
-  'h08dedd904--',
-  '958ddd8a04--',
-  'g8d998r015--',
-  '0mdd8edsh5--',
-  '068ab810m---',
-  '.ba82034----',
-  '..ab013-----',
+  '.tdcs',
+  '0dfed',
+  '7ccdd',
+  'dq08s',
+  'edd8.',
+  '9ddd1',
+  'd9880',
+  'de8r0',
+  'h8dq.',
+  'h00..',
 ];
 const lotusDiagonal = [
-  '............',
-  '....jk9h----',
-  '...951jn13--',
-  '..dp000026j-',
-  '.j50tdcs01b-',
-  '7m20dfed0063',
-  'kh07cq08s14-',
-  'h08deddd04--',
-  '958edddc03--',
-  'g8d9dd9815--',
-  '0mdd98r01m--',
-  '68ab8ds0h4--',
-  '..at82013---',
+  'dfed',
+  'ccdd',
+  'q08s',
+  'dd8s',
+  'dddc',
+  '98c0',
+  'e8r0',
+  '8dq0',
+  'h0..',
 ];
+
+// In the air the helmet is already pitched and the collar sits higher.
+// Use only the lens area for ID and tuck BL's chin into the existing shadow.
+const mechAirHigh = mechHigh.slice(2,8).map(row=>row.slice(2,9));
+const mechAirDiagonal = mechDiagonal.map(row=>row.slice(0,7));
+const lotusAirHigh = [...lotusHigh.slice(0,-2),'.ch0.','..0..'];
+const lotusAirDiagonal = [...lotusDiagonal.slice(0,-2),'dh0.','.0..'];
 
 const steel = {
   0:'090610',1:'17121d',2:'302237',3:'544052',4:'8b6a65',5:'c7a3a3',
@@ -142,44 +126,32 @@ function paint(p,inks,x,y,rows) {
   });
 }
 
-// Offsets from the level idle head. Jump and fall have their own painted
-// foreshortening. Everywhere else the grip follows the head through recoil.
+// Airborne grips move separately from the face. The visor sits one row
+// higher at the apex. All offsets are relative to the idle drawing.
 const airOffsets = {
   'black-lotus':{jump:[[7,0],[4,0]],fall:[[4,1],[4,0]]},
-  'id-01':{jump:[[1,1],[-3,0]],fall:[[-3,1],[1,1]]},
+  'id-01':{jump:[[1,1],[-3,-1]],fall:[[-3,0],[1,1]]},
 };
-
-// Move each cel's own crest tips, including the movement in jump and
-// recoil. Copy the transparent gaps too, leaving the rear roots fixed.
-function sweepCrest(p,dx,dy,left,high) {
-  const x=left?p.canvas.width-72-dx:34+dx;
-  const amount=(left?1:-1)*(high?2:1);
-  p.save();
-  p.beginPath();
-  p.rect(x,dy+7,38,12);
-  p.clip();
-  p.globalCompositeOperation='copy';
-  p.drawImage(p.canvas,amount,0);
-  p.restore();
-}
 
 export function lookUp(p,id,dir,action,frame,left,aim) {
   const [x,y]=dir.animations[action].grips[frame];
   const [u,v]=dir.animations.idle.grips[0];
   const mech=id==='id-01', high=aim===-2;
-  const lean=mech && action==='run' ? 3 : 0;
-  const [dx,dy]=airOffsets[id][action]?.[frame] || [(left?u-x:x-u)+lean,y-v];
-  if(mech)sweepCrest(p,dx,dy,left,high);
+  const air=airOffsets[id][action];
+  // Register the run to the visor. The crest leans one pixel farther.
+  const lean=mech && action==='run' ? 2 : 0;
+  const [dx,dy]=air?.[frame] || [(left?u-x:x-u)+lean,y-v];
   p.save();
   if(left){p.translate(p.canvas.width,0);p.scale(-1,1)}
   p.translate(dx,dy);
   if(mech) {
-    // At the apex the raised collar occupies the last row of the jaw.
-    const tucked=(action==='jump' && frame===1) || (action==='fall' && frame===0);
-    const plate=high?mechHigh:mechDiagonal;
-    paint(p,metal,51,high?16:18,tucked?plate.slice(0,-1):plate);
+    if(air)paint(p,metal,61,21,high?mechAirHigh:mechAirDiagonal);
+    else if(high)paint(p,metal,59,19,mechHigh);
+    else paint(p,metal,61,21,mechDiagonal);
+  } else if(high) {
+    paint(p,face,55,31,air?lotusAirHigh:lotusHigh);
   } else {
-    paint(p,face,52,28,high?lotusHigh:lotusDiagonal);
+    paint(p,face,56,32,air?lotusAirDiagonal:lotusDiagonal);
   }
   p.restore();
 }
