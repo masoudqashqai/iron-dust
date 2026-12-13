@@ -9,8 +9,28 @@
   <link rel="icon" href="data:,">
   <link rel="preload" href="./assets/ui/menu-keyart.png" as="image">
   <link rel="preload" href="./assets/ui/type/BarlowCondensed-ExtraBoldItalic.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="./css/game.css">
+  <link rel="stylesheet" href="./css/game.css?v=2.7.1">
   <link rel="stylesheet" href="./css/survival.css">
+  <!-- Version the modules changed by combat audio together. A query on
+       main.js alone does not propagate to its relative imports. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "./js/data/sounds.js": "./js/data/sounds.js?v=2.7.1",
+      "./js/engine/audio.js": "./js/engine/audio.js?v=2.7.1",
+      "./js/engine/combat-audio.js": "./js/engine/combat-audio.js?v=2.7.1",
+      "./js/engine/projectiles.js": "./js/engine/projectiles.js?v=2.7.1",
+      "./js/engine/ui.js": "./js/engine/ui.js?v=2.7.1",
+      "./js/entities/fighter.js": "./js/entities/fighter.js?v=2.7.1",
+      "./js/entities/sandbox.js": "./js/entities/sandbox.js?v=2.7.1",
+      "./js/scenes/armory.js": "./js/scenes/armory.js?v=2.7.1",
+      "./js/scenes/menu.js": "./js/scenes/menu.js?v=2.7.1",
+      "./js/scenes/room.js": "./js/scenes/room.js?v=2.7.1",
+      "./js/scenes/select.js": "./js/scenes/select.js?v=2.7.1",
+      "./js/scenes/survival-controls.js": "./js/scenes/survival-controls.js?v=2.7.1"
+    }
+  }
+  </script>
 </head>
 <body>
   <main id="cabinet" aria-label="Iron Dust arcade">
@@ -24,6 +44,6 @@
       </footer>
     </div>
   </main>
-  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/main.js?v=2.7.1"></script>
 </body>
 </html>

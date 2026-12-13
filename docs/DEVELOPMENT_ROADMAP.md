@@ -35,7 +35,7 @@ The [expanded range](GAME_DESIGN.md#directional-camera) is 2304 × 648 with a 11
 
 ## Phase 2.7 · Combat sound effects
 
-The local checkpoint is `checkpoint/phase-2.7-complete`. Use [Options](../README.md#sound-effects) to adjust the mix. Publication and music production remain separate.
+The original audio checkpoint is `checkpoint/phase-2.7-complete`. Use the [corrected local build](http://127.0.0.1:8073/?v=2.7.1) and [Options](../README.md#sound-effects) to adjust the mix. Publication and music production remain separate.
 
 - All eight weapons play from actual launches. Each shotgun volley has one report and one grouped impact if pellets connect. Automatic fire follows the existing firing cadence. The Gatling adds a continuous motor. Level 2 adds an accent. Contacts distinguish metal, armor, rail penetration, explosions and target destruction.
 - Both fighters have distinct footsteps, jumps, landings, slides, deck drops, damage, death and respawn sounds. Steps follow the same half-stride boundaries as the planted animation frames. Pickups, upgrades, healing, extra lives, all three crowns, menu navigation, selection, pause, resume and Game Over also have cues.
@@ -49,6 +49,14 @@ The [offline synthesizer](../audio-source/synth.mjs) and [bank builder](../audio
 - `node --test tests/audio.mjs` passed all five tests for bank coverage, all eight firing reports, contacts, movement, pickups and survival events.
 - `node tests/browser/audio.mjs` passed in local Chrome with the [server](../README.md#launch) running. All 53 cues loaded. The check measured a co-op signal, stayed within the voice cap and verified both shotguns, release, pause, simulated window blur, resume, crown, damage, death with fire held, respawn and Game Over. Both volume settings and mute survived a page reload. Chrome reported no JavaScript or network errors.
 - Manual review covers sound quality, co-op balance and responsiveness during normal play.
+
+### Phase 2.7.1 · Sandbox startup fix
+
+Firefox reused the Phase 2.6 entry and selection scripts with the Phase 2.7 room. The old entry supplied no audio manager. During room setup, `CombatAudio.silence()` called `stopAll()` on that missing manager before the HUD and first frame could appear. The fresh browser profile used for the initial audio check missed this combination.
+
+The [entry page](../index.html) versions the changed modules together. Keep the import map and entry script in sync when changing their shared interfaces. Scenes can run without a mixer, and playback failures no longer interrupt selection.
+
+At `checkpoint/phase-2.7.1-sandbox-start`, Firefox rendered the environment, fighter and HUD for both solo launches. Each fighter moved and fired once. ID-01 loaded all 53 cues and Black Lotus ran with audio context creation blocked. Chrome also passed a replay of the mixed scripts without a mixer. Neither browser reported JavaScript or network errors after the fix.
 
 ## Phase 7 · Future access and Global Scoreboard
 

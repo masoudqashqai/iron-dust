@@ -2,7 +2,7 @@ import {sounds,voiceLimit} from '../data/sounds.js';
 
 async function loadBank() {
   const url=new URL('../../assets/audio/effects.json',import.meta.url);
-  const response=await fetch(url);
+  const response=await fetch(url,{cache:'no-cache'});
   if (!response.ok) throw new Error('Missing audio bank '+url);
   const {rate,index}=await response.json();
   // Signed 16-bit little-endian PCM. Prepare each take once, before the
@@ -105,7 +105,17 @@ export class AudioManager {
     this.pending=null;
     if (pending && performance.now()-pending.time<250) this.ui(pending.name);
   }
-  play(name,{player=null,pan=0,ui=false,scale=1,rate=1}={}) {
+  play(name,options) {
+    try {
+      return this.startVoice(name,options);
+    } catch (error) {
+      // A device can fail after unlock, including on the selection click.
+      this.disabled=true;
+      this.sleep();
+      console.warn('Sound playback unavailable',error);
+    }
+  }
+  startVoice(name,{player=null,pan=0,ui=false,scale=1,rate=1}={}) {
     const ctx=this.context, takes=this.bank?.get(name);
     if (this.silent || ctx?.state!=='running' || !takes) return;
     const {gain,priority,limit}=sounds[name];
@@ -142,8 +152,8 @@ export class AudioManager {
     } else level.connect(this.effects);
     const voice={name,player,priority,source,level,panner,ui};
     source.onended=()=>this.release(voice);
-    this.voices.add(voice);
     source.start();
+    this.voices.add(voice);
     return voice;
   }
   release(voice) {
