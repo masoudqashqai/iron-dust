@@ -23,11 +23,13 @@ The gameplay body and hand atlases have matching 148 × 112 cells. Read rows fro
 
 ID-01’s upper body settles into his hips on contact. Black Lotus has a faster heel recovery and trailing hair. Each run combines four drawn running poses with two adjusted contact frames. Jump and fall share the tucked airborne pose across their transition.
 
-## Phase 2.6.1 · Directional aim
+## Phase 2.6.2 · Upward aim
 
-The [comparison sheet](../previews/directional-aim.png) uses actual co-op gameplay at native size, with a 4× detail below each pose. Read the upper rows from the horizontal reference through overhead fire, a diagonal run and a left-facing jump. The last row shows BL's approved deck turn, ID's two deck angles and a drop.
+Read the [gameplay comparison](../previews/upward-aim.png) from the horizontal firing reference through overhead fire, a diagonal run and a left-facing jump. Each native pose has a 4× detail. Use the Gatling and Magnum to judge the four master poses before adapting the art to other holds.
 
-The [directional pixel drawings](../js/engine/gaze.js) use the approved horizontal firing faces as their reference. BL has two 15 × 15 patches. Keep the dark lid short, the cheek lit and the neck connected to the collar as the chin rises. Leave the trailing hair to the original movement cel. ID's overhead and diagonal helmets pivot at the side bearing with a swept red comb. Two smaller patches pitch his visor and chin down within the existing deck and airborne helmets.
+The [directional pixel drawings](../js/engine/gaze.js) use the horizontal firing palette. BL's two 12 × 13 patches lift the eye line by two pixels overhead and one on the diagonal. The forehead and chin follow the eye while the shadow under the jaw meets the collar. Keep the crown and trailing curls from the moving cel.
+
+ID's two helmet views keep the round side bearing in place. The overhead drawing exposes the linkage under the jaw. The diagonal drawing retains more of the front plate. Sweep the original animated crest tips back by two pixels overhead and one on the diagonal. Preserve [ID's approved 2.6.1 downward artwork](../previews/directional-aim.png) and BL's approved 2.5.5 downward turn and recoil.
 
 Place the drawings on the cached body before the moving arms, receiver, hands and damage reaction are drawn. A dot leaves the underlying pixel intact and a dash clears the old contour. The head follows the firing grip displacement, with separate offsets for run lean and airborne poses. Reflect only the patch into each facing's existing artwork. The [aim renderer](../js/engine/aim.js) and [two-handed BL renderer](../js/engine/lotus.js) share the same drawings across weapons and levels. BL's downward poses bypass the gaze drawings.
 

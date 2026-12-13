@@ -4,7 +4,7 @@
 2. **Phase 2.4.1 · Approved locally.** Grounded aim and platform combat were accepted at `389f03f`.
 3. **Phases 2.5 through 2.5.5 · Approved locally.** The full arsenal and BL refinements were manually approved at `49ffbaf`.
 4. **Phase 2.6 · Implemented locally.** Player survival, recovery, rewards and the HUD await manual approval.
-5. **Phase 2.6.1 · Implemented locally.** Directional head artwork awaits manual approval alongside Phase 2.6.
+5. **Phases 2.6.1 and 2.6.2 · Local review.** ID's downward aim is approved. The revised upward poses await manual review.
 6. **Stage production · Planned.** Develop Dust Outpost first, once the movement, combat and level design decisions below are settled. Follow it with Iron Convoy and Black Furnace, reviewing each stage and its boss together.
 
 ## Phase 2.4 · Platform mechanics verified
@@ -33,11 +33,11 @@ The [arsenal viewer](http://127.0.0.1:8073/previews/arsenal.html) and [verificat
 - The [local game](http://127.0.0.1:8073/) includes test lanes, a shock pad and Survival controls. Review the [clips](http://127.0.0.1:8073/previews/survival.html) and [verification notes](SURVIVAL_REVIEW.md) before approving the character art and gameplay.
 - The public preview remains at Phase 2.3. Publication, actual enemy encounters, stage checkpoints, campaign transitions, final audio and stage production remain future work. Revisit streak pacing when encounters have real enemy counts.
 
-## Phase 2.6.1 · Implementation complete, pending manual approval
+## Phases 2.6.1 and 2.6.2 · Directional artwork
 
-- BL raises her chin and eyes for overhead fire and looks slightly higher for diagonal fire. ID tilts his helmet and visor upward and lowers his gaze for deck and airborne fire.
-- The [directional artwork](ART_DIRECTION.md#phase-261--directional-aim) shares head poses across both levels of the arsenal and both facings. BL's downward animations and ID's close hold are preserved.
-- Compare the [native gameplay and head details](../previews/directional-aim.png) and play the [local build](http://127.0.0.1:8073/). Await developer approval of both phases before continuing. Publication, Phase 2.7, sound, dialogue and stage development remain on hold.
+- **2.6.1** established the [approved downward visor and stance](../previews/directional-aim.png) for ID at `d384abe`. Preserve these and BL's 2.5.5 downward animations. The upward poses required revision.
+- **2.6.2** replaces the four upward views with [new pixel drawings](ART_DIRECTION.md#phase-262--upward-aim) based on horizontal fire. The two head angles per hero are shared across weapons, levels and facings.
+- Compare the [native gameplay and head details](../previews/upward-aim.png) and play the [local build](http://127.0.0.1:8073/). Await manual artistic and gameplay approval. Publication and Phase 2.7 remain on hold.
 
 ## Development policy for future sessions
 

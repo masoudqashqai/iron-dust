@@ -1,10 +1,10 @@
 # IRON DUST
 
-**Phases 2.6 and 2.6.1 · Survival and directional aiming ready for manual review**
+**Phase 2.6.2 · Upward aiming ready for manual review**
 
 The approved local baseline is Phase 2.5.5 at `49ffbaf`, including Black Lotus’s vertical recoil and the complete arsenal. The public development preview remains on Phase 2.3.
 
-[Play locally](http://127.0.0.1:8073/) · [Compare aiming poses](http://127.0.0.1:8073/previews/directional-aim.png) · [Watch the survival comparisons](http://127.0.0.1:8073/previews/survival.html) · [Verification and rollback](docs/SURVIVAL_REVIEW.md)
+[Play locally](http://127.0.0.1:8073/) · [Compare upward poses](http://127.0.0.1:8073/previews/upward-aim.png) · [Watch the survival comparisons](http://127.0.0.1:8073/previews/survival.html) · [Verification and rollback](docs/SURVIVAL_REVIEW.md)
 
 Pick ID-01 or Black Lotus and try the 1152 × 648 Combat Sandbox solo or with a second player.
 
@@ -119,7 +119,7 @@ Tune the starting weapons in [assets.json](js/data/assets.json) and the other we
 
 ## Review files
 
-The [Phase 2.6.1 comparison](previews/directional-aim.png) pairs native gameplay crops with 4× details. Compare the level reference with upward fire, then check ID on the deck. The [art notes](docs/ART_DIRECTION.md#phase-261--directional-aim) describe how the head poses follow recoil.
+The [Phase 2.6.2 comparison](previews/upward-aim.png) pairs native gameplay crops with 4× details. Compare the horizontal reference with each upward pose. The [art notes](docs/ART_DIRECTION.md#phase-262--upward-aim) explain how the heads follow recoil. The [2.6.1 sheet](previews/directional-aim.png) preserves ID's approved downward poses and the earlier upward versions.
 
 The [Phase 2.6 viewer](http://127.0.0.1:8073/previews/survival.html) includes game-speed clips, [hurt poses](previews/survival-hurt-D-1x.png), [collapse timing](previews/survival-death-D-1x.png), [HUD states](previews/survival-hud.png) and [Game Over](previews/survival-end.png). Use 1× for native pixels or zoom for the enlarged views.
 
