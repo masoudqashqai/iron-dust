@@ -1,4 +1,4 @@
-import {armAtlas,armCell,holds,centered} from '../data/lotus-poses.js';
+import {armAtlas,armCell,holds,centered,overhead,overheadGrip} from '../data/lotus-poses.js';
 import {hurtBody} from './hurt.js';
 import {lookUp} from './gaze.js';
 
@@ -81,18 +81,25 @@ export function twoHanded(art,dir,action,frame,facing,aim,weapon,kick) {
   return {body,grip,drawArms};
 }
 
-// Each turn has its own body and hand layers. Use one world-space foot
-// anchor and the same vertical weapon atlas and recoil for both directions.
-export function drawFrontDeck(ctx,art,x,y,frame,weapon,facing,reaction) {
+// The back and deck turns share one foot anchor and the vertical weapon
+// views. Flip only the weapon in Y. Neither turn reflects the complete body.
+export function drawVertical(ctx,art,x,y,frame,weapon,facing,reaction,up) {
   const {images,manifest:{frameSize:[w,h],footAnchor:[ax,ay]}}=art;
-  const {path,weapons,cell:[cw,ch],pivot:[px,py],grips}=centered;
-  const {index,y:hand,lift}=grips[weapon.category];
-  const body=images.get(path),top=y-ay,dy=reaction?.dy||0,gripY=top+hand+lift[frame]+dy;
-  const row=(2*index+(facing==='left'?8:0))*h;
-  if(reaction) hurtBody(ctx,body,frame*w,row,x-ax,top,'black-lotus','aimDown',null,1,
-    {...reaction,dx:0},0,0);
+  const {weapons,cell:[cw,ch],pivot:[px,py],grips}=centered;
+  const {index,y:hand,lift}=grips[weapon.category],left=facing==='left';
+  const [gx,gy]=up?overheadGrip(weapon.category,left,frame):[0,hand+lift[frame]];
+  const body=images.get(up?overhead.path:centered.path),top=y-ay;
+  const dx=up && reaction?reaction.dx:0,dy=reaction?.dy||0;
+  const row=(2*index+(left?8:0))*h;
+  if(reaction) hurtBody(ctx,body,frame*w,row,x-ax,top,'black-lotus',up?'aimUp':'aimDown',null,1,
+    {...reaction,dx},0,0);
   else ctx.drawImage(body,frame*w,row,w,h,x-ax,top,w,h);
-  ctx.drawImage(images.get(weapons),(weapon.level-1)*cw,index*ch,cw,ch,x-px,gripY-py,cw,ch);
-  ctx.drawImage(body,frame*w,row+h,w,h,x-ax,top+dy,w,h);
-  return {x,y:gripY+weapon.muzzle[0]-weapon.grip[0],dx:0,dy:1};
+  const gripX=x+gx+dx,gripY=top+gy+dy,sign=up?-1:1;
+  ctx.save();
+  ctx.translate(gripX,gripY);
+  ctx.scale(1,sign);
+  ctx.drawImage(images.get(weapons),(weapon.level-1)*cw,index*ch,cw,ch,-px,-py,cw,ch);
+  ctx.restore();
+  ctx.drawImage(body,frame*w,row+h,w,h,x-ax+dx,top+dy,w,h);
+  return {x:gripX,y:gripY+sign*(weapon.muzzle[0]-weapon.grip[0]),dx:0,dy:sign};
 }

@@ -33,11 +33,12 @@ export async function instrument25(){
     check(!this.imageSmoothingEnabled,'weapon smoothing');
     if(src.endsWith('/lotus-down.png')){
       const index='DMSE'.indexOf(w.category);
-      check(actor.id==='black-lotus' && actor.state==='aimDown','front sprite scope');
+      const up=actor.aim===-2;
+      check(actor.id==='black-lotus' && (up?actor.grounded && ['idle','fire'].includes(actor.state):actor.state==='aimDown'),'vertical sprite scope');
       check(actor.hitbox(manifest.heroes[actor.id]).height===71,'standing collision');
       check(a[0]===(w.level-1)*16 && a[1]===index*48,'front weapon and level',a);
       const p=c.transformPoint({x:a[4]+8,y:a[5]+12+w.muzzle[0]-w.grip[0]});
-      gun={x:p.x,y:p.y,dx:0,dy:1,src};
+      gun={x:p.x,y:p.y,dx:0,dy:c.d,src};
       result.weaponDraws++;
     }else if(src.endsWith('-trim.png')){
       check(src.endsWith(w.trim),'upgrade trim',[src,w.id,w.trim]); trim=c;

@@ -1,5 +1,5 @@
-import {twoHanded,drawFrontDeck} from './lotus.js';
-import {armAtlas,holds,centered} from '../data/lotus-poses.js';
+import {twoHanded,drawVertical} from './lotus.js';
+import {armAtlas,holds,centered,overhead} from '../data/lotus-poses.js';
 import { aimLayers, weaponPose } from './aim.js';
 import { categories, weaponFor } from '../data/weapons.js';
 import { hurtBody } from './hurt.js';
@@ -17,8 +17,10 @@ export async function loadArt() {
     ['assets/effects/blasts.png',[112*15,112]],['assets/pickups/recovery.png',[72,252]]]);
   paths.add('assets/effects/crowns.png');
   sheets.set('assets/effects/crowns.png',[96*12,40*3]);
-  paths.add(centered.path);
-  sheets.set(centered.path,[manifest.frameSize[0]*centered.columns,manifest.frameSize[1]*16]);
+  for(const turn of [centered,overhead]){
+    paths.add(turn.path);
+    sheets.set(turn.path,[manifest.frameSize[0]*turn.columns,manifest.frameSize[1]*16]);
+  }
   paths.add(centered.weapons);
   sheets.set(centered.weapons,[centered.cell[0]*2,centered.cell[1]*4]);
   paths.add(armAtlas.path);
@@ -104,9 +106,11 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   const clip = id==='id-01' && weapon.category!=='D' && (action==='aimDown' || action==='aimRise') ? action+'Wide' : action;
   const anim = dir.animations[clip];
   ctx.imageSmoothingEnabled = false;
-  if (anim.front) {
-    const muzzle=drawFrontDeck(ctx,art,Math.round(x),Math.round(y),action==='aimRise'?centered.rise:frame,weapon,facing,reaction);
-    if (flash>=0) drawFlash(ctx,art,weapon,flash,muzzle,1,Math.PI/2);
+  const up=id==='black-lotus' && aim===-2 && (action==='idle'||action==='fire');
+  if (anim.front || up) {
+    const column=up?0:action==='aimRise'?centered.rise:frame;
+    const muzzle=drawVertical(ctx,art,Math.round(x),Math.round(y),column,weapon,facing,reaction,up);
+    if (flash>=0) drawFlash(ctx,art,weapon,flash,muzzle,1,muzzle.dy*Math.PI/2);
     return muzzle;
   }
   const [fw, fh] = manifest.frameSize;

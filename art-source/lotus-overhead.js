@@ -1,3 +1,5 @@
+import {overheadGrip} from '../js/data/lotus-poses.js';
+
 // Native overhead master. X is relative to the foot anchor, Y is the row
 // in the 112 px cel. Only the head and the planted base follow the turn.
 const inks = {
@@ -182,24 +184,52 @@ function alloy(p,hand,elbow,shoulder) {
     '06wsrrww0','03yw1w640','.046x640.','..01110..');
 }
 
-function magnum(f,x,y) {
-  stamp(f,x-6,y-3,
-    '...010..','..06540.','.0731610','01623140','02454210','0111310.','.015410.','..0110..');
-  stamp(f,x,y-3,
-    '...00..','..0650.','.048660','0863410','0465310','0122210','.015630','..0110.');
+// Wrist positions are relative to the weapon pivot. Elbows are drawn
+// separately for each direction, leaving sky around the lifted chin.
+const reach={
+  D:{glove:[-3,3], metal:[4,3], far:[-12,-14,29], near:[14,11,28]},
+  M:{glove:[-4,-1],metal:[3,3], far:[-11,-13,28], near:[14,13,31]},
+  S:{glove:[-4,-4],metal:[4,2], far:[-10,-13,26], near:[15,13,30]},
+  E:{glove:[-3,-5],metal:[4,3], far:[-9,-12,25],  near:[15,12,29]},
+};
+
+function fingers(f,key,x,y) {
+  if(key==='D'){
+    stamp(f,x-6,y-3,
+      '...010..','..06540.','.0731610','01623140','02454210','0111310.','.015410.','..0110..');
+    stamp(f,x,y-3,
+      '...00..','..0650.','.048660','0863410','0465310','0122210','.015630','..0110.');
+  }else if(key==='M'){
+    stamp(f,x-7,y-7,
+      '..01540','.047873','0153310','0136530','0214310','.012560','.00110.');
+    stamp(f,x,y-2,
+      '...010.','..05640','058yx20','0146430','0465210','..01350','...010.');
+  }else if(key==='S'){
+    stamp(f,x-7,y-10,
+      '...0110','..058741','.043563','0156410','0122310','.014560','..0110.');
+    stamp(f,x,y-3,
+      '...010..','..05460.','018x4630','0245210.','0145310.','.0136410','...0010.');
+  }else{
+    stamp(f,x-6,y-11,
+      '..0110.','.047530','0156720','0314510','0145210','0123210','.02540.','..010..');
+    stamp(f,x+1,y-3,
+      '...010.','..05610','.087650','0464310','0125410','0133210','.014570','..0010.');
+  }
 }
 
-export function overheadPose(p,f,idle,left) {
+export function overheadPose(p,f,idle,left,key) {
   legs(p,idle,left);
   back(p);
-  const x=left?-2:2,y=16;
-  sleeve(p,[x-3,y+3],[left?-14:-12,29],[-8,41]);
+  const [x,y]=overheadGrip(key,left);
+  const {glove,metal,far,near}=reach[key];
+  const wrist=([u,v])=>[x+u,y+v];
+  const side=Number(left);
+  sleeve(p,wrist(glove),[far[side],far[2]],[-8,41]);
   p.save();
   turn(p,left);
   crown(p);
   curls(p);
   p.restore();
-  alloy(p,[x+4,y+3],[left?11:14,28],[9,40]);
-  magnum(f,x,y);
-  return [x,y];
+  alloy(p,wrist(metal),[near[side],near[2]],[9,40]);
+  fingers(f,key,x,y);
 }

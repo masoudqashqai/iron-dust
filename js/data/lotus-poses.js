@@ -65,3 +65,21 @@ export function deckFrame(category,age){
   const index=centered.grips[category].ends.findIndex(end=>age*1000<end);
   return index<0?centered.rest:index;
 }
+
+// Overhead shares the approved vertical weapon views. Both the atlas
+// builder and the game register the hands to the same point in the cel.
+export const overhead = {
+  path:'assets/characters/black-lotus/overhead.png',
+  columns:1,
+  grips:{
+    D:{x:2,y:16},
+    M:{x:1,y:18},
+    S:{x:3,y:19},
+    E:{x:1,y:17},
+  },
+};
+
+export function overheadGrip(category,left) {
+  const {x,y}=overhead.grips[category];
+  return [left?-x:x,y];
+}
