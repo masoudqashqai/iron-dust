@@ -23,18 +23,17 @@ The gameplay body and hand atlases have matching 148 × 112 cells. Read rows fro
 
 ID-01’s upper body settles into his hips on contact. Black Lotus has a faster heel recovery and trailing hair. Each run combines four drawn running poses with two adjusted contact frames. Jump and fall share the tucked airborne pose across their transition.
 
-## Phase 2.6.4 · Grounded overhead aim
+## Phase 2.6.5 · Grounded overhead aim
 
-The [native gameplay comparison](../previews/upward-aim-264.png) shows the change from 2.6.3. ID keeps his square helmet, bearing, neck, crest, stance and handling. A one-pixel step in the outer brow, amber strip and chin points the face up. The [airborne lens](../js/engine/gaze.js) keeps the 2.6.3 pixels independently.
+ID uses the squared helmet from the [approved candidate](../previews/vertical-masters-265.png). The brow, visor and lower plate follow the bearing in the original idle and firing frames. The [drawing code](../js/engine/gaze.js) keeps the airborne and diagonal details separate.
 
-BL uses the slight rear three-quarter view from the [Magnum study](../art-source/lotus-overhead-study.png). At 80 px tall, the narrow edge of her upturned cheek and jaw reads more clearly than the direct rear view. Keep the high collar and covered back, swept burgundy locks, plum reflections, hip chain and boot buckles. The [pixel master](../art-source/lotus-overhead.js) draws the arms in screen space. Her mechanical right shoulder stays on the viewer's right for either approach. Only the head and planted base reverse with the turn.
+Black Lotus uses [rear A revision 03](../previews/lotus-rear-A-v3.png) for both movement directions. The player’s last facing controls the exit. Never flip this rear view. Her mechanical arm stays on the viewer’s right. D and S share the raised silhouette. M and E keep the elbows tucked and the glove pixels behind the prop. The round shoulder plate sits in front.
 
-- The [overhead atlas](../assets/characters/black-lotus/overhead.png) uses 148 × 112 cells with the (55, 106) foot anchor. Each direction has four body and foreground hand pairs in D, M, S, E order. The seven columns are impact, compression, recovery, follow-through, settled aim, entry and entry with a shot.
-- The [pose table](../js/data/lotus-poses.js) registers the two hand layers to the vertical views already used for deck aim. The [renderer](../js/engine/lotus.js) reverses the weapon vertically at its pivot. The art, flash and shot origin follow the same displacement at L1 and L2.
-- The Magnum snaps back between closely paired hands. The SMG leaves room for its magazine and pulses at the shoulders. The sawed-off has the deepest compression and the longest curl follow-through. Crimson Rail separates the palms farther and holds its recoil briefly. Keep the belt and boots fixed.
-- Only stationary grounded straight-up aim selects this turn. A shot during entry gets an immediate impact drawing. A shot from before the turn cannot start another impulse. A neutral release passes through the existing diagonal for 35 ms. Any new action takes priority.
+- The [overhead atlas](../assets/characters/black-lotus/overhead.png) has seven columns and eight rows of 148 × 112 cells. The foot anchor is (55, 106). Each category in D, M, S, E order has a body row and a foreground row. The columns show impact, compression, recovery, follow-through, settled aim, entry and entry with a shot.
+- The [key drawings](../art-source/phase-265/lineup.js) and [reaction poses](../art-source/lotus-overhead.js) articulate the chest, shoulders, elbows and head over fixed hips. The loose curls lift and settle after the roots. The Magnum snaps back, the SMG gives a short pulse, the sawed-off compresses deepest and the Rail holds briefly before easing out. See the [half-speed clip](../previews/upward-recoil-265.png).
+- The [pose table](../js/data/lotus-poses.js) drives the animation and [renderer](../js/engine/lotus.js) at both levels. The first shot can interrupt entry. An earlier shot on cooldown cannot replay its flash. Neutral release passes through the existing diagonal for 35 ms. Movement, jumping or another aim can interrupt the return.
 
-Run `node tests/browser/overhead-atlas.mjs` with the local server running to rebuild just this sheet. The approved standing cel supplies the boot and knee pixels. The study is a design reference and the game loads the finished atlas directly.
+Run `node tests/browser/overhead-atlas.mjs` with the local server running to rebuild this atlas. The builder checks settled frames against the approved layers and verifies that the hips and feet stay fixed. The game loads the finished atlas directly. The [2.6.4 comparison](../previews/upward-aim-264.png) is historical.
 
 ## Phase 2.6.3 · Upward aim
 

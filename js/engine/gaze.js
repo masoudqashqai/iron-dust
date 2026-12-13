@@ -15,24 +15,26 @@ const face = {
   t:'4f2335',s:'201517',r:'a4081f',q:'564346',
 };
 
-// Step the outer brow, lens and chin up together from the fixed bearing.
-// Keep the box profile, the crest above it and the pivot under the jaw.
+// The whole raised helmet follows the standing cel's bearing and crest.
 const mechHigh = [
-  '..000v9HA.',
-  'v9LH97WE50',
-  'E3F7501110',
-  'nB300oyyo0',
-  '6u0Ryyob1-',
-  '48uabnB5n-',
-  '..E1uM75n-',
-  '...5BM5t0.',
-  '...C8752-.',
-  '...C85F3-.',
-  '...Cv5530.',
-  '...0n550-.',
-  '....000-..',
-  '......--..',
+  '...0000000000000.',
+  '.18M9L9v9H9WL670.',
+  '.nB3545E3F6E5CB0.',
+  '.C1F6B5B20111110.',
+  '.......4u0Ryyyro.',
+  '.......58taaboo0.',
+  '.......FMF69M750.',
+  '.......4nF35E5B0.',
+  '......FnCt395F20.',
+  '......1nB2385C20.',
+  '.......2nB875550.',
+  '........1FB43320.',
+  '.........000000-.',
+  '............---..',
 ];
+export function helmet(p) {
+  paint(p,metal,52,19,mechHigh);
+}
 const mechDiagonal = [
   'HvC0....',
   'nDWE7uuA',
@@ -145,7 +147,7 @@ export function lookUp(p,id,dir,action,frame,left,aim) {
   p.translate(dx,dy);
   if(mech) {
     if(air)paint(p,metal,61,21,high?mechAirHigh:mechAirDiagonal);
-    else if(high)paint(p,metal,59,19,mechHigh);
+    else if(high)helmet(p);
     else paint(p,metal,61,21,mechDiagonal);
   } else if(high) {
     paint(p,face,55,31,air?lotusAirHigh:lotusHigh);

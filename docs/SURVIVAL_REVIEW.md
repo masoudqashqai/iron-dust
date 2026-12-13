@@ -1,6 +1,6 @@
 # IRON DUST · Survival review
 
-Phase 2.6 is implemented in the [local Combat Sandbox](http://127.0.0.1:8073/). Both downward stances and the Phase 2.6.3 upward diagonals are approved. Phase 2.6.4 revises stationary overhead aim for manual review. The public preview remains at Phase 2.3.
+Phase 2.6 is implemented in the [local Combat Sandbox](http://127.0.0.1:8073/). Both downward stances and the Phase 2.6.3 upward diagonals are approved. Phase 2.6.5 adds the approved overhead masters and live recoil. The public preview remains at Phase 2.3.
 
 ## Manual review
 
@@ -11,7 +11,7 @@ Use **Live** animation mode. The [Survival panel](../README.md#developer-control
 3. **Return to play.** Equip an L2 weapon and use **Death**. Check the collapse, safe landing and brief protection. The fighter returns with the same loadout and base HP. Press Fire again if you held it through the return.
 4. **Try co-op.** Give P2 a crown, then spend P1’s last life. P2 should keep moving and firing with their own health, lives and streak. Use **Game over**, wait for the final collapse and choose **Retry** to restart with the same heroes.
 
-See the [survival rules](GAME_DESIGN.md#player-survival) for timing, configuration and the intended carryover through future chapters and stages. For the current changes, see the [overhead review](#phase-264-review).
+See the [survival rules](GAME_DESIGN.md#player-survival) for timing, configuration and the intended carryover through future chapters and stages. For the current changes, see the [overhead review](#phase-265-review).
 
 ## Recovered materials and verification history
 
@@ -40,15 +40,24 @@ The [four upward poses](../previews/upward-aim-263.png) use the same gameplay fr
 
 ## Phase 2.6.4 review
 
-Start with the [compact comparison](../previews/upward-aim-264.png). In the [game](http://127.0.0.1:8073/), try BL from both directions with D, M, S and E at both levels. Hold Up before firing, then try pressing both together. Compare a single tap with held fire. Watch the chin, hair, hand spacing and planted feet. Release to standing or interrupt with movement, a jump or downward fire on a deck. Compare ID's vertical visor with his approved diagonal. Artistic and gameplay approval remains with the developer.
+The [2.6.4 comparison](../previews/upward-aim-264.png) records the superseded visor and rear three-quarter view. The developer rejected both in manual review.
 
 The arsenal, platform and overhead suites passed 34 focused tests. The short Chrome check loaded the new atlas and exercised the Magnum L1, SMG L2, sawed-off L1 and Crimson Rail L2. Each showed torso motion, steady boot pixels and a vertical launch aligned with the drawn muzzle and flash. A quick-release check covers the late flash that could reappear at waist height.
 
 The co-op replay against `1088554` preserved all 15 shot times and headings. BL's grounded overhead origin follows the new grip. Both fighters' sampled horizontal, upward running diagonal, airborne vertical, deck and drop crops matched the previous build. These checks cover representative samples under the [essential testing policy](DEVELOPMENT_ROADMAP.md#development-policy-for-future-sessions).
 
+## Phase 2.6.5 review
+
+The [sandbox comparison](../previews/upward-aim-265.png) shows the approved ID helmet and BL rear pose. The [motion clip](../previews/upward-recoil-265.png) uses the fighter clock and game renderer at 60 Hz with half-speed playback. In the [local game](http://127.0.0.1:8073/), hold Up after moving in either direction. Tap Fire, then hold it. BL keeps the same rear pose until she exits. Her hair follows the shoulder movement and the boots stay planted.
+
+The rebuild matched all four settled body and foreground layers to [revision 03](../previews/lotus-rear-A-v3.png). The motion capture checked that changing facing gives identical BL pixels during entry, rest, impact and compression. The arsenal, platform and overhead suites passed 34 tests. Chrome checked the four BL reactions across L1 and L2, including flash alignment, contact with the floor, release and jump.
+
+The co-op replay matched all 15 shot times and headings against `1279ec6`. The two heroes' sampled horizontal, running diagonal, airborne, deck and drop frames matched. BL's grounded overhead origin now follows the approved art. Publication remains separate.
+
 ```powershell
 node --test tests/arsenal.mjs tests/platforms.mjs tests/overhead.mjs
 node tests/browser/gaze.mjs --sheet
+node tests/browser/overhead-motion.mjs
 ```
 
 Omit `--sheet` for a short live check without replaying the baseline or writing the preview.
@@ -70,12 +79,14 @@ Omit `--sheet` for a short live check without replaying the baseline or writing 
 | `164e68a` | First animated turn, four recoil tracks and ID's visor |
 | `477692e` | Quick-release fix, focused tests and gameplay comparison |
 | `checkpoint/phase-2.6.4-review` | Local review build and approved future Mission Clear notes |
+| `a123779` | Approved rear A revision 03 and ID candidate, before integration. Also named `checkpoint/phase-2.6.5-before-live` |
+| `checkpoint/phase-2.6.5-complete` | Local build with the approved poses, recoil, motion clip and gameplay comparison |
 
-With a clean working tree, switch to the prior local checkpoint to play the pre-2.6.4 build. This leaves development history intact.
+With a clean working tree, switch to the prior local checkpoint to play the build from before integration. This leaves development history intact.
 
 ```powershell
 git status --short
-git switch --detach checkpoint/phase-2.6.4-before
+git switch --detach checkpoint/phase-2.6.5-before-live
 ```
 
 Reload the [local game](http://127.0.0.1:8073/) after switching. Return with `git switch experiment/phase-2.6-survival` and reload again. The development branch retains the later work.

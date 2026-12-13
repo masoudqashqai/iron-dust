@@ -1,12 +1,12 @@
-// Static rear A studies. D and S share the approved silhouette.
+// Rear A key drawings. With no displacement these render the approved sheet.
 // In the two compact studies both gloves belong to the far layer.
 // The near shoulder disk overlaps the lower edge of the prop.
 import {rearMaster,hands} from './masters.js';
 
 // Rear view shared by both travel directions. The part curves away from
 // the light. The locks open out only below the raised left shoulder.
-export function sweptHair(draw){
-  draw(-7,25,
+export function sweptHair(draw,{head=0,curl=0}={}){
+  draw(-7,25+head,
     '.....H0HH...',
     '...HMNdeTLH.',
     '..HNULKJMPNH',
@@ -19,9 +19,51 @@ export function sweptHair(draw){
     '.8HMJNTPLHH8',
     '.HKLNUPKJKMH',
     '.HMNMKHHJLNH');
-  draw(-20,37,
+  draw(-20,37+head,
     '............HKNMLKHLMPPKH',
-    '.........HHKMMLHHKNNLMLJH',
+    '.........HHKMMLHHKNNLMLJH');
+  // Only the free locks lag. Roots, temples and earrings follow the head.
+  if(curl<0){
+    draw(-21,39+head,
+      '.....H.HLNMMLKHJKMUTLJHKKH',
+      '....HLMPPNKHHHHLPUNKHJLMLH',
+      '....HKKLJHHJKKNPMLJHHKPNKH',
+      '...HH...HKMNNMLKJHKLNNMKJH',
+      '..HMPUTTTPLJHHKJHMLMLKJHH.',
+      '.HNPLLMMLKJHHJKLMPLJHHKLH.',
+      '.MKH.HHHHKLMPPTNLHJKMMLH..',
+      '.HH...HKNNPTMLKJHHKPNKH...',
+      '..H.HKMPMLKJHHJHKNMJLJH...',
+      '...HMPNKHHKLMNNMMLHJHKH...',
+      '...LMKH..HKMPNLJHHKKHHKH..',
+      '...HKH..HMMLJHHHKLMH..HH..',
+      '....HHH.HMKH...HKLH.......',
+      '.........KH.....HKJH......',
+      '..........HH.....HHH......');
+    return;
+  }
+  if(curl>0){
+    draw(-19,39+head,
+      '.......HLMLKHJKMUTLJHKKH',
+      '.....HHHMPKHHHLPUNKHJLMLH',
+      '....HLNMLJHJKNPMLJHHKPNKH',
+      '....HKKJHHJKNPLKJHKLNNMKH',
+      '......HHKMPTPLJHHKLMMLKH.',
+      '........HPTMLKJHHKNPKJHH.',
+      '...HLMNPTMLHHJKLPPNLHJKH.',
+      '..HNPTNMLKJHKMPTMKJHHKLH.',
+      '.HPLKHKKJHKNMMLJHHKMMJLH.',
+      '.MKH..HHKMMKJHHKLMMLHJHH.',
+      '.HH....HKPLJHHKMPNLHHKKH.',
+      '..H...HLNMKHHMLLKHHKMHH..',
+      '......HMKHH.HMKHH.HLMH...',
+      '......KLH...HKH...HKLH...',
+      '......HKH...HJH....HKJH..',
+      '.......HH....KH.....HH...',
+      '..............HH.........');
+    return;
+  }
+  draw(-20,39+head,
     '......H.HLMLKHJKMUTLJHKKH',
     '.....HMLMPKHHHLPUNKHJLMLH',
     '.....HKKLJHJKNPMLJHHKPNKH',
@@ -41,9 +83,9 @@ export function sweptHair(draw){
     '............HH...........');
 }
 
-function compact(draw){
+function compact(draw,{travel=0,far=0,near=0}){
   // The sleeve folds back on itself just left of the crown.
-  draw(-13,18,
+  draw(-13,18+travel,
     '............00000',
     '.........000576410',
     '.......00578743210',
@@ -51,7 +93,8 @@ function compact(draw){
     '.....0577653100',
     '....046753210',
     '...03653410',
-    '...0137620',
+    '...0137620');
+  draw(-13,26+far,
     '..0142510',
     '..0256310',
     '..0164310',
@@ -69,7 +112,7 @@ function compact(draw){
     '..01355310',
     '...0124510',
     '....01110');
-  draw(-1,17,
+  draw(-1,17+travel,
     '...00110',
     '..0378860',
     '.01764210',
@@ -79,7 +122,7 @@ function compact(draw){
     '..01210');
 
   // Shadow across the inside of the folded cybernetic arm.
-  draw(9,38,
+  draw(9,38+near,
     '..00110',
     '.01xx710',
     '018xsw610',
@@ -90,7 +133,7 @@ function compact(draw){
     '..018srw60',
     '...03xwx10',
     '....01110');
-  draw(9,34,
+  draw(9,34+travel,
     '..01478510',
     '...01376210',
     '....01378410',
@@ -105,7 +148,7 @@ function compact(draw){
     '.....0wrsx10',
     '.....038x10',
     '......010');
-  draw(6,31,
+  draw(6,31+travel,
     '....0110',
     '...0x8x40',
     '..07647w0',
@@ -116,8 +159,8 @@ function compact(draw){
     '..0124310');
 }
 
-function crimson(draw){
-  draw(-13,17,
+function crimson(draw,{travel=0,far=0,near=0}){
+  draw(-13,17+travel,
     '.............00000',
     '...........00576V10',
     '.........0058874M10',
@@ -126,7 +169,8 @@ function crimson(draw){
     '.....0576543100',
     '....047542210',
     '...03632410',
-    '...0156430',
+    '...0156430');
+  draw(-13,26+far,
     '..01325710',
     '..0256440',
     '..0164320',
@@ -144,7 +188,7 @@ function crimson(draw){
     '..01355310',
     '...0124510',
     '....01110');
-  draw(0,17,
+  draw(0,17+travel,
     '...00010',
     '..05787V0',
     '.01784M0',
@@ -153,7 +197,7 @@ function crimson(draw){
     '.03557V0',
     '..01110');
 
-  draw(9,37,
+  draw(9,37+near,
     '...00110',
     '..07xy710',
     '.08zsrx10',
@@ -164,7 +208,7 @@ function crimson(draw){
     '..08srwx40',
     '...03vwx10',
     '....01110');
-  draw(10,33,
+  draw(10,33+travel,
     '..0N468410',
     '...0M37810',
     '...0N598610',
@@ -179,7 +223,7 @@ function crimson(draw){
     '.....0wrrv40',
     '.....038wx0',
     '......0110');
-  draw(6,30,
+  draw(6,30+travel,
     '....0010',
     '...0x8x40',
     '..0P547w0',
@@ -191,18 +235,19 @@ function crimson(draw){
     '....01110');
 }
 
-export function drawStudy(body,front,category){
+export function drawStudy(body,front,category,motion={}){
+  const {travel=0}=motion;
   if(category==='D'||category==='S'){
-    rearMaster(body,undefined,body,sweptHair);
-    return hands(front,'A');
+    rearMaster(body,{hair:sweptHair,motion});
+    return hands(front,'A',travel);
   }
   if(category==='M'){
-    rearMaster(body,compact,front,sweptHair);
-    return [63,30];
+    rearMaster(body,{arms:compact,foreground:front,hair:sweptHair,motion});
+    return [63,30+travel];
   }
   if(category==='E'){
-    rearMaster(body,crimson,front,sweptHair);
-    return [63,29];
+    rearMaster(body,{arms:crimson,foreground:front,hair:sweptHair,motion});
+    return [63,29+travel];
   }
   throw Error('Unknown Lotus study '+category);
 }

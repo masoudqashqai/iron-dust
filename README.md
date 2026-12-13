@@ -1,10 +1,10 @@
 # IRON DUST
 
-**Phase 2.6.4 · Grounded overhead aim ready for manual review**
+**Phase 2.6.5 · Grounded overhead aim and recoil implemented locally**
 
-The approved local baseline is Phase 2.5.5 at `49ffbaf`, including Black Lotus’s vertical recoil and the complete arsenal. The public development preview remains on Phase 2.3.
+The local build includes ID-01’s approved helmet and Black Lotus’s approved rear pose, with separate recoil animations for all four loadouts. Her overhead pose stays the same from either direction. The public development preview remains on Phase 2.3.
 
-[Play locally](http://127.0.0.1:8073/) · [Compare upward poses](http://127.0.0.1:8073/previews/upward-aim-264.png) · [Watch the survival comparisons](http://127.0.0.1:8073/previews/survival.html) · [Verification and rollback](docs/SURVIVAL_REVIEW.md#phase-264-review)
+[Play locally](http://127.0.0.1:8073/) · [Watch recoil at half speed](http://127.0.0.1:8073/previews/upward-recoil-265.png) · [Compare upward poses](http://127.0.0.1:8073/previews/upward-aim-265.png) · [Verification and rollback](docs/SURVIVAL_REVIEW.md#phase-265-review)
 
 Pick ID-01 or Black Lotus and try the 1152 × 648 Combat Sandbox solo or with a second player.
 
@@ -119,7 +119,7 @@ Tune the starting weapons in [assets.json](js/data/assets.json) and the other we
 
 ## Review files
 
-The [Phase 2.6.4 comparison](previews/upward-aim-264.png) pairs live overhead poses from 2.6.3 and 2.6.4 at native size and 4×. The lower row shows BL's four grips and a sample of shotgun recoil at 3×. See the [art notes](docs/ART_DIRECTION.md#phase-264--grounded-overhead-aim), [previous upward poses](previews/upward-aim-263.png) and [approved ID downward poses](previews/directional-aim.png).
+The [Phase 2.6.5 comparison](previews/upward-aim-265.png) shows both heroes in the sandbox before and after the update. The [motion clip](previews/upward-recoil-265.png) shows a tap and a burst at half speed. See the [art notes](docs/ART_DIRECTION.md#phase-265--grounded-overhead-aim), [approved BL poses](previews/lotus-rear-A-v3.png) and [approved ID downward poses](previews/directional-aim.png).
 
 The [Mission Clear brief](docs/DEVELOPMENT_ROADMAP.md#mission-clear--approved-for-future-production) records the future victory cue and stage transition. Both remain in design.
 

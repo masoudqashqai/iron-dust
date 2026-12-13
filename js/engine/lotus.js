@@ -87,10 +87,10 @@ export function drawVertical(ctx,art,x,y,frame,weapon,facing,reaction,up) {
   const {images,manifest:{frameSize:[w,h],footAnchor:[ax,ay]}}=art;
   const {weapons,cell:[cw,ch],pivot:[px,py],grips}=centered;
   const {index,y:hand,lift}=grips[weapon.category],left=facing==='left';
-  const [gx,gy]=up?overheadGrip(weapon.category,left,frame):[0,hand+lift[frame]];
+  const [gx,gy]=up?overheadGrip(weapon.category,frame):[0,hand+lift[frame]];
   const body=images.get(up?overhead.path:centered.path),top=y-ay;
   const dx=up && reaction?reaction.dx:0,dy=reaction?.dy||0;
-  const row=(2*index+(left?8:0))*h;
+  const row=(2*index+(!up && left?centered.rows/2:0))*h;
   if(reaction) hurtBody(ctx,body,frame*w,row,x-ax,top,'black-lotus',up?'aimUp':'aimDown',null,1,
     {...reaction,dx},0,0);
   else ctx.drawImage(body,frame*w,row,w,h,x-ax,top,w,h);

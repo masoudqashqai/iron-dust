@@ -2,25 +2,31 @@
 // node art-source/phase-265/build.mjs
 // Draw static masters in an isolated browser. No game files are written.
 import {execFileSync} from 'node:child_process';
-import {readFileSync,writeFileSync} from 'node:fs';
+import {writeFileSync} from 'node:fs';
 import {boot,ev,stop} from '../../tests/browser/browser.mjs';
 
 // Each renderer gets its own aim cache. Only this offline tab knows these
 // module names. Use the same Gatling, arms, framing and firing cel for all.
 const files={};
+// Preserve the rejected reference even after the approved sprites ship.
+const referenceFile=path=>execFileSync('git',['show','1279ec6:'+path]);
+for(const path of ['js/engine/lotus.js','js/data/lotus-poses.js','assets/characters/black-lotus/overhead.png']){
+  files[path]=referenceFile(path).toString('base64');
+}
 function study(name,gaze){
   const module=(file,source)=>files['js/engine/'+name+'-'+file+'.js']=Buffer.from(source).toString('base64');
   module('gaze',gaze);
-  module('aim',readFileSync('js/engine/aim.js','utf8').replace('./gaze.js','./'+name+'-gaze.js'));
-  module('art',readFileSync('js/engine/art.js','utf8').replace('./aim.js','./'+name+'-aim.js'));
+  module('aim',referenceFile('js/engine/aim.js').toString().replace('./gaze.js','./'+name+'-gaze.js'));
+  module('art',referenceFile('js/engine/art.js').toString().replace('./aim.js','./'+name+'-aim.js'));
 }
+study('rejected',referenceFile('js/engine/gaze.js'));
 study('previous',execFileSync('git',['show','1088554:js/engine/gaze.js']));
 study('candidate',`export {helmet as lookUp} from '../../art-source/phase-265/masters.js';
   export {lookDown} from './gaze.js';`);
 
 async function render(){
   const {lotus,hands,helmet}=await import('./art-source/phase-265/masters.js');
-  const {loadArt,drawHero}=await import('./js/engine/art.js');
+  const {loadArt,drawHero}=await import('./js/engine/rejected-art.js');
   const previous=await import('./js/engine/previous-art.js');
   const candidate=await import('./js/engine/candidate-art.js');
   const {centered}=await import('./js/data/lotus-poses.js');

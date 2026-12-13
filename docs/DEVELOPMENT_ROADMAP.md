@@ -4,7 +4,7 @@
 2. **Phase 2.4.1 · Approved locally.** Grounded aim and platform combat were accepted at `389f03f`.
 3. **Phases 2.5 through 2.5.5 · Approved locally.** The full arsenal and BL refinements were manually approved at `49ffbaf`.
 4. **Phase 2.6 · Implemented locally.** Player survival, recovery, rewards and the HUD await manual approval.
-5. **Phase 2.6.4 · Local review.** The new grounded overhead poses await manual artistic and gameplay approval. Keep the approved diagonal and downward artwork.
+5. **Phase 2.6.5 · Implemented locally.** Both approved overhead masters are in the sandbox. BL has one rear view for both directions and four recoil cycles. The diagonal and downward artwork stays unchanged.
 6. **Stage production · Planned.** Develop Dust Outpost first, once the movement, combat and level design decisions below are settled. Follow it with Iron Convoy and Black Furnace, reviewing each stage and its boss together.
 
 ## Phase 2.4 · Platform mechanics verified
@@ -33,13 +33,13 @@ The [arsenal viewer](http://127.0.0.1:8073/previews/arsenal.html) and [verificat
 - The [local game](http://127.0.0.1:8073/) includes test lanes, a shock pad and Survival controls. Review the [clips](http://127.0.0.1:8073/previews/survival.html) and [verification notes](SURVIVAL_REVIEW.md) before approving the character art and gameplay.
 - The public preview remains at Phase 2.3. Publication, actual enemy encounters, stage checkpoints, campaign transitions, final audio and stage production remain future work. Revisit streak pacing when encounters have real enemy counts.
 
-## Phases 2.6.1 through 2.6.4 · Directional artwork
+## Phases 2.6.1 through 2.6.5 · Directional artwork
 
 - **2.6.1** established the [approved downward visor and stance](../previews/directional-aim.png) for ID at `d384abe`. Preserve these and BL's 2.5.5 downward animations. The upward poses required revision.
 - **2.6.2** used [larger head drawings](../previews/upward-aim.png) that were rejected in manual review.
 - **2.6.3** kept the original side profiles and used [small changes to the eyes, visor and chin](ART_DIRECTION.md#phase-263--upward-aim). Manual review accepted both upward diagonals. BL's side profile still obscured her upward gaze.
-- **2.6.4** gives BL a rear three-quarter turn for stationary grounded upward aim. The four grips and body reactions share her planted stance. ID's overhead visor and jaw incline slightly toward the target.
-- Compare the [gameplay samples](../previews/upward-aim-264.png) and play the [local build](http://127.0.0.1:8073/). Await manual artistic and gameplay approval. Publication and Phase 2.7 remain on hold.
+- **2.6.4** introduced the overhead shot clock and interruptible exit. The developer rejected the rear three-quarter view and the tilted visor.
+- **2.6.5** integrates the approved ID helmet and [BL rear A revision 03](../previews/lotus-rear-A-v3.png). The [recoil clip](../previews/upward-recoil-265.png) shows the four BL reactions alongside ID. Review the animation in the [local build](http://127.0.0.1:8073/). Phase 2.7 and publication remain separate.
 
 ## Development policy for future sessions
 

@@ -1,5 +1,5 @@
 // One co-op sequence and four short overhead samples. --sheet also
-// replays the co-op inputs against 2.6.3 in an isolated tab.
+// replays the co-op inputs against the last live 2.6.4 artwork in an isolated tab.
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
@@ -128,19 +128,19 @@ async function board(before,after) {
   const gold='#ffb554',light='#fff6df',blue='#75dafa',pink='#ff8b99',grey='#b3c9dc';
   const get=async src=>{const img=new Image();img.src=src;await img.decode();return img};
   label('IRON DUST',16,33,gold,25);
-  label('VERTICAL AIM   /   2.6.4',130,33,light,25);
+  label('VERTICAL AIM   /   2.6.5',130,33,light,25);
   label('COMBAT SANDBOX     1x   +   4x',812,32,grey,16,'right');
   p.fillStyle='#344657';p.fillRect(16,47,796,1);
   const top=[
-    [before.high[0],'ID   /   2.6.3',grey],[after.high[0],'ID   /   2.6.4',blue],
-    [after.level[1],'BL   /   LEVEL AIM',grey],[before.high[1],'BL   /   2.6.3',grey],
-    [after.high[1],'BL   /   2.6.4',pink],
+    [before.high[0],'ID   /   2.6.4',grey],[after.high[0],'ID   /   2.6.5',blue],
+    [after.level[1],'BL   /   LEVEL AIM',grey],[before.high[1],'BL   /   2.6.4',grey],
+    [after.high[1],'BL   /   2.6.5',pink],
   ];
   for(const [i,[src,text,ink]] of top.entries()){
     const x=16+i*162,img=await get(src);
     label(text,x,73,ink,17);
     p.drawImage(img,x,83);
-    p.drawImage(img,i<2?41:36,i<2?18:30,37,35,x,217,148,140);
+    p.drawImage(img,i<2?41:36,i<2?18:24,37,35,x,217,148,140);
   }
   label('BLACK LOTUS',16,393,pink,21);
   label('OVERHEAD STANCE',134,393,light,21);
@@ -158,8 +158,9 @@ async function board(before,after) {
 
 const paths=['data/assets.json','data/lotus-poses.js','engine/art.js','engine/lotus.js',
   'engine/gaze.js','entities/fighter.js','scenes/room.js'].map(file=>'js/'+file);
+paths.push('assets/characters/black-lotus/overhead.png');
 const before=sheet && await play(Object.fromEntries(paths.map(path=>
-  [path,execFileSync('git',['show','1088554:'+path]).toString('base64')])));
+  [path,execFileSync('git',['show','1279ec6:'+path]).toString('base64')])));
 const after=await play(null,before?.stills);
 console.log('Co-op vertical and diagonal aim, run, jump, fall, deck and drop passed');
 if(sheet) {
@@ -176,6 +177,6 @@ if(sheet) {
     }
     assert(after.stills.high[i]!==before.stills.high[i],'Missing '+tag+' change overhead');
   }
-  console.log(after.rounds.length,'matching shot times and headings. Horizontal, run, air and downward crops match 1088554.');
-  writeFileSync('previews/upward-aim-264.png',Buffer.from(after.png,'base64'));
+  console.log(after.rounds.length,'matching shot times and headings. Horizontal, run, air and downward crops match 1279ec6.');
+  writeFileSync('previews/upward-aim-265.png',Buffer.from(after.png,'base64'));
 }

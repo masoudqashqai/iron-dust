@@ -12,10 +12,10 @@ function step(actor,...held) {
   return {...actor.sample(hero,effects.muzzle),fired};
 }
 
-test('BL overhead recoil follows each real launch and settles between shots',()=>{
-  for(const key of 'DMSE'){
+test('BL overhead recoil follows each launch and settles between shots at both levels',()=>{
+  for(const key of 'DMSE')for(const level of [1,2]){
     const actor=new Fighter(hero.id,0,500,arena);
-    actor.equip(key,2);
+    actor.equip(key,level);
     const entry=step(actor,'up','fire');
     assert.deepEqual(entry,{action:'aimUp',frame:overhead.turnShot,flash:0,footShift:0,fired:true});
     const frames=[];

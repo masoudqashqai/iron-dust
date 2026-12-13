@@ -19,7 +19,7 @@ export async function loadArt() {
   sheets.set('assets/effects/crowns.png',[96*12,40*3]);
   for(const turn of [centered,overhead]){
     paths.add(turn.path);
-    sheets.set(turn.path,[manifest.frameSize[0]*turn.columns,manifest.frameSize[1]*16]);
+    sheets.set(turn.path,[manifest.frameSize[0]*turn.columns,manifest.frameSize[1]*turn.rows]);
   }
   paths.add(centered.weapons);
   sheets.set(centered.weapons,[centered.cell[0]*2,centered.cell[1]*4]);

@@ -1,13 +1,5 @@
-// Static studies only. All positions are native pixels in the right-hand
-// 148 x 112 cell. Lotus drawings use the foot centre as x=0, floor at y=106.
-const cobalt={
-  0:'000000',1:'0c0e2e',2:'181c43',3:'222750',4:'36448b',5:'4050af',
-  6:'5664b8',7:'5b70d1',8:'8b81b2',9:'a7a6c8',
-  A:'261c22',B:'353e7a',C:'0c1c68',D:'133ab2',E:'2846b3',F:'242e62',
-  H:'c7a3a3',L:'d9cacf',M:'747cca',P:'797294',W:'faf4fb',
-  t:'614f53',n:'4a476f',u:'77667c',v:'9d91ac',g:'322842',
-  r:'9c0101',R:'f3261e',a:'6b392e',b:'c57c3f',y:'fef8bf',o:'ebad54',
-};
+// Native 148 x 112 masters. Lotus draws relative to foot centre x=55.
+export {helmet} from '../../js/engine/gaze.js';
 
 const wine={
   0:'000000',1:'110409',2:'210f1a',3:'3e1c2e',4:'552c3f',5:'805168',
@@ -27,26 +19,6 @@ function ink(p,palette,x,y,...rows){
     p.fillStyle='#'+palette[c];
     p.fillRect(x+dx,y+dy,1,1);
   }
-}
-
-// Draw on the unmodified horizontal firing cel before compositing the
-// raised arm. Keep the crest mount, axle and rear piston in registration.
-export function helmet(p) {
-  ink(p,cobalt,52,19,
-    '...0000000000000.',
-    '.18M9L9v9H9WL670.',
-    '.nB3545E3F6E5CB0.',
-    '.C1F6B5B20111110.',
-    '.......4u0Ryyyro.',
-    '.......58taaboo0.',
-    '.......FMF69M750.',
-    '.......4nF35E5B0.',
-    '......FnCt395F20.',
-    '......1nB2385C20.',
-    '.......2nB875550.',
-    '........1FB43320.',
-    '.........000000-.',
-    '............---..');
 }
 
 // Direct rear view. Both soles turn out a little. Show the heel counters,
@@ -373,10 +345,12 @@ export function lotusBrush(p){
 
 // Keep the signed-off rear view intact when drawing a new pair of arms.
 // The hair falls over the left sleeve and behind the right shoulder cap.
-export function rearMaster(p,arms=magnumArms,foreground=p,hair=directHair){
+export function rearMaster(p,{arms=magnumArms,foreground=p,hair=directHair,motion={}}={}){
   const draw=lotusBrush(p);
+  const {chest=0,near=0}=motion;
   directBase(draw);
-  draw(-10,35,
+  // Two possible folds above the fixed belt absorb the chest movement.
+  draw(-10,35+chest,
     '.......0h122h0.......',
     '.......0351650.......',
     '.....00112112000.....',
@@ -394,13 +368,12 @@ export function rearMaster(p,arms=magnumArms,foreground=p,hair=directHair){
     '....0111221145310....',
     '....0311421124210....',
     '....0156421214310....',
-    '....0143311126730....',
-    '...013541122154210...',
+    ...['....0143311126730....','...013541122154210...'].slice(chest),
     '...012357721221110...');
-  arms(draw);
-  hair(draw);
+  arms(draw,motion);
+  hair(draw,motion);
   const plate=lotusBrush(foreground);
-  plate(6,36,
+  plate(6,36+near,
     '..01xx10.',
     '.0x898x30',
     '0y8w1w8x0',
@@ -412,10 +385,10 @@ export function rearMaster(p,arms=magnumArms,foreground=p,hair=directHair){
     '..01110..');
 }
 
-function magnumArms(draw){
+function magnumArms(draw,{travel=0,far=0,near=0,flex=0}){
   // The sleeve turns around the elbow with a compressed fold. The
   // opposite arm has a recessed crimson actuator and a round end cap.
-  draw(-15,13,
+  draw(-15,13+travel,
     '.........015420',
     '........0674310',
     '........0124710',
@@ -425,8 +398,8 @@ function magnumArms(draw){
     '......0794310',
     '.....03684210',
     '.....0177210',
-    '....01365120',
-    '....01253110',
+    ...['....01365120','....01253110'].slice(travel-far));
+  draw(-15-flex,24+far,
     '...01432120',
     '...02565110',
     '...0142470',
@@ -436,7 +409,8 @@ function magnumArms(draw){
     '...0387310',
     '...0375210',
     '...0245210',
-    '...0134210',
+    '...0134210');
+  draw(-15,34+far,
     '...0233420',
     '...0135640',
     '...034313510',
@@ -446,7 +420,7 @@ function magnumArms(draw){
     '....01355310',
     '.....0124510',
     '......01110');
-  draw(1,13,
+  draw(1,13+travel,
     '0157430',
     '0134580',
     '.0153310',
@@ -457,8 +431,8 @@ function magnumArms(draw){
     '...01275310',
     '....0136630',
     '....01145210',
-    '.....0143520',
-    '.....0211430',
+    ...['.....0143520','.....0211430'].slice(travel-near));
+  draw(1+flex,25+near,
     '......0w7x30',
     '......08x1x0',
     '......0xrsv0',
@@ -467,7 +441,8 @@ function magnumArms(draw){
     '......0xw1x0',
     '......07rv410',
     '......08s1w10',
-    '......0yzrw10',
+    '......0yzrw10');
+  draw(1,34+near,
     '......0xsrw10',
     '......0xsrw10',
     '......0wrrx10',
@@ -577,10 +552,10 @@ export function lotus(p,variant){
   else quarter(lotusBrush(p));
 }
 
-export function hands(p,variant){
+export function hands(p,variant,travel=0){
   const draw=lotusBrush(p);
   if(variant==='A'){
-    draw(-6,7,
+    draw(-6,7+travel,
       '..010..',
       '.0167..',
       '.07421.',
@@ -589,7 +564,7 @@ export function hands(p,variant){
       '0212431',
       '0431120',
       '.01420.');
-    draw(0,7,
+    draw(0,7+travel,
       '...00..',
       '..1x40.',
       '..0yx50',
@@ -598,7 +573,7 @@ export function hands(p,variant){
       '0146510',
       '.013250',
       '..04410');
-    return [55,11];
+    return [55,11+travel];
   }
   draw(-2,6,
     '....0010',
