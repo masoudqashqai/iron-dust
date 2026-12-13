@@ -26,6 +26,14 @@ node --test tests/*.mjs
 node tests/browser/survival.mjs --smoke
 ```
 
+## Phase 2.6.1 review
+
+The [aiming comparison](../previews/directional-aim.png) shows the original gameplay pixels above each 4× detail. A short co-op run used the L1 Gatling and Magnum, then the L2 Heavy Shotgun and Crimson Rail. The same inputs against `ecc82f3` and Phase 2.6.1 produced 15 matching shot origins and headings. Sampled animation frames, recoil flashes and foot corrections matched, as did the horizontal reference crops and BL's vertical deck crop.
+
+Use `node tests/browser/gaze.mjs` for the short gameplay check. Add `--sheet` only to repeat the focused comparison and replace the sheet. It reads the previous renderer from local Git in a separate Chrome session. See the [development policy](DEVELOPMENT_ROADMAP.md#development-policy-for-future-sessions) for when to expand coverage.
+
+Check expressions, sustained fire, transitions, recoil feel and survival balance in the [game](http://127.0.0.1:8073/) before approval. The sandbox has no campaign transitions yet. The Node test verifies that the same player state can be carried into another world.
+
 ## Local recovery
 
 | Commit | Contents |
@@ -34,8 +42,10 @@ node tests/browser/survival.mjs --smoke
 | `8ad5212` | Initial Phase 2.6 health, lives and respawn logic |
 | `563d97e` | Refined playable Phase 2.6 before the interrupted review files were saved to Git |
 | `cdde95f` | Recovered work, including the viewer, captures, scripts and partial documentation. Also named `checkpoint/phase-2.6-recovered` |
+| `ecc82f3` | Complete Phase 2.6 before the directional refinements. Also named `checkpoint/phase-2.6-complete` |
+| `checkpoint/phase-2.6.1-review` | Directional aiming and the focused comparison, pending approval |
 
-With a clean working tree, use a temporary branch to play the recovered build. Substitute `49ffbaf` for `cdde95f` to inspect the approved baseline instead.
+With a clean working tree, use a temporary branch to play the recovered build. Substitute `ecc82f3` to keep the survival fixes and inspect the earlier aiming poses, or `49ffbaf` for the approved baseline.
 
 ```powershell
 git status --short

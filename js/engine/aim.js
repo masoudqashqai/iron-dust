@@ -1,3 +1,5 @@
+import {lookUp,lookDown} from './gaze.js';
+
 // Aim is expressed in 45-degree steps from the fighter's facing direction.
 // Offsets move the grip in sprite space, leaving the feet and head registered.
 const offsets = {
@@ -86,7 +88,8 @@ function mech(body, src, pose) {
 function airborne(art,id,dir,frame,clip,aim,recoil,left,airDown) {
   const [w,h]=art.manifest.frameSize;
   const body=surface(w,h), hands=surface(w,h);
-  const arms=dir.animations[aim===2?airDown:'airDiagonal'];
+  const action=aim===2?airDown:'airDiagonal';
+  const arms=dir.animations[action];
   const sheet=art.images.get(arms.sheet);
   const [gx,gy]=arms.grips[recoil];
   const lift=clip.grips[frame][1]-dir.animations.idle.grips[0][1];
@@ -99,25 +102,37 @@ function airborne(art,id,dir,frame,clip,aim,recoil,left,airDown) {
   const x=left?0:armX;
   body.drawImage(sheet,sx+x,sy+waist,w-armX,depth,x,waist+lift,w-armX,depth);
   hands.drawImage(sheet,sx,sy+h,w,h,0,lift,w,h);
+  if(id==='id-01')lookDown(body,left,action,recoil,lift);
   return {body:body.canvas,hands:hands.canvas,grip:[gx,gy+lift]};
 }
 
 const cache = new Map();
 export function aimLayers(art,id,action,frame,facing,aim,flash,weapon) {
-  const recoil=aim>0 && flash>=0?Math.min(flash,2):2;
-  const key = [id,action,frame,facing,aim,recoil,weapon.airDown].join('/');
+  const air=aim>0 && (action==='fall' || action==='jump');
+  const recoil=air && flash>=0?Math.min(flash,2):2;
+  const key = [id,action,frame,facing,aim,recoil,air && weapon.airDown].join('/');
   if (cache.has(key)) return cache.get(key);
   const hero = art.manifest.heroes[id], dir = hero.facings[facing];
   const [w,h] = art.manifest.frameSize;
   const clip = dir.animations[action], [gx,gy] = clip.grips[frame];
-  const pose = weaponPose(id,aim), left = facing==='left';
-  if (aim>0 && (action==='fall' || action==='jump')) {
+  const left = facing==='left';
+  if (air) {
     const result=airborne(art,id,dir,frame,clip,aim,recoil,left,weapon.airDown);
     cache.set(key,result);
     return result;
   }
   const body = surface(w,h), hands = surface(w,h);
   body.drawImage(art.images.get(clip.sheet || dir.body),frame*w,clip.row*h,w,h,0,0,w,h);
+  if(clip.aim) {
+    // ID's planted poses already have complete arms and a foreground mask.
+    lookDown(body,left,action,frame);
+    hands.drawImage(art.images.get(clip.sheet),frame*w,(clip.row+1)*h,w,h,0,0,w,h);
+    const result={body:body.canvas,hands:hands.canvas};
+    cache.set(key,result);
+    return result;
+  }
+  if(aim<0)lookUp(body,id,dir,action,frame,left,aim);
+  const pose = weaponPose(id,aim);
   for (const ctx of [body,hands]) {
     ctx.translate(gx+Number(left),gy);
     ctx.scale(left?-1:1,1);

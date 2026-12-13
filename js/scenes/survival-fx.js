@@ -74,7 +74,7 @@ export function liveEffects(ctx,a,box,time) {
         for(let i=0;i<16;i++)block(ctx,i<4?white:red,col+d*i*.48,scan+i,2,1);
       }
     }
-    if(id && a.state==='idle' && progress<.76) {
+    if(id && a.state==='idle' && !a.aim && progress<.76) {
       const visor=x+sign*10;
       block(ctx,progress<.22?'#231827':amber,visor-3,y-81,7,2);
       if(progress>.22)star(ctx,visor,y-81,3,amber);

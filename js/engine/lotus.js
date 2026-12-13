@@ -1,13 +1,13 @@
 import {armAtlas,armCell,holds,centered} from '../data/lotus-poses.js';
 import {hurtBody} from './hurt.js';
+import {lookUp} from './gaze.js';
 
-// Retain the approved head, hair, torso, legs and planted soles. Only the area
-// occupied by the extended Magnum arms is replaced. Cache once per body cel,
-// independent of which arm pair, aim angle or recoil phase is drawn over it.
+// Cache the base and gaze once per cel, independently of the arm pair
+// and recoil phase drawn over it. All non-upward angles share the base.
 const bodies=new WeakMap();
-function base(art,dir,action,frame,left) {
+function base(art,dir,action,frame,left,gaze) {
   if(!bodies.has(dir))bodies.set(dir,new Map());
-  const cache=bodies.get(dir),key=action+'/'+frame;
+  const cache=bodies.get(dir),key=action+'/'+frame+'/'+gaze;
   if(cache.has(key))return cache.get(key);
   const clip=dir.animations[action];
   const [w,h]=art.manifest.frameSize;
@@ -16,6 +16,7 @@ function base(art,dir,action,frame,left) {
   const p=canvas.getContext('2d');
   p.imageSmoothingEnabled=false;
   p.drawImage(art.images.get(clip.sheet||dir.body),frame*w,clip.row*h,w,h,0,0,w,h);
+  if(gaze<0)lookUp(p,'black-lotus',dir,action,frame,left,gaze);
   if(left){p.translate(w,0);p.scale(-1,1)}
   const [gx,gy]=clip.grips[frame];
   const low=action==='aimReturn';
@@ -60,7 +61,7 @@ function base(art,dir,action,frame,left) {
 }
 
 export function twoHanded(art,dir,action,frame,facing,aim,weapon,kick) {
-  const left=facing==='left', {canvas:body,x,y}=base(art,dir,action,frame,left);
+  const left=facing==='left', {canvas:body,x,y}=base(art,dir,action,frame,left,Math.min(aim,0));
   const low=['crouch','crouchFire','slide'].includes(action);
   const air=action==='jump'||action==='fall';
   let pose=aim+2;

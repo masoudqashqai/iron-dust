@@ -13,7 +13,7 @@ export function flinch(id, progress, facing) {
 
 // Resolve on the same pixel grid as the approved pose. Only the belt joins
 // the moving chest to the planted hips. The ankle follows the normal run clock.
-export function hurtBody(ctx,body,sx,sy,left,top,id,action,grip,sign,r,footShift,shin) {
+export function hurtBody(ctx,body,sx,sy,left,top,id,action,grip,sign,r,footShift,shin,aim=0) {
   const mech=id==='id-01', upright=['idle','fire','run'].includes(action);
   const waist=grip ? Math.min(93,grip[1]+(mech?5:14)) : 60;
   const {dx,dy,head,trail,phase}=r;
@@ -39,7 +39,7 @@ export function hurtBody(ctx,body,sx,sy,left,top,id,action,grip,sign,r,footShift
     }
     const start=neck+(mech?0:14);
     strip(0,start,148,waist-start);
-    if(phase===1 && action==='idle') {
+    if(phase===1 && action==='idle' && !aim) {
       // Narrow the visor / eye on the crest of the impulse.
       const x=left+dx+head+gx+sign*(mech?14:sign<0?-26:-21);
       const y=top+dy+gy-(mech?32:sign<0?8:10);

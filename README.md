@@ -1,10 +1,10 @@
 # IRON DUST
 
-**Phase 2.6 · Health, lives and streak rewards ready for manual review**
+**Phases 2.6 and 2.6.1 · Survival and directional aiming ready for manual review**
 
 The approved local baseline is Phase 2.5.5 at `49ffbaf`, including Black Lotus’s vertical recoil and the complete arsenal. The public development preview remains on Phase 2.3.
 
-[Play locally](http://127.0.0.1:8073/) · [Watch the survival comparisons](http://127.0.0.1:8073/previews/survival.html) · [Verification and rollback](docs/SURVIVAL_REVIEW.md)
+[Play locally](http://127.0.0.1:8073/) · [Compare aiming poses](http://127.0.0.1:8073/previews/directional-aim.png) · [Watch the survival comparisons](http://127.0.0.1:8073/previews/survival.html) · [Verification and rollback](docs/SURVIVAL_REVIEW.md)
 
 Pick ID-01 or Black Lotus and try the 1152 × 648 Combat Sandbox solo or with a second player.
 
@@ -58,6 +58,8 @@ Tune slides in [fighter.js](js/entities/fighter.js). The dedicated [ID-01](asset
 
 Combine a vertical direction with left or right for diagonal fire. **R** resets the range. **G** shows collision boxes and foot anchors. **C** compares both heroes in solo or restores the co-op lineup. **[** and **]** cycle through Live, Idle, Run, Jump, Fall, Fire, Crouch, Crouch Fire and Slide.
 
+In solo, hold **W** and add **↑** to aim overhead. Add **←** or **→** to run while aiming diagonally, then jump with **E**. Watch BL's chin and eye line or ID's visor as the direction changes. From a deck, try **↓ + W** to compare ID's lowered visor with BL's approved downward stance.
+
 ## Combat Sandbox
 
 Jump twice from the starting lineup, landing between presses, to reach the upper deck. Aim down at the dummy on the middle deck, or fire diagonally at it from either side. Try dropping through while firing. The lower deck also has a stationary target beneath its left end. In co-op, one player can stay on a deck while the other drops.
@@ -75,6 +77,8 @@ Collect the teal **H** left of the lineup for up to 2 HP. Find the gold **1UP** 
 At **15 / 30 / 50** takedowns in one life, earn a Gold, Crimson or Inferno crown. Each adds **2 / 2 / 3** to current and maximum HP. A hit leaves your streak intact. Death resets only your own streak and bonus HP. With lives left, you return after 1.5 seconds at full base health with your weapon, its level and two seconds of protection. Release and press Fire again if you were holding it through the return.
 
 An eliminated partner stays out. When the last fighter finishes their final collapse, choose **Retry** for a fresh lineup or **Main menu**. No lives are shared.
+
+**C** keeps player progress and loadouts, including an eliminated partner's status. Future chapters and stages must carry each player's streak and extra maximum HP forward. See [survival settings](docs/GAME_DESIGN.md#streaks-and-chapter-transitions) for co-op tuning.
 
 ### Developer controls
 
@@ -115,6 +119,8 @@ Tune the starting weapons in [assets.json](js/data/assets.json) and the other we
 
 ## Review files
 
+The [Phase 2.6.1 comparison](previews/directional-aim.png) pairs native gameplay crops with 4× details. Compare the level reference with upward fire, then check ID on the deck. The [art notes](docs/ART_DIRECTION.md#phase-261--directional-aim) describe how the head poses follow recoil.
+
 The [Phase 2.6 viewer](http://127.0.0.1:8073/previews/survival.html) includes game-speed clips, [hurt poses](previews/survival-hurt-D-1x.png), [collapse timing](previews/survival-death-D-1x.png), [HUD states](previews/survival-hud.png) and [Game Over](previews/survival-end.png). Use 1× for native pixels or zoom for the enlarged views.
 
 ### Approved Phase 2.5.5 archive
@@ -142,4 +148,4 @@ Open the [local review viewer](http://127.0.0.1:8073/previews/arsenal.html) for 
 
 The scene modules live in `js/scenes`. The draw order and asset loader live in `js/engine/art.js`. Physical key bindings live in `js/input/keyboard.js`. Display preferences use local browser storage.
 
-Run `node --test tests/*.mjs` with Node.js 24 to check platform movement, weapon timing, pickups and projectile collisions. See [Game design](docs/GAME_DESIGN.md#platform-combat) for the collision rules.
+Follow the [essential testing policy](docs/DEVELOPMENT_ROADMAP.md#development-policy-for-future-sessions). Run `node --test tests/*.mjs` with Node.js 24 for the simulation tests. With the local server running, use `node tests/browser/survival.mjs --smoke` for player state and `node tests/browser/gaze.mjs` for directional play. See [Game design](docs/GAME_DESIGN.md#platform-combat) for the collision rules.

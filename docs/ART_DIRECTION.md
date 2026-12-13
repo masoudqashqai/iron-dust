@@ -23,6 +23,14 @@ The gameplay body and hand atlases have matching 148 × 112 cells. Read rows fro
 
 ID-01’s upper body settles into his hips on contact. Black Lotus has a faster heel recovery and trailing hair. Each run combines four drawn running poses with two adjusted contact frames. Jump and fall share the tucked airborne pose across their transition.
 
+## Phase 2.6.1 · Directional aim
+
+The [comparison sheet](../previews/directional-aim.png) uses actual co-op gameplay at native size, with a 4× detail below each pose. Read the upper rows from the horizontal reference through overhead fire, a diagonal run and a left-facing jump. The last row shows BL's approved deck turn, ID's two deck angles and a drop.
+
+The [directional pixel drawings](../js/engine/gaze.js) use the approved horizontal firing faces as their reference. BL has two 15 × 15 patches. Keep the dark lid short, the cheek lit and the neck connected to the collar as the chin rises. Leave the trailing hair to the original movement cel. ID's overhead and diagonal helmets pivot at the side bearing with a swept red comb. Two smaller patches pitch his visor and chin down within the existing deck and airborne helmets.
+
+Place the drawings on the cached body before the moving arms, receiver, hands and damage reaction are drawn. A dot leaves the underlying pixel intact and a dash clears the old contour. The head follows the firing grip displacement, with separate offsets for run lean and airborne poses. Reflect only the patch into each facing's existing artwork. The [aim renderer](../js/engine/aim.js) and [two-handed BL renderer](../js/engine/lotus.js) share the same drawings across weapons and levels. BL's downward poses bypass the gaze drawings.
+
 ## Phase 2.5.5 · Vertical recoil
 
 The [motion comparison](../previews/arsenal-reaction.png) uses the horizontal firing animation as a reference. Keep the 2.5.4 face and the planted base intact. The torso turns at the waist, the shoulders rise independently, and the hands keep their grip as the elbows flex. Draw the loose hair a beat behind the crown. Compare the [slow detail](../previews/arsenal-reaction-detail.png) with the native view.

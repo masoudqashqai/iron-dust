@@ -114,14 +114,15 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   const sign = facing === 'left' ? -1 : 1;
   let left = Math.round(x) - ax, top = Math.round(y) - ay;
   const kick = flash === 0 ? weapon.kick : flash === 1 ? Math.floor(weapon.kick/2) : 0;
-  const posed = holds[weapon.id] ? twoHanded(art,dir,action,frame,facing,anim.aim||aim,weapon,kick)
-    : aim && !anim.aim ? aimLayers(art,id,action,frame,facing,aim,flash,weapon) : null;
+  const aimStep = anim.aim || aim;
+  const posed = holds[weapon.id] ? twoHanded(art,dir,action,frame,facing,aimStep,weapon,kick)
+    : aimStep && (!anim.aim || id==='id-01') ? aimLayers(art,id,clip,frame,facing,aimStep,flash,weapon) : null;
   const [hx, hy] = posed?.grip || anim.grips[frame];
   const sx = posed ? 0 : frame * fw, sy = posed ? 0 : anim.row * fh;
   const body = posed?.body || images.get(anim.sheet || dir.body);
   const hands = posed?.hands || images.get(anim.sheet || dir.hands);
   if (reaction) {
-    hurtBody(ctx,body,sx,sy,left,top,id,action,anim.grips[frame],sign,reaction,footShift,ay-(anim.planted?14:21));
+    hurtBody(ctx,body,sx,sy,left,top,id,action,anim.grips[frame],sign,reaction,footShift,ay-(anim.planted?14:21),aimStep);
     left += reaction.dx;
     top += reaction.dy;
   } else if (Math.abs(footShift) < .5) ctx.drawImage(body,sx,sy,fw,fh,left,top,fw,fh);
@@ -136,7 +137,7 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   }
   posed?.drawArms?.(ctx,left,top,false);
   // Authored aiming cells already contain the articulated arms at their final grips.
-  const pose = anim.aim || posed?.grip ? { x:0, y:0, angle:(anim.aim || aim)*Math.PI/4 } : weaponPose(id,aim);
+  const pose = anim.aim || posed?.grip ? { x:0, y:0, angle:aimStep*Math.PI/4 } : weaponPose(id,aim);
   const gx = left + hx + sign*pose.x + (sign < 0 ? 1 : 0), gy = top + hy + pose.y;
   // The receiver travels a few pixels within the braced hands. Use this same
   // local displacement for the shot origin and the flash in every direction.
