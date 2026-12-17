@@ -104,7 +104,7 @@ function recoveryText(ctx, { x, y, age, category, actor, amount }, lift, plates)
   ctx.textAlign='center';
   ctx.fillText(category==='H' ? '+'+amount+' HP' : '1UP',10,6);
   ctx.fillStyle='#10141f';
-  ctx.fillText('P'+(actor.player+1),-32,6);
+  ctx.fillText(actor.tag,-32,6,23);
   ctx.restore();
 }
 
@@ -121,7 +121,7 @@ function confirmation(ctx, { type, x, y, age, category, actor, name, level }) {
   ctx.fillStyle = '#10141f';
   ctx.fillRect(-half-36,-15,half*2+(upgrade ? 106 : 86),21);
   ctx.fillStyle = playerColors[actor.player];
-  ctx.fillText('P'+(actor.player+1),-half-20,1);
+  ctx.fillText(actor.tag,-half-20,1,25);
   ctx.fillStyle = '#fff6db';
   ctx.fillText(text,0,1);
   ctx.fillStyle = upgrade ? '#ffc35d' : color;
@@ -142,7 +142,7 @@ function confirmation(ctx, { type, x, y, age, category, actor, name, level }) {
 }
 
 function playerPanel(parent, controls, art, actor, index, feedback) {
-  const tag = actor.player === null ? 'REF' : 'P'+(index+1);
+  const tag = actor.tag;
   const hero = art.manifest.heroes[actor.id];
   const panel = document.createElement('div'), kit = document.createElement('div');
   panel.style.setProperty('--player',playerColors[index]);

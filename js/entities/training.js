@@ -7,6 +7,7 @@ export const trainingLanes = [
   { y:496, category:'heavy',      radius:7, speed:172, delay:2.20, interval:3.8, warning:.85 },
 ];
 const pad = { x:wall, y:516, width:38, height:10 };
+const padDelay = 1.2;
 
 // Intersect the live part of the flight with both axes in the moving
 // fighter's frame. The actual pose (including a fresh slide) sets the size.
@@ -100,6 +101,9 @@ export class Training {
     for (const {actor,box} of bodies) {
       if (!actor.vitals.active || box.x>=pad.x+pad.width || box.x+box.width<=pad.x ||
           box.y>=pad.y+pad.height || box.y+box.height<=pad.y) continue;
+      // The old guard spaced pad contacts after any damaging hit, including a
+      // bolt. Keep that delay local to the pad so ordinary attacks can resume.
+      if (actor.vitals.hit?.age < padDelay-1e-9) continue;
       const impact = {x:Math.min(pad.x+pad.width,Math.max(pad.x,actor.x)),y:pad.y};
       actor.vitals.damage({category:'contact',source:pad,impact,direction:0});
     }

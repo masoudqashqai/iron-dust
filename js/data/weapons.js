@@ -11,7 +11,7 @@ const definitions = {
     },
     S: {
       id:'heavy-shotgun', name:'Heavy Shotgun', size:[66,26], grip:[17,3], muzzle:[65,13],
-      damage:1, roundsPerSecond:2, projectileSpeed:760, flashFps:32, kick:3,
+      damage:1, roundsPerSecond:2.3, projectileSpeed:760, flashFps:32, kick:3,
       pellets:7, spread:32, range:295.24,
       upgrade:{ pellets:9, spread:34, range:326.7, flashScale:1.12 },
     },
@@ -31,7 +31,7 @@ const definitions = {
     },
     S: {
       id:'sawed-off', name:'Sawed-off Shotgun', size:[30,13], grip:[5,9], muzzle:[29,5],
-      damage:2, roundsPerSecond:2, projectileSpeed:650, flashFps:35, kick:2,
+      damage:2, roundsPerSecond:2.3, projectileSpeed:650, flashFps:35, kick:2,
       pellets:4, spread:25, range:210.54,
       upgrade:{ pellets:6, range:234.74, flashScale:1.1 },
     },

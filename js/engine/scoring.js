@@ -160,14 +160,15 @@ export class ScoreRun {
     return {
       runId:this.runId, rulesVersion:this.rules.version, mode:this.mode, practice:this.practice,
       developerUsed:this.developerUsed,
-      rankedEligible:authenticated===true && ended && !this.practice && !this.developerUsed,
+      rankedEligible:authenticated===true && ended && !this.practice && !this.developerUsed &&
+        !this.players.some(p=>p.fighter.cpu),
       teamScore:this.teamScore,sharedBonus:this.sharedBonus,stagesCompleted:this.completed.length,
       campaignComplete:this.campaignComplete,stages:structuredClone(this.completed),
       players:this.players.map(({fighter,...stats},i)=>{
         const v=fighter.vitals;
         const deathsPerStage=this.completed.map(s=>s.players[i].deaths);
         if (this.stage) deathsPerStage.push(this.stage.players[i].deaths);
-        return {...stats,player:i,character:fighter.id,weapon:fighter.category,level:fighter.level,
+        return {...stats,player:i,...(fighter.cpu ? {cpu:true} : {}),character:fighter.id,weapon:fighter.category,level:fighter.level,
           streak:v.streak,multiplier:this.multiplier(i),remainingLives:v.lives,maxHP:v.maxHP,deathsPerStage};
       }),
     };

@@ -16,7 +16,7 @@ export class Fighter {
       category:'D', level:1, spreadStep:0, sinceShot:Infinity, cooldown:0,
       direction:'right', preview:null, firePressed:false,
       jumpPressed:null, jumpBuffer:0, grace:0, support:world.ground, ignored:null, runDistance:0, duckDepth:0,
-      slideRemaining:0, slideCooldown:0, overheadTime:null, lowerTime:null,
+      slidePressed:false, slideRemaining:0, slideCooldown:0, overheadTime:null, lowerTime:null,
       aim:0, hits:0, damage:0, kills:0 });
     this.motion = motion[id];
     // A replacement body in another world can keep this player's run intact.
@@ -25,6 +25,7 @@ export class Fighter {
     this.findSpawn = hero => chooseSpawn(this,hero,[{x,support:world.ground}]);
   }
   get grounded() { return this.support !== null; }
+  get tag() { return this.cpu ? 'CPU' : this.player===null ? 'REF' : 'P'+(this.player+1); }
   get onDeck() { return this.support?.kind === 'oneWay'; }
   getWeapon(hero) { return weaponFor(hero,this.category,this.level); }
   equip(category, level = 1) {
@@ -44,15 +45,20 @@ export class Fighter {
     return { x:this.x - width/2, y:this.y - h, width, height:h };
   }
   jump(duck = false) {
+    if (!duck) return this.#requestMotion('jump');
+    return this.#requestMotion(this.onDeck ? 'drop' : 'slide');
+  }
+  slide() { return this.#requestMotion('slide'); }
+  #requestMotion(action) {
     if (!this.vitals.active || this.preview || this.slideRemaining) return 'busy';
-    if (!duck) {
+    if (action === 'jump') {
       this.jumpBuffer = .12;
       return 'jump';
     }
-    // Resolve the chord on the press edge. Never carry a drop/slide over a landing.
+    // Never carry a drop or slide over a landing.
     this.jumpBuffer = 0;
     if (!this.grounded) return 'ignored';
-    if (this.onDeck) {
+    if (action === 'drop') {
       dropThrough(this);
       this.onMotion?.('drop');
       return 'drop';
@@ -67,6 +73,7 @@ export class Fighter {
   }
   clearInput() {
     this.firePressed = false;
+    this.slidePressed = false;
     this.jumpPressed = null;
     this.jumpBuffer = 0;
   }
@@ -125,11 +132,13 @@ export class Fighter {
     const heldFire = active && input.down(this.player,'fire');
     if (!heldFire || this.firePressed) this.blockHeldFire = false;
     const fire = active && !this.blockHeldFire && (this.firePressed || heldFire);
-    if (this.jumpPressed !== null) {
-      // Include Down arriving later in the same frame, or released after the press.
+    if (this.slidePressed || this.jumpPressed !== null) {
+      // Dedicated Slide wins a simultaneous Jump, even with Down held on a deck.
+      // For Jump, include Down arriving later in the frame or released after the press.
       const surface = this.support?.kind || 'air';
-      const action = this.jump(this.jumpPressed || down);
-      this.lastJump = 'P'+(this.player+1)+' '+action+' · '+surface;
+      const action = this.slidePressed ? this.slide() : this.jump(this.jumpPressed || down);
+      this[this.slidePressed ? 'lastSlide' : 'lastJump'] = this.tag+' '+action+' · '+surface;
+      this.slidePressed = false;
       this.jumpPressed = null;
     }
     this.grace = this.grounded ? .075 : Math.max(0, this.grace - dt);
@@ -200,7 +209,7 @@ export class Fighter {
     // from a full crouch. A new action immediately interrupts the return pose.
     if (pose !== this.state) {
       this.transition = rising ? 'aimRise' :
-        this.state === 'aimDown' && this.onDeck && !fire && !dx && !up ? 'aimReturn' : null;
+        this.state === 'aimDown' && this.onDeck && !this.slideRemaining && !fire && !dx && !up ? 'aimReturn' : null;
     }
     if (this.transition === 'aimReturn' && (fire || dx || up)) this.transition = null;
     if (clips.aimUp) {

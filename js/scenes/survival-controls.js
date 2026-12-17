@@ -22,7 +22,7 @@ export function testPanel(stage,players,training,range,field,audio) {
   const btn=([id,text])=>'<button type="button" data-test="'+id+'">'+text+'</button>';
   const buttons=list=>list.map(row=>'<div>'+row.map(btn).join('')+'</div>').join('');
   panel.innerHTML='<header><strong>Survival test</strong>'+
-    players.map((a,i)=>btn(['p'+(i+1),'P'+(i+1)+' · '+(a.id==='id-01'?'ID':'BL')])).join('')+
+    players.map((a,i)=>btn(['p'+(i+1),a.tag+' · '+(a.id==='id-01'?'ID':'BL')])).join('')+
     btn(['close','×'])+'</header>'+buttons(rows)+
     '<h3>Practice score <small>Once per run</small></h3>'+buttons(practice)+
     '<output></output>';
@@ -40,10 +40,10 @@ export function testPanel(stage,players,training,range,field,audio) {
       if(button && button.getAttribute('aria-pressed')!==String(value))button.setAttribute('aria-pressed',String(value));
     }
     const v=players[selected].vitals;
-    const label='Reset P'+(selected+1);
+    const label='Reset '+players[selected].tag;
     if(items.reset.textContent!==label)items.reset.textContent=label;
     const next=v.nextTier;
-    const text='P'+(selected+1)+'  /  '+(!v.active ? v.phase : v.immunity ?
+    const text=players[selected].tag+'  /  '+(!v.active ? v.phase : v.immunity ?
       'Guard '+v.immunity.toFixed(1)+' s' : 'Ready')+(v.active?'  ·  '+(next?'Next at '+next.at:'All crowns earned'):'');
     const status=panel.querySelector('output');
     if(status.textContent!==text)status.textContent=text;
@@ -111,7 +111,7 @@ export function testPanel(stage,players,training,range,field,audio) {
 }
 
 export function gameOver(stage,players,score,retry,menu,audio) {
-  const scores=players.map((a,i)=>'<div><strong>P'+(i+1)+' · '+(a.id==='id-01'?'ID':'BL')+
+  const scores=players.map((a,i)=>'<div><strong>'+a.tag+' · '+(a.id==='id-01'?'ID':'BL')+
     '</strong><span>'+a.kills+' TAKEDOWNS</span><span>'+a.damage+' DAMAGE</span><span>'+
     score.players[i].score+' PTS</span></div>').join('');
   stage.insertAdjacentHTML('beforeend',`<div class="overlay game-over" role="dialog" aria-modal="true" aria-labelledby="outcome">

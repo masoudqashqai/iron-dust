@@ -1,7 +1,28 @@
 import {sounds,voiceLimit} from '../data/sounds.js';
+import {MissionMusic} from './music.js';
+import menuWaves from '../../assets/audio/menu-cues.js';
+
+// V4 one-shots are packed stereo PCM16 WAVs with a 44-byte header.
+// Prepare before activation without opening a device or depending on media autoplay.
+const menuCues={nav:['navigation',.78],confirm:['confirm',.87],select:['confirm',.87],
+  back:['back',.84],final:['final-start',1],adjust:['adjust',.75]};
+function menuBuffers() {
+  const bank=new Map();
+  for (const [name,encoded] of Object.entries(menuWaves)) {
+    const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+    const pcm=new DataView(bytes.buffer,44);
+    const buffer=new AudioBuffer({length:pcm.byteLength/4,sampleRate:48000,numberOfChannels:2});
+    for(let i=0;i<2;i++){
+      const channel=buffer.getChannelData(i);
+      for(let j=0;j<channel.length;j++)channel[j]=pcm.getInt16(4*j+i*2,true)/32768;
+    }
+    bank.set(name,buffer);
+  }
+  return bank;
+}
 
 async function loadBank() {
-  const url=new URL('../../assets/audio/effects.json',import.meta.url);
+  const url=new URL('../../assets/audio/effects.json?v=2.10',import.meta.url);
   const response=await fetch(url,{cache:'no-cache'});
   if (!response.ok) throw new Error('Missing audio bank '+url);
   return decodeBank(await response.json());
@@ -36,6 +57,9 @@ export async function decodeBank({rate,index}) {
 export class AudioManager {
   constructor(prefs) {
     this.prefs=prefs;
+    this.music=new MissionMusic(prefs);
+    this.menuActive=false;
+    if(typeof AudioBuffer!=='undefined')this.menuBank=menuBuffers();
     this.voices=new Set();
     this.variants=new Map();
     this.inactive=false;
@@ -63,6 +87,7 @@ export class AudioManager {
     });
     this.effects.connect(this.master);
     this.master.connect(guard).connect(ctx.destination);
+    this.music.connect(ctx,this.master);
     ctx.onstatechange=()=>{
       if (ctx.state==='running') this.flushUI();
       else this.stopAll();
@@ -81,10 +106,12 @@ export class AudioManager {
   }
   sleep() {
     this.inactive=true;
+    this.music.pause(true);
     this.stopAll();
     this.context?.suspend().catch(()=>{});
   }
   applySettings() {
+    this.music.applySettings();
     if (!this.context) return;
     const {mute,masterVolume,sfxVolume}=this.prefs;
     const t=this.context.currentTime;
@@ -94,6 +121,10 @@ export class AudioManager {
   }
   ui(name) {
     if (this.silent || !this.context) return;
+    if(this.menuActive && this.menuBank && Object.hasOwn(menuCues,name)){
+      this.playMenu(name);
+      return;
+    }
     // The activating gesture itself may be a menu selection. Retain only
     // that recent click while the device starts, never a backlog of shots.
     if (!this.bank || this.context.state!=='running') {
@@ -101,6 +132,25 @@ export class AudioManager {
       return;
     }
     this.play(name,{ui:true});
+  }
+  playMenu(name) {
+    const ctx=this.context, now=ctx.currentTime;
+    const [file,volume]=menuCues[name];
+    const prev=this.menuVoice;
+    if(this.voices.has(prev)){
+      if(name==='nav' && prev.name===name && now-prev.start<.044)return;
+      this.stop(prev,.016);
+    }
+    const source=ctx.createBufferSource(), level=ctx.createGain();
+    source.buffer=this.menuBank.get(file);
+    // Same V4 UI master and cue balance, routed through the saved SFX and master buses.
+    level.gain.value=.70*volume;
+    source.connect(level).connect(this.effects);
+    const voice={name,source,level,ui:true,priority:10,start:now};
+    this.menuVoice=voice;
+    this.voices.add(voice);
+    source.onended=()=>this.release(voice);
+    source.start(now);
   }
   flushUI() {
     if (!this.bank || this.context?.state!=='running') return;

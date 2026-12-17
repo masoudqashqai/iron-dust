@@ -1,3 +1,5 @@
+import {upgradeCue} from '../data/sounds.js';
+
 const heroKey=actor=>actor.id==='id-01' ? 'id' : 'bl';
 const crowns=['golden','crimson','inferno'];
 const supplies={equipped:'pickup',upgraded:'upgrade',max:'notice'};
@@ -78,7 +80,7 @@ export class CombatAudio {
       }
     }
     this.world(id,player,muzzle.x);
-    if (level===2) this.world(id==='rail' ? 'charge' : 'boost',player,muzzle.x);
+    if (level===2) this.world(upgradeCue(id),player,muzzle.x);
   }
   stopMotor(actor,windDown) {
     const motor=this.motors.get(actor.player);

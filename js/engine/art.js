@@ -93,8 +93,39 @@ export function frameAt(clip, seconds, loop = true) {
   return loop ? frame % clip.count : Math.min(frame, clip.count - 1);
 }
 
-export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing = 'right',
-  footShift = 0, aim = 0, weapon = weaponFor(art.manifest.heroes[id]), reaction = null) {
+// One reusable native-pixel layer, with room above the feet for overhead
+// weapons and on either side for recoil. Compose one fighter at a time.
+let hitLayer;
+function beginHitLayer(x,y) {
+  if (!hitLayer) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    hitLayer = canvas.getContext('2d');
+  }
+  hitLayer.clearRect(0,0,256,256);
+  hitLayer.save();
+  hitLayer.translate(128-x,160-y);
+  return hitLayer;
+}
+
+export function drawHero(target, art, id, x, y, action, frame, flash = -1, facing = 'right',
+  footShift = 0, aim = 0, weapon = weaponFor(art.manifest.heroes[id]), reaction = null, hitFlash = 0) {
+  const ctx = hitFlash ? beginHitLayer(Math.round(x),Math.round(y)) : target;
+  function finish(muzzle,sign,angle) {
+    if (hitFlash) {
+      // Tint the assembled silhouette once, including hands and equipment.
+      // source-atop preserves the layer's alpha even where parts overlap.
+      const left = Math.round(x)-128, top = Math.round(y)-160;
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.globalAlpha = hitFlash;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(left,top,256,256);
+      ctx.restore();
+      target.drawImage(ctx.canvas,left,top);
+    }
+    if (flash>=0) drawFlash(target,art,weapon,flash,muzzle,sign,angle);
+    return muzzle;
+  }
   const { manifest, images } = art;
   const { facings } = manifest.heroes[id];
   const dir = facings[facing];
@@ -113,8 +144,7 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   if (anim.front || up) {
     const column=up && !anim.overhead?overhead.rest:action==='aimRise'?centered.rise:frame;
     const muzzle=drawVertical(ctx,art,Math.round(x),Math.round(y),column,weapon,facing,reaction,up);
-    if (flash>=0) drawFlash(ctx,art,weapon,flash,muzzle,1,muzzle.dy*Math.PI/2);
-    return muzzle;
+    return finish(muzzle,1,muzzle.dy*Math.PI/2);
   }
   const [fw, fh] = manifest.frameSize;
   const [ax, ay] = dir.footAnchor || manifest.footAnchor;
@@ -172,8 +202,7 @@ export function drawHero(ctx, art, id, x, y, action, frame, flash = -1, facing =
   else ctx.drawImage(hands,sx,anim.sheet && !posed ? sy+fh : sy,fw,fh,left,top,fw,fh);
   const c = Math.cos(pose.angle), s = Math.sin(pose.angle);
   const muzzle = { x:gx+sign*(bx*c-by*across*s), y:gy+bx*s+by*across*c, dx:sign*c, dy:s };
-  if (flash>=0) drawFlash(ctx,art,weapon,flash,muzzle,sign,pose.angle);
-  return muzzle;
+  return finish(muzzle,sign,pose.angle);
 }
 
 function drawFlash(ctx,art,weapon,flash,muzzle,sign,angle) {

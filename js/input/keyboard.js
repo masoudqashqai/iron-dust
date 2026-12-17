@@ -1,32 +1,14 @@
-const storage = 'irondust.bindings.v2.2';
-const arrows = { left:'ArrowLeft', right:'ArrowRight', up:'ArrowUp', down:'ArrowDown' };
-const defaults = [
-  { ...arrows, fire:'KeyW', jump:'KeyE', alternate:'Space' },
-  { left:'KeyA', right:'KeyD', up:'KeyW', down:'KeyS', fire:'KeyH', jump:'KeyJ', alternate:'Space' },
-  { ...arrows, fire:'Numpad4', jump:'Numpad5', alternate:'ShiftRight' },
-];
-const reserved = ['KeyC','KeyG','KeyR','KeyF','BracketLeft','BracketRight','Tab','Escape','F8'];
-const bindable = code => typeof code === 'string' && /^[A-Za-z][A-Za-z0-9]{0,24}$/.test(code)
-  && !reserved.includes(code) && !/^(Control|Alt|Meta|Unidentified|F\d)/.test(code);
-const labels = { ArrowLeft:'←', ArrowRight:'→', ArrowUp:'↑', ArrowDown:'↓', ShiftRight:'Right Shift', ShiftLeft:'Left Shift' };
-export const keyName = code => labels[code] || code.replace(/^(Key|Digit)/,'').replace('Numpad','Num ');
+import { bindable, coopPresets, defaults, keyName, loadBindings, saveBindings } from './bindings.js';
+export { coopPresets, keyName };
 
-function load() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storage));
-    const keys = Object.keys(defaults[0]);
-    const valid = group => {
-      const codes = group.flatMap(map => keys.map(k => map[k]));
-      return codes.every(bindable) && new Set(codes).size === codes.length;
-    };
-    if (Array.isArray(saved) && saved.length === 3 && valid(saved.slice(0,1)) && valid(saved.slice(1))) return saved;
-  } catch { /* Storage is optional. Older jump settings do not apply to these layouts. */ }
-  return defaults.map(map => ({...map}));
-}
+const buttons = { 0:'MouseLeft', 2:'MouseRight' };
+const wheelQuietMs = 220;
 
 export class Keyboard {
   constructor(onPress, onBlur) {
-    this.profiles = load();
+    this.settings = loadBindings();
+    this.onPress = onPress;
+    this.mouseLog = [];
     this.setPlayers(1);
     this.held = new Set();
     this.physical = new Set();
@@ -43,27 +25,83 @@ export class Keyboard {
       this.physical.delete(event.code || event.key);
       this.held.delete(event.code);
     });
+    // Buttons can be released over the HUD, outside the canvas or outside the window.
+    window.addEventListener('mouseup', event => {
+      const code = buttons[event.button];
+      if (this.held.has(code)) this.mouseEdge(code,false,event);
+    },true);
+    window.addEventListener('mousemove', event => {
+      if (this.held.has('MouseLeft') && !(event.buttons & 1)) this.mouseEdge('MouseLeft',false,event);
+      if (this.held.has('MouseRight') && !(event.buttons & 2)) this.mouseEdge('MouseRight',false,event);
+    },true);
+    window.addEventListener('pointercancel', e => { if (e.pointerType==='mouse') this.clearMouse(); });
+    window.addEventListener('mouseout', e => { if (!e.relatedTarget) this.clearMouse(); });
     const release = () => { this.physical.clear(); this.lastPress = ''; this.clear(); onBlur(); };
     window.addEventListener('blur', release);
+    window.addEventListener('pagehide', release);
     document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
   }
-  setPlayers(count) { this.maps = count === 1 ? this.profiles.slice(0,1) : this.profiles.slice(1); }
-  save() {
-    try { localStorage.setItem(storage, JSON.stringify(this.profiles)); } catch { /* Session only. */ }
+  get coopPreset() { return this.settings.coopPreset; }
+  setPlayers(count) {
+    if (this.maps && count!==this.maps.length) this.clearMouse();
+    this.profiles = [this.settings.solo,...this.settings[this.coopPreset]];
+    this.maps = count === 1 ? this.profiles.slice(0,1) : this.profiles.slice(1);
+  }
+  selectPreset(name) {
+    if (!Object.hasOwn(coopPresets,name)) return;
+    this.clear();
+    this.settings.coopPreset = name;
+    this.setPlayers(this.maps.length);
+    saveBindings(this.settings);
   }
   preset(laptop) {
-    this.profiles.forEach((map,i) => Object.assign(map,defaults[i]));
-    if (laptop) Object.assign(this.profiles[2], { fire:'KeyK', jump:'KeyL' });
-    this.save();
+    const name = laptop ? 'classic' : this.coopPreset;
+    const [solo,...pair] = defaults(name,laptop);
+    if (!laptop) this.settings.solo = solo;
+    this.settings[name] = pair;
+    this.selectPreset(name);
   }
   bind(profile, action, code) {
-    if (!bindable(code)) return 'Reserved key. Try another key.';
+    if (!bindable(code,action,this.coopPreset==='hybrid' && profile===2)) return 'Reserved key. Try another key.';
     const map = this.profiles[profile];
     const group = profile === 0 ? [map] : this.profiles.slice(1);
-    if (map[action] !== code && group.some(m => Object.values(m).includes(code))) return 'Key already in use in this mode. Try another key.';
+    if (code && map[action] !== code && group.some(m => Object.values(m).includes(code))) return 'Key already in use in this mode. Try another key.';
     map[action] = code;
-    this.save();
+    saveBindings(this.settings);
+  }
+  attachMouse(canvas, live) {
+    const active = () => this.maps.length===2 && this.coopPreset==='hybrid' && live();
+    canvas.addEventListener('contextmenu', event => { if (active()) event.preventDefault(); });
+    // Mouse events report each button even when another button is already held.
+    canvas.addEventListener('mousedown', event => {
+      const code = buttons[event.button];
+      if (!active() || !code || !Object.values(this.maps[1]).includes(code)) return;
+      event.preventDefault();
+      if (!this.held.has(code)) this.mouseEdge(code,true,event);
+    });
+    canvas.addEventListener('wheel', event => {
+      if (!active() || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      if (this.maps[1].slide!=='WheelDown' || event.deltaY<=Math.abs(event.deltaX)) return;
+      // Extend the quiet period on every downward sample, including a trackpad flick's tail.
+      const fresh = this.wheelAt == null || event.timeStamp-this.wheelAt >= wheelQuietMs;
+      this.wheelAt = event.timeStamp;
+      if (fresh) this.mouseEdge('WheelDown',true,event);
+    },{passive:false});
+  }
+  mouseEdge(code,pressed,event) {
+    const wheel = code==='WheelDown';
+    if (!wheel) {
+      if (pressed) this.held.add(code);
+      else this.held.delete(code);
+    }
+    this.mouseLog.push(wheel ? 'Wheel ↓ Slide' : keyName(code)+(pressed ? ' down' : ' up'));
+    if (this.mouseLog.length>3) this.mouseLog.shift();
+    if (pressed) this.onPress({code,repeat:false,target:event.target});
+  }
+  clearMouse() {
+    for (const code of Object.values(buttons)) if (this.held.has(code)) this.mouseEdge(code,false);
   }
   down(player, action) { return this.held.has(this.maps[player][action]); }
-  clear() { this.held.clear(); }
+  clear() { this.held.clear(); this.mouseLog.length=0; this.wheelAt=null; }
 }

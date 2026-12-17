@@ -1,9 +1,0 @@
-.DS_Store
-Thumbs.db
-node_modules/
-__pycache__/
-.venv/
-*.log
-# Keep local artwork archives out of the game build.
-/menu-keyart.png
-/assets/ui/*-bk.png

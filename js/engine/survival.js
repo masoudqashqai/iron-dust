@@ -5,7 +5,7 @@ export const survival = {
   startLives:3, maxLives:5, heal:2,
   damage:{ projectile:1, heavy:2, contact:1, hazard:1, boss:2 },
   knockback:{ 'id-01':4, 'black-lotus':6 },
-  damageImmunity:1.2, hurtDuration:.2,
+  damageImmunity:.2, hurtDuration:.2, flashDuration:.08, flashOpacity:.7,
   deathDuration:1.15, respawnDelay:.35, respawnImmunity:2, rebootDuration:.36,
   tiers:[{at:15,bonus:2}, {at:30,bonus:2}, {at:50,bonus:3}],
   coopTiers:null, // Optional replacement for both players, in the same crown order.
@@ -26,6 +26,11 @@ export class Vitals {
   }
   get active() { return this.phase === 'active'; }
   get immunity() { return remaining(this.immuneUntil,this.elapsed); }
+  get hitFlash() {
+    if (!this.hit) return 0;
+    const {flashDuration,flashOpacity} = survival;
+    return flashOpacity*(remaining(flashDuration,this.hit.age)/flashDuration);
+  }
   get nextTier() { return this.tiers.find(tier=>tier.at>this.streak); }
   get tier() { return this.tiers.filter(tier=>this.streak>=tier.at).length; }
   reset() {
@@ -54,7 +59,7 @@ export class Vitals {
     // Swept contacts can precede the end of this update. Check and start
     // protection at the actual contact time, including on the expiry frame.
     const time = Math.max(0,this.elapsed-impactAge);
-    if (!this.active || this.player === null || !Number.isFinite(impactAge) || impactAge<0 ||
+    if (!this.active || !this.hp || this.player === null || !Number.isFinite(impactAge) || impactAge<0 ||
         (time+epsilon<this.immuneUntil && !bypass) ||
         !Number.isSafeInteger(amount) || amount<=0 || source?.owner?.player != null ||
         !Number.isFinite(direction) || !Number.isFinite(knockback)) return false;
@@ -63,7 +68,7 @@ export class Vitals {
       this.impacts.add(source);
     }
     const lost = Math.min(this.hp,amount);
-    this.hit = { category, amount:lost, source, impact, direction:Math.sign(direction),
+    this.hit = { category, amount:lost, source, impact, age:impactAge, direction:Math.sign(direction),
       knockback:Math.max(0,knockback), bypass };
     this.hp -= lost;
     if (this.hp) {
@@ -112,6 +117,8 @@ export class Vitals {
   }
   advance(dt) {
     if (this.phase==='eliminated') return 0;
+    // The impact clock survives the switch to the collapse clock on lethal hits.
+    if (this.hit) this.hit.age += dt;
     this.elapsed += dt;
     if (this.phase==='dying' && this.elapsed+epsilon>=survival.deathDuration) {
       this.elapsed = Math.max(0,this.elapsed-survival.deathDuration);

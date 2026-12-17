@@ -35,7 +35,6 @@
       "name": "ID-01",
       "deckSeam": { "waist": 62, "armX": 76, "depth": 24 },
       "height": 96,
-      "master": "assets/characters/id-01/master.png",
       "collision": {
         "width": 41,
         "height": 83,
@@ -554,7 +553,6 @@
       "name": "BLACK LOTUS",
       "deckSeam": { "waist": 59, "armX": 65, "depth": 11 },
       "height": 80,
-      "master": "assets/characters/black-lotus/master.png",
       "collision": {
         "width": 19,
         "height": 71,

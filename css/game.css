@@ -32,6 +32,10 @@ button:focus-visible { outline: 2px solid #fff3cc; outline-offset: 3px }
 .menu-caption::before { content: ""; height: .63cqw; width: .63cqw; background: var(--amber); box-shadow: 0 0 .6cqw #f0692140 }
 .menu-caption::after { content: ""; flex: 1; background: linear-gradient(90deg,#d9af84ab,#e0af7480); height: 1px }
 .menu-list { display: grid; gap: .46cqw; filter: drop-shadow(0 .3cqw .35cqw #120a09a6) }
+.menu-list .menu-item:nth-child(2) .menu-text { font-size:2.33cqw }
+.menu-list .menu-item:nth-child(3) .menu-text { font-size:1.88cqw; white-space:nowrap; letter-spacing:0 }
+.menu-list .menu-item:nth-child(3) .menu-inner { gap:.8cqw; padding-inline:1.8cqw }
+.menu-list .menu-item:nth-child(3) .menu-inner::after { display:none }
 .menu-item { border: 0; width: 100%; height: 4.18cqw; position: relative; background: transparent; padding: 0; text-align: left; isolation: isolate; transition: transform .13s ease-out }
 .menu-item::before,.menu-item::after { content: ""; position: absolute; inset: 0; clip-path: polygon(.72cqw 0,100% 0,calc(100% - .72cqw) 100%,0 100%); z-index: -1 }
 .menu-item::before { background: linear-gradient(100deg,#917364,#503e39 33%,#705454); }
@@ -70,6 +74,12 @@ kbd { display:inline-flex; align-items:center; justify-content:center; min-width
 .bay::after { content:""; position:absolute; inset:auto 0 0; height:.38cqw; background:repeating-linear-gradient(-55deg,#958366 0 .55cqw,#242326 .55cqw 1.15cqw); opacity:.5 }
 .pick-state { position:absolute; top:1cqw; left:1.1cqw; z-index:1; padding:.35cqw .55cqw; background:#15171a; font:700 .77cqw/1 var(--mono); color:#f6b46f; letter-spacing:.12em; text-transform:uppercase; }
 .pick-state:empty { display:none }
+.fighter.partner { border-color:#518586 }
+.partner .pick-state { background:#173136; color:#88ede3 }
+.local-layout { display:flex; gap:.4cqw; align-items:center }
+.local-layout .control { font-size:.8cqw; letter-spacing:.015em }
+.local-layout [aria-pressed=true] { border-color:var(--amber); color:var(--amber); background:#34261b }
+.local-layout small { color:#80e7d4; display:block; font-size:.69cqw; letter-spacing:.1em; margin-top:.15cqw }
 .fighter canvas { display:block; image-rendering:pixelated; max-width:100%; max-height:100% }
 .bio { display:block; padding:1.25cqw 1.55cqw 1.35cqw; border-top:1px solid #504948 }
 .name { display:block; font:italic 800 3.1cqw/.97 var(--display); letter-spacing:.015em }
@@ -82,7 +92,11 @@ kbd { display:inline-flex; align-items:center; justify-content:center; min-width
 .primary:focus-visible,.primary:hover { background:#ffc178 }
 .panel { width:78%; margin:0 auto; padding-top:2cqw }
 .settings { display:grid; margin:1.4cqw 0; border-top:1px solid #5b5149 }
-.setting { display:flex; justify-content:space-between; align-items:center; padding:1.35cqw .4cqw; border:0; border-bottom:1px solid #4d4643; text-align:left; background:transparent; color:var(--paper); font:italic 800 1.85cqw/1 var(--display); }
+.panel:has(.settings) { padding-top:.35cqw }
+.panel .settings { margin:.85cqw 0 }
+.panel .setting { padding-block:.62cqw }
+.panel:has(.settings) .scene-head { margin-bottom:1.2cqw }
+.setting { display:flex; justify-content:space-between; align-items:center; padding:1cqw .4cqw; border:0; border-bottom:1px solid #4d4643; text-align:left; background:transparent; color:var(--paper); font:italic 800 1.85cqw/1 var(--display); }
 .setting.active { color:var(--amber); background:linear-gradient(90deg,#ff9a4812,transparent) }
 .setting strong { font:700 1cqw var(--mono); text-transform:uppercase; letter-spacing:.08em; }
 .setting input[type=range] { width:24cqw; height:1.8cqw; margin:0 1.2cqw 0 auto; accent-color:var(--amber); cursor:pointer }
@@ -188,15 +202,22 @@ kbd { display:inline-flex; align-items:center; justify-content:center; min-width
 @media(max-width:600px) {
   #screen:has(.room,.settings)+#console #full-label { display:none }
 }
-.key-check { position:absolute; z-index:4; left:26cqw; top:.8cqw; width:55cqw; padding:.5cqw .8cqw; background:#10171ef5; border-left:.25cqw solid #7fe4f1; font:600 1.05cqw/1.5 var(--mono); color:#7fe4f1; white-space:pre-wrap; overflow-wrap:anywhere; pointer-events:none }
-.range-help .mapping { width:54cqw; margin:1.2cqw auto .8cqw; font-size:1.1cqw }
+.key-check { position:absolute; z-index:2; left:26cqw; top:.8cqw; width:55cqw; padding:.5cqw .8cqw; background:#10171ef5; border-left:.25cqw solid #7fe4f1; font:600 1.05cqw/1.5 var(--mono); color:#7fe4f1; white-space:pre-wrap; overflow-wrap:anywhere; pointer-events:none }
+.ai-check { position:absolute; z-index:2; left:1.75cqw; top:6cqw; padding:.75cqw 1cqw; background:#0b141eed; border-left:.25cqw solid #ffa55c; color:#ffdaa9; font:600 1.02cqw/1.48 var(--mono); white-space:pre; pointer-events:none }
+.key-check:not([hidden])+.ai-check { top:12cqw }
+.room:has(.overlay) :is(.key-check,.ai-check) { visibility:hidden }
+.range-help .preset-row { display:flex; justify-content:center; align-items:center; gap:.7cqw; margin:1cqw auto .3cqw; font:600 1cqw var(--mono); color:var(--paper) }
+.range-help .preset-row [aria-pressed=true] { color:#10171e; background:var(--amber); border-color:var(--amber) }
+.range-help .mapping { width:56cqw; margin:.4cqw auto .8cqw; font-size:1.1cqw }
 .range-help td { border-top:1px solid #51575b; padding:.32cqw .45cqw }
 .range-help td:not(:first-child) { width:23% }
 .range-help .binding { width:100%; background:#172029; border:1px solid #52616e; padding:.36cqw; font:inherit; color:var(--paper) }
 .range-help .binding:hover,.range-help .binding:focus-visible { color:var(--amber); border-color:var(--amber) }
 .range-help .binding[aria-pressed=true] { background:var(--amber); color:#10171e }
 .range-help p { font:1.02cqw/1.6 var(--mono); color:#d5d9dc; margin:.2cqw 0 }
-.range-help [role=status] { color:var(--amber); margin-bottom:1cqw }
+.range-help [role=status] { color:var(--amber) }
+.range-help .binding-choices { min-height:3.4cqw; margin-bottom:.35cqw }
+.range-help .binding-choices .control { color:var(--amber); padding:.55cqw 1cqw }
 .overlay { position:absolute; inset:0; z-index:3; display:grid; place-content:center; background:#0c0d10dd; text-align:center; }
 .pause-list { margin-top:1.8cqw; display:grid; gap:.7cqw }
 .pause-list .menu-item { min-width:21cqw }

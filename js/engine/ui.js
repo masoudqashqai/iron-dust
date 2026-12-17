@@ -18,7 +18,8 @@ export function buttonList(parent, selector, activate, initial = 0, onNavigate) 
     if (previous !== index) onNavigate?.();
   }
   buttons.forEach((button, i) => {
-    button.addEventListener('pointerenter', () => set(i));
+    // A row appearing under a stationary mouse must not steal keyboard selection.
+    button.addEventListener('pointermove', () => set(i));
     controls[i].addEventListener('focus', () => set(i));
     if (controls[i] === button) button.addEventListener('click', () => activate(i));
   });

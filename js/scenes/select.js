@@ -1,5 +1,6 @@
 import { fitCanvas, frameAt, url } from '../engine/art.js';
 import { header } from '../engine/ui.js';
+import { coopPresets } from '../input/keyboard.js';
 
 const ids = ['id-01', 'black-lotus'];
 const bios = [
@@ -7,12 +8,12 @@ const bios = [
   'A cool-headed cyborg gunslinger. She makes every shot count.',
 ];
 
-export function select(app, count = 1) {
+export function select(app, count = 1, cpu = false) {
   const { art, screen } = app;
   const picks = [];
   let cursor = 0;
   let time = 0;
-  screen.innerHTML = `<section class="scene interior">${header(count === 1 ? '1 player' : 'Local co-op','Character select')}
+  screen.innerHTML = `<section class="scene interior">${header(count === 1 ? '1 player' : cpu ? '2 players · CPU partner' : '2 players · Local','Character select')}
     <div class="roster">${ids.map((id, i) => {
       const { name, weapon } = art.manifest.heroes[id];
       const [width,height] = art.manifest.heroes[id].selection.frameSize;
@@ -23,6 +24,22 @@ export function select(app, count = 1) {
   const canvases = cards.map(card => card.querySelector('canvas'));
   const contexts = canvases.map(canvas => canvas.getContext('2d'));
   const confirmButton = screen.querySelector('.confirm');
+  const focusFighter = () => cards[cursor].focus({preventScroll:true});
+  if (count===2 && !cpu) {
+    screen.querySelector('.notice').insertAdjacentHTML('afterend',`<div class="local-layout" role="group" aria-label="Co-op input preset">
+      ${Object.entries(coopPresets).map(([id,name])=>`<button class="control" data-preset="${id}">${name}${id==='hybrid' ? ' <small>Recommended</small>' : ''}</button>`).join('')}
+    </div>`);
+    const choices=screen.querySelectorAll('[data-preset]');
+    const sync=()=>choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===app.input.coopPreset)));
+    for (const b of choices) b.onclick=()=>{
+      app.input.selectPreset(b.dataset.preset);
+      app.audio?.ui('select');
+      sync();
+      // Enter and Space should now confirm the fighter, even after a mouse click.
+      focusFighter();
+    };
+    sync();
+  }
   const refresh = () => {
     cards.forEach((card, i) => {
       const locked = picks.indexOf(ids[i]);
@@ -30,10 +47,13 @@ export function select(app, count = 1) {
       card.classList.toggle('locked', locked !== -1);
       card.setAttribute('aria-pressed', String(i === cursor || locked !== -1));
       card.setAttribute('aria-disabled', String(locked !== -1));
-      card.querySelector('.pick-state').textContent = locked !== -1 ? `P${locked+1} · Locked` : i === cursor ? `P${picks.length+1} · Selected` : '';
+      card.querySelector('.pick-state').textContent = cpu ? (i===cursor ? 'P1 · You' : 'CPU · Partner')
+        : locked !== -1 ? `P${locked+1} · Locked` : i === cursor ? `P${picks.length+1} · Selected` : '';
+      card.classList.toggle('partner',cpu && i!==cursor);
     });
-    screen.querySelector('.notice').textContent = `Player ${picks.length+1}, choose your fighter.`;
-    confirmButton.textContent = picks.length + 1 === count ? 'Enter showcase ›' : 'Confirm fighter ›';
+    screen.querySelector('.notice').textContent = cpu ? 'Choose P1 to swap roles. You use the solo controls.'
+      : `Player ${picks.length+1}, choose your fighter.`;
+    confirmButton.textContent = cpu ? 'Deploy team ›' : picks.length + 1 === count ? 'Enter sandbox ›' : 'Confirm fighter ›';
   };
   const choose = index => {
     if (index === cursor || picks.includes(ids[index])) return;
@@ -42,15 +62,16 @@ export function select(app, count = 1) {
   };
   const confirm = () => {
     if (picks.includes(ids[cursor])) return;
-    app.audio?.ui('select');
+    app.audio?.ui(cpu || picks.length+1===count ? 'final' : 'confirm');
     picks.push(ids[cursor]);
-    if (picks.length === count) app.go('room', [...picks]);
-    else { cursor = 1 - cursor; refresh(); }
+    if (cpu) app.go('room',[ids[cursor],ids[1-cursor]],true);
+    else if (picks.length === count) app.go('room', [...picks]);
+    else { cursor = 1 - cursor; refresh(); focusFighter(); }
   };
   const back = () => {
     app.audio?.ui('back');
-    if (!picks.length) { app.go('menu',count - 1); return; }
-    cursor = ids.indexOf(picks.pop()); refresh();
+    if (!picks.length) { app.go('menu'); return; }
+    cursor = ids.indexOf(picks.pop()); refresh(); focusFighter();
   };
   cards.forEach((card, i) => {
     card.onclick = () => choose(i);
@@ -74,7 +95,7 @@ export function select(app, count = 1) {
     },
     key(e) {
       if (['KeyA','KeyD','ArrowLeft','ArrowRight'].includes(e.code)) {
-        if (!e.repeat) choose(1 - cursor);
+        if (!e.repeat) { choose(1 - cursor); focusFighter(); }
         return true;
       }
       if (['Enter','NumpadEnter','KeyJ','Numpad4','Space'].includes(e.code)) {

@@ -4,11 +4,11 @@ import {playerColors} from './range-art.js';
 // painted in the translated world, at the coordinates of the defeat.
 export const tierInk=['#e0eaf3','#ffcf59','#ff667e','#ff963c'];
 
-function readout(host,player) {
-  const team=player===null;
+function readout(host,tag) {
+  const team=tag===null;
   const strip=document.createElement('div');
   strip.className=team?'team-score':'practice-score';
-  strip.innerHTML='<span>'+(team?'Team score':'P'+(player+1)+' · Practice score')+'</span>'+
+  strip.innerHTML='<span>'+(team?'Team score':tag+' · Practice score')+'</span>'+
     '<strong><i></i><span></span></strong>'+(team?'':'<em></em>');
   if (team) host.querySelector('.test-kit').after(strip);
   else host.prepend(strip);
@@ -49,7 +49,7 @@ function paintPoints(ctx,{points,x,y,age,tier,player}) {
 
 export function scoreDisplay(stage,run,view) {
   const panels=stage.querySelectorAll('.range-stats>[data-fighter]');
-  const update=run.players.map((_,i)=>readout(panels[i],i));
+  const update=run.players.map(({fighter},i)=>readout(panels[i],fighter.tag));
   stage.querySelector('.team-score')?.remove();
   const team=run.mode==='coop' && readout(stage,null);
   let awards=[];

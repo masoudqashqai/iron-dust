@@ -84,7 +84,7 @@ export class HorizontalCamera {
 
   // Only actual displacement counts. A facing change, a short correction
   // or a hit cannot flip the view. Opposing travel requests a neutral view.
-  follow(dt, subjects) {
+  follow(dt, subjects, companion = null) {
     if (!subjects.length) {
       this.previous = this.intent = this.pan = null;
       this.travel = this.velocity = this.tracking = 0;
@@ -117,8 +117,9 @@ export class HorizontalCamera {
 
     // Restrict the target and the in-flight pan to the interval in which
     // both players fit. At either world end, clamping takes precedence.
-    const low = clamp(right+edgeMargin-this.width,0,this.end);
-    const high = clamp(left-edgeMargin,0,this.end);
+    // In CPU mode only, P1 drives the pan while both bodies still constrain the edges.
+    const low = clamp(Math.max(right,companion?.x ?? right)+edgeMargin-this.width,0,this.end);
+    const high = clamp(Math.min(left,companion?.x ?? left)-edgeMargin,0,this.end);
     const reframe=changed || (moving && before<deadZone);
     let target=this.target, speed=0;
     if (moving || changed) {

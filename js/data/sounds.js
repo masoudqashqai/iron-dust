@@ -2,11 +2,15 @@
 // player. Larger priorities can displace less important voices at capacity.
 const cue = (gain,priority,limit=1) => ({gain,priority,limit});
 export const voiceLimit=20;
+export function upgradeCue(id) {
+  if (id==='heavy-shotgun' || id==='sawed-off') return 'slam';
+  return id==='rail' ? 'charge' : 'boost';
+}
 export const sounds={
   gatling:cue(.33,4,2), rotor:cue(.095,4), 'spin-down':cue(.14,2),
-  hmg:cue(.50,4,2), 'heavy-shotgun':cue(.60,4), rocket:cue(.46,4),
-  magnum:cue(.46,4,2), smg:cue(.33,4,2), 'sawed-off':cue(.62,4), rail:cue(.51,4),
-  boost:cue(.094,1), charge:cue(.14,2),
+  hmg:cue(.50,4,2), 'heavy-shotgun':cue(.57,4), rocket:cue(.46,4),
+  magnum:cue(.46,4,2), smg:cue(.33,4,2), 'sawed-off':cue(.59,4), rail:cue(.51,4),
+  boost:cue(.094,1), slam:cue(.22,1), charge:cue(.14,2),
 
   impact:cue(.16,1,2), 'heavy-hit':cue(.24,2,2), metal:cue(.16,1,2),
   armor:cue(.22,2,2), scatter:cue(.26,2), electric:cue(.25,2,2),
