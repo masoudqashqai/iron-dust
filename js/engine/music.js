@@ -2,8 +2,8 @@
 // limits and sound-effect volume only apply to the other branch of the mixer.
 export const tracks = {
   menu: {
-    title:'Rust & Roses', url:new URL('../../assets/audio/music/rust-and-roses.oga?v=4',import.meta.url),
-    seconds:150,
+    title:'Rust & Roses', url:new URL('../../assets/audio/music/rust-and-roses.oga?v=4-extended-2',import.meta.url),
+    seconds:165,
   },
   stage01_dust_outpost: {
     title:'Red Horizon', url:new URL('../../assets/audio/music/dust-outpost-red-horizon.oga',import.meta.url),
