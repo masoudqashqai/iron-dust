@@ -1,6 +1,6 @@
 # IRON DUST
 
-**Phase 2.10.1 · Development preview** | [Play Now](https://masoudqashqai.github.io/iron-dust/)
+**Phase 2.10.2 · Development preview** | [Play Now](https://masoudqashqai.github.io/iron-dust/)
 
 Take **ID-01** and his Gatling gun or **Black Lotus** and her custom .44 Magnum into a side-scrolling arcade firing range. Aim in eight directions, slide under fire and chain takedowns across two connected training areas.
 

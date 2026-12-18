@@ -52,7 +52,7 @@ export function menu(app,onTitle=false){
   const stack=[];
   let level='main',cursor=0,buttons=[],motors=[],controls=null,dead=false,busy=false,entering=false,pointer;
   screen.innerHTML=`<section class="forged" aria-label="Iron Dust">
-    <img class="cover" src="${url('assets/ui/menu-keyart.png')}" alt="IRON DUST" draggable="false">
+    <img class="cover" src="${url('assets/ui/menu-keyart.png?v=2.10.2')}" alt="IRON DUST" draggable="false">
     <canvas class="weather" width="1152" height="648" aria-hidden="true"></canvas>
     <div class="shade"></div><div class="deck"></div>
     <span class="announcement" role="status"></span></section>`;
